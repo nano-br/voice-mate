@@ -540,4 +540,4 @@ VoiceMate se apoya en el trabajo de muchos proyectos: [Whisper](https://github.c
 
 El código es [MIT](LICENSE) © Álli Terhorst. Parte de [NanoBR](https://github.com/nano-br): utilidades de código abierto para la productividad del día a día.
 
-**El zorrito no es de código abierto.** El personaje, sus archivos, sus imágenes y sus animaciones tienen [una licencia propia](app/companion/assets/fox/LICENSE.md) (en inglés). Mira cómo se hizo, aprende de él y usa VoiceMate con él, y toma el código para dar vida a un personaje tuyo. El zorrito en sí se queda en VoiceMate: no se puede usar en otros programas, en sitios web ni en ningún otro lugar.
+**El zorrito y las voces no son de código abierto.** Tienen [una licencia propia](app/companion/assets/LICENSE.md) (en inglés). Úsalos en VoiceMate, mira cómo se hicieron y aprende de ellos. El código es libre para que lo integres en tus sistemas. Los personajes y las voces se quedan en VoiceMate: no se pueden usar en otros programas, en sitios web ni para competir con él.

@@ -5,4 +5,4 @@ The proportions of the head of the fox, and the way its mouth opens, follow
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Changes: only its proportions were measured. The sculpture, the fur, the eyes, the colours and the animation are our own,
-under the [VoiceMate Fox License](LICENSE.md): they are not open source.
+under the [VoiceMate Characters and Voices License](../LICENSE.md): they are not open source.

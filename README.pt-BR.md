@@ -540,4 +540,4 @@ O VoiceMate se apoia no trabalho de muitos projetos: [Whisper](https://github.co
 
 O código é [MIT](LICENSE) © Álli Terhorst. Parte da [NanoBR](https://github.com/nano-br): utilitários de código aberto para a produtividade do dia a dia.
 
-**A raposa não é de código aberto.** A personagem, os arquivos, as imagens e as animações dela têm [uma licença própria](app/companion/assets/fox/LICENSE.md) (em inglês). Veja como ela foi feita, aprenda com ela e use o VoiceMate com ela, e pegue o código para dar vida a uma personagem sua. A raposa em si fica no VoiceMate: não pode ser usada em outros programas, em sites nem em nenhum outro lugar.
+**A raposa e as vozes não são de código aberto.** Elas têm [uma licença própria](app/companion/assets/LICENSE.md) (em inglês). Use a raposa e as vozes no VoiceMate, veja como foram feitas e aprenda com elas. O código é livre para você integrar nos seus sistemas. As personagens e as vozes ficam no VoiceMate: não podem ser usadas em outros programas, em sites nem para concorrer com ele.

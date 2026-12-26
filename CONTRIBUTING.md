@@ -76,8 +76,9 @@ The Windows installer messages live in `packaging/windows/voicemate-companion.is
 - Keep commits small and logical. A pull request describes the change, how it was tested, and any upgrade note.
 - Releases: see [docs/releasing.md](docs/releasing.md) and [CHANGELOG.md](CHANGELOG.md).
 
-## The fox
+## The characters and the voices
 
-- The code is under the [MIT license](LICENSE). The fox is not: its character, files, pictures and animations are under the [VoiceMate Fox License](app/companion/assets/fox/LICENSE.md), which keeps it in VoiceMate.
-- You may study it, build VoiceMate with it and propose changes to it. A change to the fox that you send here becomes part of it, under that license.
-- For a project of your own, take the code and bring your own character: leave `app/companion/assets/fox/` out. The app works without it, only with no fox.
+- The code is under the [MIT license](LICENSE): build the parts you need into your own systems. The characters and the voices are not open source: they are under the [VoiceMate Characters and Voices License](app/companion/assets/LICENSE.md).
+- You may use them in VoiceMate, study how they were made and propose changes to them. A change to them that you send here becomes part of them, under that license.
+- They stay in VoiceMate: they may not be used in other programs, on websites or to compete with it. For a project of your own, take the code and bring your own character and voices: leave `app/companion/assets/fox/` out. The app works without it, only with no fox.
+- A file of code that makes voices and is not open names this license in its first lines (`SPDX-License-Identifier: LicenseRef-VoiceMate-Characters-Voices`).

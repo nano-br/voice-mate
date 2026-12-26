@@ -46,9 +46,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **The fox has a license of its own.** The code of VoiceMate stays open source, under the MIT license. The
-  fox, with its files, pictures and animations, is published to be seen and studied, and stays in VoiceMate:
-  see [its license](app/companion/assets/fox/LICENSE.md).
+- **The fox and the voices have a license of their own.** The code of VoiceMate stays open source, under
+  the MIT license. The fox and the characters to come, and the voices, recordings and voice techniques that
+  carry that license, are there to be used in VoiceMate, seen and studied, and they stay in it:
+  see [the license](app/companion/assets/LICENSE.md).
 - **The language of the interface changes at once.** Pick another one in the settings and every open
   window, the tray menu and the notices are in it, with no restart.
 - **VoiceMate closes in a second or two.** The engine, the assistant and the conversations stop at the

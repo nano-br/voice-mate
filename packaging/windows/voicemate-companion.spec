@@ -195,7 +195,10 @@ def version_resource(version: str, name: str, description: str) -> VSVersionInfo
         StringStruct("FileDescription", description),
         StringStruct("FileVersion", version),
         StringStruct("InternalName", name),
-        StringStruct("LegalCopyright", "Copyright (c) 2026 Álli Terhorst. Code: MIT License. The fox: all rights reserved."),
+        StringStruct(
+            "LegalCopyright",
+            "Copyright (c) 2026 Álli Terhorst. Code: MIT License. The characters and the voices: all rights reserved.",
+        ),
         StringStruct("OriginalFilename", f"{name}.exe"),
         StringStruct("ProductName", APP_NAME),
         StringStruct("ProductVersion", version),
@@ -302,7 +305,8 @@ if importlib.util.find_spec("uiautomation") is not None:
     hiddenimports += collect_submodules("uiautomation") + collect_submodules("comtypes")
     datas += collect_data_files("uiautomation") + collect_data_files("comtypes")
 datas += [(str(path), "app/companion/assets") for path in sorted(ASSETS_DIR.glob("voicemate*.*"))]
-datas += [  # its fur and its eyes, its own license, and the credit to whom its head follows
+datas += [(str(ASSETS_DIR / "LICENSE.md"), "app/companion/assets")]  # the license of the characters and the voices
+datas += [  # its fur and its eyes, its own notice, and the credit to whom its head follows
     (str(path), path.parent.relative_to(ROOT).as_posix())
     for path in sorted((ASSETS_DIR / "fox").rglob("*"))
     if path.is_file()

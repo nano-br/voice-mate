@@ -65,15 +65,17 @@ def test_every_file_of_the_fox_is_in_the_bundle_where_the_app_looks_for_it() -> 
     assert len(packed) == len(data) and f"{fox.relative_to(_ROOT).as_posix()}/fur.npz" in packed
 
 
-def test_the_fox_is_out_of_the_open_license_and_travels_with_its_own() -> None:
-    """The MIT license lets anyone take what it covers, so it has to say itself that the fox is not in it."""
-    own = "app/companion/assets/fox/LICENSE.md"
+def test_the_characters_and_the_voices_are_out_of_the_open_license() -> None:
+    """The MIT license lets anyone take what it covers, so it has to say itself what is not in it."""
+    own = "app/companion/assets/LICENSE.md"
     assert (_ROOT / own).is_file() and (_ASSETS / "fox" / "CREDITS.md").is_file()
+    assert "../LICENSE.md" in _text("app/companion/assets/fox/LICENSE.md")
     assert re.search(
-        rf"^Copyright .* the fox .* is not part of this Software .*{re.escape(own)}$", _text("LICENSE"), re.M
+        rf"^Copyright .* the voices .* not part of this Software .*{re.escape(own)}$", _text("LICENSE"), re.M
     )
     readmes = sorted(file.name for file in _ROOT.glob("README*.md"))
     assert len(readmes) == len(_INSTALLER_LANGUAGES) and all(own in _text(name) for name in readmes)
+    assert '(str(ASSETS_DIR / "LICENSE.md"), "app/companion/assets")' in _SPEC.read_text(encoding="utf-8")
 
 
 def _text(name: str) -> str:

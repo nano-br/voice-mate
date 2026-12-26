@@ -542,4 +542,4 @@ VoiceMate 建立在许多项目的成果之上：OpenAI 的 [Whisper](https://gi
 
 代码：[MIT](LICENSE) © Álli Terhorst。[NanoBR](https://github.com/nano-br) 旗下项目：服务于日常效率的开源工具。
 
-**小狐狸不是开源内容。** 这个角色以及它的文件、图片和动画采用[单独的许可证](app/companion/assets/fox/LICENSE.md)（英文）。你可以查看它的制作方式、从中学习，并和它一起使用 VoiceMate；也可以用这些代码让你自己的角色动起来。小狐狸本身只属于 VoiceMate：不得用于其他程序、网站或任何其他地方。
+**小狐狸和语音不是开源内容。** 它们采用[单独的许可证](app/companion/assets/LICENSE.md)（英文）。你可以在 VoiceMate 中使用它们，查看它们的制作方式并从中学习。代码可以自由集成到你自己的系统中。角色和语音只属于 VoiceMate：不得用于其他程序或网站，也不得用来与它竞争。

@@ -529,4 +529,4 @@ VoiceMate stands on the work of many projects: [Whisper](https://github.com/open
 
 The code is [MIT](LICENSE) © Álli Terhorst. Part of [NanoBR](https://github.com/nano-br): open source utilities for everyday productivity.
 
-**The fox is not open source.** The character, its files, its pictures and its animations have [a license of their own](app/companion/assets/fox/LICENSE.md). See how it was made, learn from it and use VoiceMate with it, and take the code to bring a character of your own to life. The fox itself stays in VoiceMate: it may not be used in other programs, on websites or anywhere else.
+**The fox and the voices are not open source.** They have [a license of their own](app/companion/assets/LICENSE.md). Use them in VoiceMate, see how they were made and learn from them. The code is free for you to build into your own systems. The characters and the voices stay in VoiceMate: they may not be used in other programs, on websites or to compete with it.
