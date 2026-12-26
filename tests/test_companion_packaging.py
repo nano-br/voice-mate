@@ -4,8 +4,11 @@ finds Inno Setup."""
 
 from __future__ import annotations
 
+import ast
 import re
 import struct
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -20,6 +23,7 @@ from app.companion.contract import (
     INSTALLER_APP_MUTEX,
     SINGLE_INSTANCE_MUTEX,
 )
+from app.companion.live.service import ENGINE_PROGRAM
 from tools import build_installer
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +44,95 @@ _ICON_SIZES = {16, 24, 32, 48, 64, 256}
 
 # name [extras] specifier ; marker
 _REQUIREMENT = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*([^;]*?)\s*(?:;\s*(.+))?$")
+
+
+def test_the_bundle_has_what_the_light_engine_reads() -> None:
+    """PyInstaller only finds the modules. Something else beside them has to be told to the spec."""
+    spec = _SPEC.read_text(encoding="utf-8")
+    assert '(ROOT / "app" / "light").rglob("*.npz")' in spec
+    assert "datas=LIGHT_DATA," in spec
+    light = (path for path in (_ROOT / "app" / "light").rglob("*") if path.is_file())
+    assert {path.name for path in light if path.suffix not in (".py", ".pyc")} == {"lips.npz", "background.npz"}
+
+
+def test_every_file_of_the_fox_is_in_the_bundle_where_the_app_looks_for_it() -> None:
+    tree = ast.parse(_SPEC.read_text(encoding="utf-8"))
+    (told,) = (node.value for node in tree.body if isinstance(node, ast.AugAssign) and "'fox'" in ast.dump(node.value))
+    data = eval(compile(ast.Expression(told), str(_SPEC), "eval"), {"ROOT": _ROOT, "ASSETS_DIR": _ASSETS})  # noqa: S307
+    packed = {f"{folder}/{Path(source).name}" for source, folder in data}
+    fox = _ASSETS / "fox"
+    assert packed == {path.relative_to(_ROOT).as_posix() for path in fox.rglob("*") if path.is_file()}
+    assert len(packed) == len(data) and f"{fox.relative_to(_ROOT).as_posix()}/fur.npz" in packed
+
+
+def test_the_fox_is_out_of_the_open_license_and_travels_with_its_own() -> None:
+    """The MIT license lets anyone take what it covers, so it has to say itself that the fox is not in it."""
+    own = "app/companion/assets/fox/LICENSE.md"
+    assert (_ROOT / own).is_file() and (_ASSETS / "fox" / "CREDITS.md").is_file()
+    assert re.search(
+        rf"^Copyright .* the fox .* is not part of this Software .*{re.escape(own)}$", _text("LICENSE"), re.M
+    )
+    readmes = sorted(file.name for file in _ROOT.glob("README*.md"))
+    assert len(readmes) == len(_INSTALLER_LANGUAGES) and all(own in _text(name) for name in readmes)
+
+
+def _text(name: str) -> str:
+    return (_ROOT / name).read_text(encoding="utf-8")
+
+
+def _left_out(name: str) -> list[str]:
+    """One of the lists of modules that the spec keeps out of the bundle."""
+    tree = ast.parse(_SPEC.read_text(encoding="utf-8"))
+    (found,) = (
+        node.value
+        for node in tree.body
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id == name
+    )
+    return [node.value for node in ast.walk(found) if isinstance(node, ast.Constant) and isinstance(node.value, str)]
+
+
+_WITHOUT = """
+import importlib, sys
+
+class Missing:
+    def find_spec(self, name, path=None, target=None):
+        if name in out:
+            raise ModuleNotFoundError(f"{name} is not in the bundle", name=name)
+
+out = set(sys.argv[1].split(","))
+sys.meta_path.insert(0, Missing())
+for name in sys.argv[2:]:
+    importlib.import_module(name)
+"""
+
+
+def _opens_without(left_out: list[str], *modules: str) -> str:
+    """What is said when the modules are imported and the ones that are left out are really missing."""
+    command = [sys.executable, "-c", _WITHOUT, ",".join(left_out), *modules]
+    ended = subprocess.run(command, cwd=_ROOT, capture_output=True, text=True, timeout=120, check=False)
+    return ended.stderr if ended.returncode else ""
+
+
+def test_the_windows_open_without_what_the_bundle_leaves_out() -> None:
+    """A binding of Qt loads others by itself, where PyInstaller does not see it."""
+    pytest.importorskip("PySide6.QtQuick")
+    left_out = [*_left_out("ENGINE_EXCLUDES"), *(f"PySide6.{name}" for name in _left_out("QT_EXCLUDES"))]
+    assert "torch" in left_out and "PySide6.QtSql" in left_out
+    windows = (
+        "app.companion.ui.app",
+        "app.companion.ui.live.window",
+        "app.companion.ui.live.setup",
+        "app.companion.ui.live.fox.brush",
+    )
+    assert not _opens_without(left_out, *windows)
+    assert "QtOpenGL" in _opens_without([*left_out, "PySide6.QtOpenGL"], *windows)
+
+
+def test_the_light_engine_opens_without_what_the_bundle_leaves_out() -> None:
+    pytest.importorskip("onnxruntime")
+    left_out = _left_out("LIGHT_EXCLUDES")
+    assert "PySide6" in left_out
+    assert not _opens_without(left_out, "app.light.engine", "app.light.models", "onnxruntime")
 
 
 def _canonical(name: str) -> str:
@@ -75,8 +168,9 @@ def test_ui_extra_lists_the_companion_requirements() -> None:
     poetry = _poetry()
     requirements = _requirements(_REQUIREMENTS / "companion.txt")
 
-    assert sorted(_canonical(name) for name in poetry["extras"]["ui"]) == sorted(requirements)
     declared = {_canonical(name): spec for name, spec in poetry["dependencies"].items()}
+    assert requirements.pop("numpy") and isinstance(declared["numpy"], str)  # it comes with VoiceMate itself
+    assert sorted(_canonical(name) for name in poetry["extras"]["ui"]) == sorted(requirements)
     for name, (specifier, marker) in requirements.items():
         spec = declared.get(name)
         assert isinstance(spec, dict), f"{name} must be an optional table in [tool.poetry.dependencies]"
@@ -137,6 +231,18 @@ def test_uninstaller_removes_the_not_copied_list() -> None:
     pending = next(i for i, line in enumerate(entries) if "pending.json" in line)
     folder = entries.index(r'Type: dirifempty; Name: "{localappdata}\{#AppName}"')
     assert pending < folder
+
+
+def test_uninstaller_removes_the_models_and_the_voice_of_the_person() -> None:
+    entries = _iss_section("UninstallDelete")
+    for name in (paths.MODELS_DIR_NAME, paths.LIVE_DIR_NAME):
+        assert rf'Type: filesandordirs; Name: "{{localappdata}}\{{#AppName}}\{name}"' in entries
+    assert rf'Type: files; Name: "{{localappdata}}\{{#AppName}}\{paths.LIVE_PHRASES_NAME}*"' in entries
+
+
+def test_the_bundle_has_the_light_engine_under_the_name_the_app_starts() -> None:
+    match = re.search(r'^ENGINE_NAME = "(\w+)"', _SPEC.read_text(encoding="utf-8"), re.MULTILINE)
+    assert match and f"{match.group(1)}.exe" == ENGINE_PROGRAM
 
 
 def _installer_languages() -> dict[str, str]:

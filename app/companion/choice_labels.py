@@ -13,6 +13,7 @@ from app.companion.contract import (
     AssistantModel,
     AssistantPermission,
     AssistantVoiceSource,
+    DictationBarLook,
     DictationLanguage,
     ExpressionsMode,
     NotifyLevel,
@@ -37,6 +38,14 @@ def dictation_language_labels() -> dict[DictationLanguage, str]:
         "de": "Deutsch",
         "it": "Italiano",
         "ja": "日本語",
+    }
+
+
+def dictation_bar_labels() -> dict[DictationBarLook, str]:
+    return {
+        "fox": _("Show the words, with the fox"),
+        "words": _("Show only the words"),
+        "off": _("Show nothing"),
     }
 
 

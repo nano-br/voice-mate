@@ -45,21 +45,21 @@ the Windows side is a PowerShell script. Problems this design addresses:
   that is not in Chinese Qt's own fallback draws them from a Japanese font. Windows grow
   with their texts (the settings dialog has no fixed minimum size; the shortcut fields fit
   their longest prompt), since Russian labels run longer than English. The
-  companion picks its language ONCE at startup with `app.i18n.set_language(lang)` (owned by `app/i18n`, called by
-  `app/companion/main.py`; ignores `VOICEMATE_LANG`; `setup_locale` keeps its
-  behavior for the engine):
-  the `language` setting, or for `auto` the OS UI language. It never flips mid
-  session, and it never relays the daemon's localized `message` text: it builds
-  its own strings from error/warning codes (the daemon may speak another language).
-  So a language change asks to restart: when Apply/OK saves a language that selects
-  another catalog than the running one (`app.i18n.catalog_for`, shared with
-  `set_language`; `auto` and the explicit choice of the same catalog need no
-  restart), the app asks "Restart
-  VoiceMate?" with "Restart now" / "Later". "Later" keeps the setting saved, and the
-  Language row shows "Takes effect after VoiceMate restarts." while the selected
-  language differs from the running one. "Restart now" restarts the companion (see
-  "Single instance, taskbar, autostart"); the engine it started restarts with it
-  (about 10 s without transcription).
+  companion speaks the `language` setting, or for `auto` the OS UI language, through
+  `app.i18n.set_language(lang)` (owned by `app/i18n`; ignores `VOICEMATE_LANG`;
+  `setup_locale` keeps its behavior for the engine). It never relays the daemon's
+  localized `message` text: it builds its own strings from error/warning codes (the
+  daemon may speak another language).
+- **Another language while it runs:** nothing restarts. `main.language_speaker(app)`
+  gives the UI one function that changes everything the process owns: the catalog, Qt's
+  own words and the fonts. `CompanionUi._follow_language` calls it whenever the saved
+  setting selects another catalog than the one in use (`app.i18n.catalog_for`; `auto`
+  and the explicit choice of the same catalog change nothing), whoever saved it: a
+  window, the first meeting, or the assistant when it is asked to. The tray menu is
+  built again on the same icon, and the live windows read their texts again (`_Words`
+  notifies QML). The older windows keep the words they were built with, so new ones take
+  their places, at the same position and with what was typed in them. Only a settings
+  window with unsaved edits stays as it is, and is replaced when it closes.
 - **Settings:** discrete options are `Literal` types (`app/companion/contract.py`).
   Companion settings: `%APPDATA%\VoiceMate\companion.toml` (Linux:
   `~/.config/voicemate/companion.toml`); layout below. Engine settings stay in
@@ -91,9 +91,11 @@ the Windows side is a PowerShell script. Problems this design addresses:
   English voice, so it speaks Portuguese or Spanish answers with that voice. Pin a
   language if you use Kokoro.
 - **Python:** the companion supports 3.12 and 3.13 (Windows has 3.13; the engine is
-  pinned to 3.12 for the ROCm wheels). It must not import numpy, sounddevice, torch,
+  pinned to 3.12 for the ROCm wheels). It must not import sounddevice, torch,
   `app.core`, `app.features`, `app.cli`, `app.setup` or `app.daemon`
-  (`tests/test_import_boundary.py`).
+  (`tests/test_import_boundary.py`). numpy is for the fur of the fox alone
+  (`app/companion/ui/live/fox`), which is loaded by a thread of its own when a
+  live window opens: the companion starts without it.
   Dev environment on Windows: `.venv-companion` from `requirements/companion-dev.txt`.
 
 ## Modes (`EngineMode`)
@@ -231,7 +233,9 @@ buffer of 512 events. Client HTTP timeout: `wait` + 5 s.
   operation (a `claude_chat` operation publishes its transcript first, non-final,
   then the AI response, final). `spoken`: TTS already said it.
 - `error` (`ErrorData`): `mic_unavailable | transcription_failed | chat_failed`.
-- `warning` (`WarningData`): `time_limit_soon | no_speech | no_audio | slow_backend`.
+- `warning` (`WarningData`): `time_limit_soon | no_speech | no_audio | slow_backend |
+  cut_short`. The last one comes after a result: that text is only a part of what was
+  said, because the microphone or the light engine stopped in the middle.
 - `health` (`HealthData`) when the audio state changes.
 - `shutdown` (`ShutdownData`) before stopping; it wakes every pending long poll.
   The daemon's own reasons: `supervisor` for stdin EOF and SIGTERM, `user_quit` for
@@ -406,6 +410,7 @@ since the daemon never beeps for them.
 | `warning time_limit_soon` | stays `recording` | `warning` | none |
 | `warning no_speech` / `no_audio` | `idle` | none | info |
 | `warning slow_backend` | unchanged | none | warning (once per session) |
+| `warning cut_short` | as its result | none | warning |
 | `error mic_unavailable` | `warning` | `error` | warning (no mic on the OS vs audio stuck) |
 | `error transcription_failed` / `chat_failed` | `idle` | `error` | error |
 | delivery failed after retries | `idle` | `error` | error |
@@ -784,17 +789,6 @@ Changing `mode`, `skill_language`, `custom_skill_dir` and, in the own mode, `eff
   `AppUserModelID`. Set both or neither. Jump list tasks (pywin32
   `ICustomDestinationList`): Settings, Restart engine, Restart WSL... (`wsl2` mode
   only), Quit VoiceMate; each runs `VoiceMate.exe --command <x>`.
-- Restart (a language change, `app/companion/relaunch.py`): the running instance first
-  starts a detached copy of itself (frozen: `VoiceMate.exe` with its original
-  arguments minus `--command`/`--autostart`; from source: `python -m
-  app.companion.main`) with the hidden flag `--after-restart`; on Windows with
-  `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB` (without
-  breakaway when the job forbids it), on Linux in a new session. Only then does it
-  quit like "Quit VoiceMate" (the engine it started stops). The new process never
-  forwards "show" to the quitting instance: it polls the lock until that instance
-  exits (`RESTART_WAIT_S`, 40 s, above the 20 s quit safety net) and then starts
-  normally; past the wait it behaves like any second launch. If the copy cannot be
-  started, an error notification says so and the running instance keeps running.
 - Clicking the pinned shortcut while running opens the status window. Windows 11
   forbids pinning from an installer: the first run (no settings file yet) shows the
   info notification "Pin VoiceMate to the taskbar" ("Open Start, search for
@@ -845,7 +839,7 @@ Changing `mode`, `skill_language`, `custom_skill_dir` and, in the own mode, `eff
     so `main.py` can install a `QTranslator` for Qt's own texts (the Undo/Cut/Copy/Paste
     context menu of text fields). Everything else comes from gettext.
   - The engine stack (`app.main`, `app.daemon`, `app.core`, `app.features`, `app.cli`,
-    `app.setup`, numpy, torch and friends) is excluded: importing it fails at startup.
+    `app.setup`, torch and friends) is excluded: importing it fails at startup.
   - Dynamic imports inside `app.companion` are fine: the spec collects every
     submodule except `linux` packages.
 
@@ -856,8 +850,8 @@ app/protocol/          models.py (API_VERSION, Literals, TypedDicts),
                        assistant_reply.py (voice/display/actions parser)  # stdlib only
 app/daemon/            events, leases, delivery, auth, readiness (engine side of API v2)
 app/companion/         contract.py, controller.py, client.py, model.py, settings_store.py,
-                       cues.py, delivery.py (queue + reconciliation), relaunch.py
-                       (restart), stt.py (CPU/GPU modes), supervisor/,
+                       cues.py, delivery.py (queue + reconciliation), stt.py
+                       (CPU/GPU modes), supervisor/,
                        assistant/ (own Claude Code session, Desktop port, voicemate tools,
                        conversations, notifier, inbox, session reader, commands, settings
                        catalog, personality, skill install, packaged skills en/ and pt-BR/),

@@ -59,10 +59,7 @@ class TrayIcon(QObject):
         self._quitting = False
 
         self.tray = QSystemTrayIcon(self)
-        self.menu = QMenu()
-        self.menu.setToolTipsVisible(True)
         self._build_menu()
-        self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(self._on_activated)
         self.tray.messageClicked.connect(self.message_clicked)
 
@@ -81,19 +78,31 @@ class TrayIcon(QObject):
 
     # ------------------------------------------------------------------ building
 
+    def retranslate(self) -> None:
+        """The same icon, that keeps its place in the taskbar, with a menu in the language of the interface."""
+        before = self.menu
+        self._flow_key, self._flow_actions = (), []
+        self._build_menu()
+        before.deleteLater()
+        self.show_snapshot(self._snapshot)
+
     def _build_menu(self) -> None:
-        menu = self.menu
+        self.menu = menu = QMenu()
+        menu.setToolTipsVisible(True)
         self.status_action = menu.addAction("")
         self.status_action.setEnabled(False)
+        self.talk_action: QAction | None = None
+        if self._shell.controller.live() is not None:
+            self.talk_action = menu.addAction("")
+            self.talk_action.triggered.connect(self._shell.talk_live)
         self.open_action = menu.addAction(_("Open VoiceMate"))
-        self.open_action.triggered.connect(self._shell.show_status)
+        self.open_action.triggered.connect(self._shell.show_main)
         self.assistant_action = menu.addAction(_("Assistant"))
         self.assistant_action.triggered.connect(self._shell.show_assistant)
         self.hear_action = menu.addAction(_("Hear what's ready"))
         self.hear_action.triggered.connect(lambda _checked=False: self._shell.controller.assistant().hear_ready())
         self.login_action = menu.addAction(_("Sign in to Claude again..."))
         self.login_action.triggered.connect(self._shell.show_login_help)
-        self.login_action.setVisible(False)
         self._flows_separator = menu.addSeparator()
         self.cancel_action = menu.addAction(_("Cancel"))
         self.cancel_action.triggered.connect(self._shell.controller.cancel)
@@ -132,6 +141,10 @@ class TrayIcon(QObject):
         self.engine_menu.addSeparator()
         self.open_logs_action = self.engine_menu.addAction(_("Open logs"))
         self.open_logs_action.triggered.connect(self._shell.controller.open_logs)
+        self.panel_action: QAction | None = None
+        if self.talk_action is not None:
+            self.panel_action = menu.addAction(_("Status and transcriptions"))
+            self.panel_action.triggered.connect(self._shell.show_status)
         self.settings_action = menu.addAction(_("Settings..."))
         self.settings_action.triggered.connect(self._shell.show_settings)
         menu.addSeparator()
@@ -139,6 +152,7 @@ class TrayIcon(QObject):
         self.quit_action.triggered.connect(self._shell.quit_app)
         # Settings do not come with snapshots: refresh what depends on them before showing.
         menu.aboutToShow.connect(self._before_menu_shows)
+        self.tray.setContextMenu(menu)
 
     def _render_flow_actions(self, flows: tuple[FlowEntry, ...], snapshot: CompanionSnapshot) -> None:
         """One action per flow. Rebuilt only when the flows change; labels update in place."""
@@ -190,8 +204,7 @@ class TrayIcon(QObject):
             return
         self._waiting = len(snapshot.inbox)
         self._login_expired = snapshot.login_expired
-        self.login_action.setVisible(self._login_expired)
-        self._refresh_hear_action()
+        self._refresh_assistant_items()
         self.tray.setIcon(self._icon_for(self._snapshot.tray_state))
         self.refresh_time()
 
@@ -203,7 +216,8 @@ class TrayIcon(QObject):
     def login_expired(self) -> bool:
         return self._login_expired
 
-    def _refresh_hear_action(self) -> None:
+    def _refresh_assistant_items(self) -> None:
+        self.login_action.setVisible(self._login_expired)
         waiting = self._waiting
         self.hear_action.setText(
             _("Hear what's ready ({count})").format(count=waiting) if waiting else _("Hear what's ready")
@@ -221,14 +235,22 @@ class TrayIcon(QObject):
     def _refresh_settings_items(self) -> None:
         """What depends on the settings, read live (also right before the menu shows)."""
         settings = self._shell.settings()
+        live = self._shell.controller.live()
+        if live is not None and self.talk_action is not None:
+            chord = settings.live.talk_hotkey
+            title = menu_text(texts.talk_title(live.snapshot().name))
+            self.talk_action.setText(title + (f"\t{display_chord(chord)}" if chord else ""))
         self.assistant_action.setVisible(settings.assistant.mode != "off")
         self.hear_action.setVisible(settings.assistant.mode != "off")
-        self._refresh_hear_action()
+        self._refresh_assistant_items()
         self.mute_action.setChecked(not settings.cues_enabled)
         self.mute_action.setEnabled(not settings_read_only(settings))
         self.restart_wsl_action.setVisible(settings.engine_mode == "wsl2")
-        # External mode: the engine is not ours to start, so its flags are not ours either.
-        self.stt_menu.menuAction().setVisible(settings.engine_mode != "external")
+        if self.panel_action is not None:  # otherwise it is what "Open VoiceMate" opens
+            self.panel_action.setVisible(self._shell.opens_live())
+        # External mode: the engine is not ours to start, so its flags are not ours either. And the
+        # light one only has the processor.
+        self.stt_menu.menuAction().setVisible(settings.engine_mode not in ("external", "light"))
         self.stt_menu.setEnabled(not settings_read_only(settings))
         for mode, action in self.stt_actions.items():
             action.setChecked(settings.stt_mode == mode)
@@ -309,7 +331,7 @@ class TrayIcon(QObject):
             if self._login_expired:
                 self._shell.show_login_help()
             else:
-                self._shell.show_status()
+                self._shell.show_main()
 
 
 def result_label(item: RecentItem, limit: int) -> str:

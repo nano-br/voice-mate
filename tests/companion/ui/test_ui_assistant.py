@@ -511,6 +511,14 @@ def test_the_microphone_waits_for_an_assistant_that_takes_prompts(
 # --- the Claude sign-in expired --------------------------------------------------------------------
 
 
+def test_a_login_that_had_already_expired_is_in_the_first_menu(qapp: QApplication, fake: FakeController) -> None:
+    fake.assistant_service.publish(state="ready", login_expired=True)
+    ui = CompanionUi(fake, tray_available=True, exit_app=lambda: None)
+    assert ui.tray is not None and ui.tray.login_action.isVisible()
+    ui.bridge.detach()
+    ui.tray.hide()
+
+
 def test_an_expired_login_shows_the_attention_badge_menu_entry_and_tooltip(
     ui: CompanionUi, fake: FakeController, process_events: Callable[..., bool]
 ) -> None:

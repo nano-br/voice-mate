@@ -37,10 +37,12 @@ from app.companion.client import (
     LEASE_S,
     DaemonClient,
     DaemonError,
+    EngineApi,
     EventPoller,
 )
 from app.companion.contract import (
     ASSISTANT_HOTKEY_ACTIONS,
+    LIVE_HOTKEY_ACTION,
     AssistantHotkeyAction,
     AssistantMode,
     AssistantVoiceSource,
@@ -59,6 +61,7 @@ from app.companion.contract import (
     Unsubscribe,
     all_hotkeys,
     assistant_hotkeys,
+    live_hotkeys,
 )
 from app.companion.cues import CueBank, CuePlayer
 from app.companion.delivery import (
@@ -73,6 +76,9 @@ from app.companion.delivery import (
 )
 from app.companion.desktop import Desktop, HotkeyHost, autostart_command, create_desktop
 from app.companion.dictation import EngineLanguage, engine_language, interface_language
+from app.companion.live.contract import LiveService
+from app.companion.live.light_daemon import LightDaemon
+from app.companion.live.service import LiveServiceImpl
 from app.companion.model import (
     CoreState,
     DeliveryOutcome,
@@ -85,6 +91,7 @@ from app.companion.model import (
     NoticeRequested,
     Now,
     PendingCount,
+    ResultComing,
     ResultSeen,
     SettingsSeen,
     SnapshotSeen,
@@ -188,6 +195,7 @@ class AssistantHost:
 
 
 AssistantFactory = Callable[[AssistantHost], AssistantService]
+LiveFactory = Callable[[Callable[[], CompanionSettings]], LiveService | None]
 
 
 def default_assistant(host: AssistantHost) -> AssistantService:
@@ -206,6 +214,18 @@ def default_assistant(host: AssistantHost) -> AssistantService:
         voice=host.voice,
         voicemate_version=COMPANION_VERSION,
     )
+
+
+def default_live(settings: Callable[[], CompanionSettings]) -> LiveService | None:
+    """The live conversation, where the light engine runs (app/light)."""
+    if sys.platform != "win32":
+        return None
+
+    def language() -> str:
+        current = settings()
+        return interface_language(current.language, catalog_for(current.language))
+
+    return LiveServiceImpl(settings, language)
 
 
 def _assistant_bindings(settings: CompanionSettings) -> dict[str, str]:
@@ -228,6 +248,8 @@ def hotkeys_owned_by_engine(mode: EngineMode) -> bool:
 
 def default_backend(settings: CompanionSettings, logs_dir: Path) -> EngineBackend:
     log_path = logs_dir / paths.ENGINE_LOG_NAME
+    if settings.engine_mode == "light":
+        return ExternalBackend(lambda: None)  # inside this process: nothing to start or stop
     if settings.engine_mode == "wsl2":
         from app.companion.supervisor.wsl import WslBackend
 
@@ -264,6 +286,8 @@ def _engine_settings_changed(old: CompanionSettings, new: CompanionSettings) -> 
     # transcription mode: only the flags it resolves to count (the model of the other mode
     # does not), and restarting is what frees the GPU when switching to the CPU. The spoken
     # answers count as the provider flags and token they resolve to.
+    if old.engine_mode == new.engine_mode == "light":
+        return False  # nothing of these reaches it: a dictation is not cancelled for them
     return (old.engine_mode, old.wsl_distro, old.engine_dir, old.daemon_port, _spawned_flags(old)) != (
         new.engine_mode,
         new.wsl_distro,
@@ -274,9 +298,25 @@ def _engine_settings_changed(old: CompanionSettings, new: CompanionSettings) -> 
 
 
 def _spawned_flags(settings: CompanionSettings) -> tuple[EngineLanguage, EngineStt, EngineTts] | None:
-    if settings.engine_mode == "external":
+    if settings.engine_mode in ("external", "light"):
         return None
     return (engine_language(settings), engine_stt(settings), engine_tts(settings))
+
+
+def _at_the_same_time(jobs: Sequence[Callable[[], None]]) -> None:
+    """Run them all and wait for all; one that fails is only written down."""
+
+    def run(job: Callable[[], None]) -> None:
+        try:
+            job()
+        except Exception:  # noqa: BLE001 - the others go on
+            log.exception("stopping something failed")
+
+    threads = [threading.Thread(target=run, args=(job,), name="companion-stop", daemon=True) for job in jobs]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
 
 
 class CompanionControllerImpl:
@@ -294,9 +334,11 @@ class CompanionControllerImpl:
         pending_store: PendingStore | None = None,
         voice_output: OutputFactory = default_output,
         local_voice: VoiceClient | None = None,
+        live_factory: LiveFactory | None = None,
     ) -> None:
         """`pending_store`: where the Not copied list survives a restart (None = memory
-        only; `create_controller` passes the per-user file)."""
+        only; `create_controller` passes the per-user file). `live_factory`: the live
+        conversation (None = there is none)."""
         self._store = store
         self._pending_store = pending_store
         self._backend_factory = backend_factory
@@ -306,6 +348,8 @@ class CompanionControllerImpl:
         self._desktop = desktop_factory()
         self._cues_dir = cues_dir or paths.cues_dir()
         self._cues = CuePlayer(CueBank(self._cues_dir), self._play_file)
+        self._live = live_factory(store.get) if live_factory is not None else None
+        self._dictating = False
         # Replies and notices of the assistant, spoken by the engine (`/tts`) or by Windows' own
         # voices (`assistant.voice_source`) and played here; the short notices fall back to Windows
         # speech when neither can speak, except with the "engine" source, which never uses Windows.
@@ -315,8 +359,9 @@ class CompanionControllerImpl:
             voice_output,
             voice=lambda: self._store.get().assistant.voice,
             fallback=self._notice_fallback,
-            hold=self._recording,  # never over the microphone: what comes meanwhile waits for it
+            hold=self._microphone_open,  # never over it: what comes meanwhile waits
             local=self._fallback_voice,
+            silent=self._only_writes,
         )
         self._assistant = assistant_factory(
             AssistantHost(store.get, self.apply_settings, self._person_busy, self._play_assistant_cue, self._voice)
@@ -379,7 +424,7 @@ class CompanionControllerImpl:
     def _build_engine(self, settings: CompanionSettings) -> None:
         self._mode: EngineMode = settings.engine_mode
         self._backend = self._backend_factory(settings, self._logs_dir)
-        self._client = DaemonClient(settings.daemon_port, host=self._host, token_provider=self._backend.read_token)
+        self._client: EngineApi = self._build_client(settings)
         self._policy = SupervisorPolicy(self._policy_config(settings, self._backend))
         capabilities: list[Capability] = ["cues"] if hotkeys_owned_by_engine(self._mode) else ["clipboard", "cues"]
         self._capabilities = capabilities
@@ -446,6 +491,11 @@ class CompanionControllerImpl:
     def _later(self, delay_s: float, task: Callable[[], None]) -> None:
         self._dispatcher.call_later(delay_s, lambda: self._run_task(task))
 
+    def _build_client(self, settings: CompanionSettings) -> EngineApi:
+        if settings.engine_mode != "light":
+            return DaemonClient(settings.daemon_port, host=self._host, token_provider=self._backend.read_token)
+        return LightDaemon(self._live, language=lambda: engine_language(self._store.get()).transcription)
+
     def _input(self, message: ModelInput) -> None:
         self._core, effects = reduce(self._core, message, self._now())
         if effects.cue is not None:
@@ -458,6 +508,7 @@ class CompanionControllerImpl:
             self._rev += 1
             snapshot = replace(snapshot, rev=self._rev)
             self._snapshot = snapshot
+            self._lend_microphone(snapshot.tray_state == "recording")
             for listener in list(self._listeners):
                 try:
                     listener(snapshot)
@@ -471,6 +522,17 @@ class CompanionControllerImpl:
                     notification_listener(notification)
                 except Exception:  # noqa: BLE001
                     log.exception("notification listener failed")
+
+    def _lend_microphone(self, dictating: bool) -> None:
+        """What is dictated into another window is not for the live conversation.
+
+        `hold` only mutes and hushes the conversation: it does not close the microphone, and the
+        light engine never silences it while a dictation has it, so it is the same when the light
+        engine writes the dictation itself."""
+        if dictating != self._dictating:
+            self._dictating = dictating
+            if self._live is not None:
+                self._live.hold(dictating)
 
     def _play_file(self, path: Path) -> None:
         self._desktop.sound.play(path)
@@ -492,6 +554,8 @@ class CompanionControllerImpl:
             self._input(NoticeRequested("settings_reset", (str(backup),)))
         if self._store.first_run and self._desktop.taskbar_pin_tip:
             self._input(NoticeRequested("pin_taskbar"))
+        if self._store.upgraded and self._live is not None:
+            self._input(NoticeRequested("meet_companion", (self._live.snapshot().name,)))
         if self._store.get().tray_icon_visible:
             # Startup: only an entry nobody decided on yet (Explorer creates it without
             # IsPromoted); hiding the icon in the Windows taskbar settings is respected.
@@ -501,6 +565,8 @@ class CompanionControllerImpl:
             self._input(NoticeRequested("pending_reset", (str(pending_backup),)))
         self._io.submit(self._start_desktop)
         self._assistant.start()
+        if self._live is not None:
+            self._live.start()
         self._poller.start()
         self._run(self._policy.start(time.monotonic()))
         self._sync_supervisor()
@@ -593,19 +659,14 @@ class CompanionControllerImpl:
         threading.Thread(target=self._quit_sequence, name="companion-quit", daemon=True).start()
 
     def _quit_sequence(self) -> None:
+        began = time.monotonic()
         try:
-            session = self._poller.take_session()
-            if session is not None:
-                try:
-                    self._client.unregister(session.client_id, timeout=QUIT_UNREGISTER_TIMEOUT_S)
-                except DaemonError as exc:
-                    log.info("unregister failed: %s", exc)
-            self._voice.close()
-            self._assistant.stop()
-            with self._spawn_lock:
-                # An attached daemon keeps running; only what we started is stopped.
-                self._backend.stop(self._client, "user_quit")
-                self._backend.close()
+            self._voice.close()  # quiet first; it may be speaking with the engine's voice
+            # None of these needs another, and the person is waiting for all of them.
+            stops = [self._assistant.stop, self._stop_engine_at_quit]
+            if self._live is not None:
+                stops.append(self._live.stop)
+            _at_the_same_time(stops)
             self._desktop.stop()
             self._flush_pending()
         except Exception:  # noqa: BLE001 - quitting must always finish
@@ -613,8 +674,22 @@ class CompanionControllerImpl:
         finally:
             for executor in (self._io, self._commands, self._supervisor, self._prober, self._pending_writer):
                 executor.stop()
+            log.info("everything stopped in %.1f s", time.monotonic() - began)
             self._finish_quit()
             self._post(self._dispatcher.stop)
+
+    def _stop_engine_at_quit(self) -> None:
+        session = self._poller.take_session()
+        if session is not None:
+            try:
+                self._client.unregister(session.client_id, timeout=QUIT_UNREGISTER_TIMEOUT_S)
+            except DaemonError as exc:
+                log.info("unregister failed: %s", exc)
+        with self._spawn_lock:
+            # An attached daemon keeps running; only what we started is stopped.
+            self._backend.stop(self._client, "user_quit")
+            self._backend.close()
+            self._client.close()
 
     # --- CompanionController: commands ------------------------------------------------------------------
 
@@ -627,6 +702,11 @@ class CompanionControllerImpl:
 
     def _on_hotkey(self, flow: str) -> None:
         # Runs on the Win32 thread: hand it over at once (quieting the assistant is quick).
+        if flow == LIVE_HOTKEY_ACTION:
+            if self._live is not None and not self._quitting:
+                self._voice.stop()
+                self._live.talk()
+            return
         if flow == "assistant_talk":
             self._voice.pause()  # a new prompt will stop it; a recording that sends nothing lets it go on
         elif flow in ASSISTANT_HOTKEY_ACTIONS:
@@ -639,12 +719,15 @@ class CompanionControllerImpl:
         self._post(lambda: self._toggle(flow))
 
     def _person_busy(self) -> bool:
-        return self._snapshot.tray_state in _BUSY_TRAY_STATES
+        return self._snapshot.tray_state in _BUSY_TRAY_STATES or self._talking_live()
 
-    def _recording(self) -> bool:
+    def _talking_live(self) -> bool:
+        return self._live is not None and self._live.snapshot().view.phase not in ("off", "asleep")
+
+    def _microphone_open(self) -> bool:
         # Transcribing too: a talk prompt only reaches the service (which silences the old reply)
         # once the text is out, and the old line must not come back in between.
-        return self._snapshot.tray_state in ("recording", "transcribing")
+        return self._snapshot.tray_state in ("recording", "transcribing") or self._talking_live()
 
     def _play_assistant_cue(self, cue: CueName) -> None:
         def play() -> None:
@@ -704,7 +787,7 @@ class CompanionControllerImpl:
         client = self._client
         self._commands.submit(lambda: self._trigger_job(client, request, talk=talk))
 
-    def _trigger_job(self, client: DaemonClient, request: TriggerRequest, *, talk: bool = False) -> None:
+    def _trigger_job(self, client: EngineApi, request: TriggerRequest, *, talk: bool = False) -> None:
         try:
             response = client.trigger(request)
             log.info("trigger %s -> %s (op %s)", request.get("flow"), response.get("action"), response.get("op_seq"))
@@ -836,7 +919,10 @@ class CompanionControllerImpl:
             return {}
         flows = self._hotkey_flows
         bindings = {b.flow: b.chord for b in settings.hotkeys if flows is None or b.flow in flows}
-        return bindings | _assistant_bindings(settings)
+        return bindings | _assistant_bindings(settings) | self._live_bindings(settings)
+
+    def _live_bindings(self, settings: CompanionSettings) -> dict[str, str]:
+        return {b.flow: b.chord for b in live_hotkeys(settings)} if self._live is not None else {}
 
     def _register_best_effort(self, host: HotkeyHost, bindings: dict[str, str], *, notify: bool) -> None:
         """Hold what can be held; chords another app holds are retried later. Call with `_hotkey_lock`."""
@@ -926,6 +1012,10 @@ class CompanionControllerImpl:
         elif new != old and not self._quitting:
             # The voice settings catalog in assistant.json shows sounds and general settings too.
             self._assistant.refresh_context()
+        if self._live is not None and not self._quitting:
+            seen = (new.live, new.language, new.assistant, new.engine_mode, new.dictation_language)
+            if seen != (old.live, old.language, old.assistant, old.engine_mode, old.dictation_language):
+                self._live.apply_settings()
         if new.tray_icon_visible != old.tray_icon_visible and self._started and not self._quitting:
             # The user's own change in our settings: force the value. The icon is showing
             # already, so its entry most likely exists: try at once.
@@ -950,6 +1040,7 @@ class CompanionControllerImpl:
             with self._spawn_lock:
                 old_backend.stop(old_client, "restart")
                 old_backend.close()
+                old_client.close()
 
         self._supervisor.submit(teardown)
         was_engine_owned = hotkeys_owned_by_engine(self._mode)
@@ -1014,6 +1105,9 @@ class CompanionControllerImpl:
     def assistant(self) -> AssistantService:
         return self._assistant
 
+    def live(self) -> LiveService | None:
+        return self._live
+
     def open_logs(self) -> None:
         directory = self._logs_dir
 
@@ -1032,7 +1126,7 @@ class CompanionControllerImpl:
         """`make <target>` in the engine checkout, through the CURRENT backend (the settings
         being edited only choose the models); None in external mode or without a folder."""
         backend = self._backend
-        if settings.engine_mode == "external" or not backend.can_spawn:
+        if settings.engine_mode in ("external", "light") or not backend.can_spawn:
             return None
         engine_dir = settings.engine_dir or self._store.get().engine_dir or backend.detect_engine_dir() or ""
         return backend.tool_command(engine_dir, target) if engine_dir else None
@@ -1056,29 +1150,46 @@ class CompanionControllerImpl:
     def test_tts(self, settings: CompanionSettings) -> TtsProbe:
         return try_voice(normalized(settings), self._cues_dir, self._play_file)
 
+    def _voice_source(self) -> AssistantVoiceSource:
+        return self._store.get().assistant.voice_source
+
+    def _only_writes(self) -> bool:
+        """The light engine has no voice endpoint. Who chose the voices of Windows still hears them, and nobody else
+        does: next to the voice of the live conversation they would sound like somebody else."""
+        return getattr(self, "_mode", None) == "light" and self._voice_source() != "windows"
+
     def _voice_client(self) -> VoiceClient | None:
-        if self._store.get().assistant.voice_source == "windows":
+        if self._voice_source() == "windows":
             return self._local_voice
         return self._engine_voice_client()
 
     def _engine_voice_client(self) -> ProviderClient | None:
         client = getattr(self, "_client", None)
-        if client is None:
+        if client is None or self._mode == "light":
             return None
         return ProviderClient(engine_tts_url(self._host, client.port), client.token())
 
     def _notice_fallback(self, text: str, language: str) -> None:
         """A short notice the voices could not say: Windows speech, unless the person chose the
         engine's voice only (then the notice stays on screen)."""
-        if self._store.get().assistant.voice_source != "engine":
+        if self._voice_source() != "engine":
             say(text, language)
 
     def _fallback_voice(self) -> VoiceClient | None:
         """Windows' voices while the engine cannot speak, in the \"auto\" source only."""
-        return self._local_voice if self._store.get().assistant.voice_source == "auto" else None
+        return self._local_voice if self._voice_source() == "auto" else None
 
     def assistant_voices(self, source: AssistantVoiceSource | None = None) -> TtsProbe:
-        source = source or self._store.get().assistant.voice_source
+        if source is None:
+            source = self._voice_source()
+        if self._mode == "light" and source != "windows":
+            return TtsProbe(
+                False,
+                _(
+                    "With the light engine the assistant answers in writing. "
+                    "In the live conversation your companion speaks with its own voice."
+                ),
+            )
         try:
             info = self._voice_info(source)
         except ProviderError as exc:
@@ -1158,7 +1269,7 @@ class CompanionControllerImpl:
             elif isinstance(action, Notice):
                 self._input(NoticeRequested(action.code, action.names))
 
-    def _launch_job(self, backend: EngineBackend, client: DaemonClient) -> None:
+    def _launch_job(self, backend: EngineBackend, client: EngineApi) -> None:
         if self._quitting or backend is not self._backend:
             return
         if client.probe():
@@ -1236,7 +1347,7 @@ class CompanionControllerImpl:
         self._run(self._policy.process_exited(time.monotonic(), address_in_use))
         self._sync_supervisor()
 
-    def _stop_job(self, backend: EngineBackend, client: DaemonClient, action: StopEngine) -> None:
+    def _stop_job(self, backend: EngineBackend, client: EngineApi, action: StopEngine) -> None:
         if backend.owned() is not None:
             backend.stop(client, action.reason)
             return
@@ -1250,7 +1361,7 @@ class CompanionControllerImpl:
         while time.monotonic() < deadline and client.probe():
             time.sleep(0.25)
 
-    def _restart_wsl_job(self, backend: EngineBackend, client: DaemonClient) -> None:
+    def _restart_wsl_job(self, backend: EngineBackend, client: EngineApi) -> None:
         if self._quitting or backend is not self._backend:
             return
         if client.probe():
@@ -1288,7 +1399,7 @@ class CompanionControllerImpl:
         client = self._client
         self._prober.submit(lambda: self._probe_job(client))
 
-    def _probe_job(self, client: DaemonClient) -> None:
+    def _probe_job(self, client: EngineApi) -> None:
         health: HealthPayload | None = None
         if client.probe():
             try:
@@ -1312,7 +1423,7 @@ class CompanionControllerImpl:
                 client.token()  # read it now (through wsl.exe), not on the first trigger
         self._post(lambda: self._on_probe(client, probe, health))
 
-    def _on_probe(self, client: DaemonClient, probe: Probe, health: HealthPayload | None) -> None:
+    def _on_probe(self, client: EngineApi, probe: Probe, health: HealthPayload | None) -> None:
         if self._quitting or client is not self._client:
             return  # a stale client's result: its replacement schedules its own probes
         self._schedule("probe", self._timings.probe_interval_s, self._probe_tick)
@@ -1428,7 +1539,7 @@ class CompanionControllerImpl:
                 bindings: dict[str, str] = {}
             else:
                 bindings = {b.flow: b.chord for b in settings.hotkeys if flows is None or b.flow in flows}
-                bindings |= _assistant_bindings(settings)
+                bindings |= _assistant_bindings(settings) | self._live_bindings(settings)
             self._register_best_effort(host, bindings, notify=notify)
 
     # --- events ---------------------------------------------------------------------------------------------
@@ -1467,6 +1578,10 @@ class CompanionControllerImpl:
         now = time.monotonic()
         if event["type"] == "result":
             data = event["data"]
+            key = (instance, data["result_seq"])  # it may have come before its event, and be on the clipboard
+            coming = not self._delivery.is_known(key) or key in self._delivery.queued_keys()
+            if coming and data["needs_delivery"] and data["final"] and data["op_seq"] not in self._talk_ops:
+                self._input(ResultComing(data["op_seq"]))
             self._apply_delivery(self._delivery.on_result(instance, data, float(event.get("ts", 0.0)), now))
             if not data["needs_delivery"]:
                 self._input(ResultSeen(data))
@@ -1621,7 +1736,7 @@ class CompanionControllerImpl:
 
         self._io.submit(job)
 
-    def _on_unacked(self, client: DaemonClient, response: ResultsResponse) -> None:
+    def _on_unacked(self, client: EngineApi, response: ResultsResponse) -> None:
         if client is not self._client or self._quitting:
             return
         instance = str(response["instance"])
@@ -1668,5 +1783,6 @@ def create_controller(settings_path: Path | None = None) -> CompanionController:
     controller: CompanionController = CompanionControllerImpl(
         SettingsStore(settings_path or paths.settings_path()),
         pending_store=PendingStore(paths.pending_path()),
+        live_factory=default_live,
     )
     return controller

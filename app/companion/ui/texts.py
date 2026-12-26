@@ -27,6 +27,9 @@ from app.companion.choice_labels import (
     assistant_permission_labels as assistant_permission_labels,
 )
 from app.companion.choice_labels import (
+    dictation_bar_labels as dictation_bar_labels,
+)
+from app.companion.choice_labels import (
     dictation_language_labels as dictation_language_labels,
 )
 from app.companion.choice_labels import (
@@ -228,6 +231,7 @@ def language_labels() -> dict[UiLanguage, str]:
 
 def engine_mode_labels() -> dict[EngineMode, str]:
     return {
+        "light": _("Light, without a graphics card"),
         "wsl2": _("Start it in WSL"),
         "local": _("Start it on this computer"),
         "external": _("Connect only"),
@@ -254,6 +258,10 @@ def assistant_hotkey_titles() -> dict[AssistantHotkeyAction, str]:
         "assistant_back": _("Back to the assistant"),
         "assistant_digest": _("Hear what's ready"),
     }
+
+
+def talk_title(name: str) -> str:
+    return _("Talk to {name}").format(name=name)
 
 
 def assistant_button_tip(window_chord: str) -> str:

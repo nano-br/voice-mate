@@ -159,7 +159,7 @@ Location: Windows `%APPDATA%\VoiceMate\companion.toml`; Linux `${XDG_CONFIG_HOME
 | `[[hotkeys]]` with `flow` and `chord` | `clipboard` = `ctrl+alt+v`, `claude_chat` = `ctrl+alt+a` | Ctrl, Alt, Shift or Win with a key, or a function key alone; F12 is reserved by Windows | Hotkeys tab |
 | `[cues.<name>]` for `start`, `transcribing`, `ready`, `ai_ready`, `warning`, `error`, `answer` (an answer of another conversation is waiting) | `enabled = true`, `source = "preset"`, `preset = "classic"`, `file = ""`, `volume = 1.0` | `source`: `preset`, `file`; `preset`: `classic`, `soft`, `click`; `file`: a PCM WAV (8 or 16 bit) | Sounds tab |
 
-The language change asks "Restart VoiceMate?" ("Restart now" or "Later"); until the restart, the General tab shows "Takes effect after VoiceMate restarts.".
+The language changes at once, in every window and in the tray menu: nothing restarts. A Settings window with changes you have not saved yet keeps the previous language until you close it.
 
 ### Dictation language
 

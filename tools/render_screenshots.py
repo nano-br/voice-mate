@@ -114,7 +114,6 @@ SCREENSHOT_NAMES: Final = (
     "assistant-inbox",
     "tray-menu",
     "dialog-restart-wsl",
-    "dialog-language",
     "dialog-login",
     "hero",
 )
@@ -527,7 +526,7 @@ def _render_with_catalogs(qapp: QApplication, language: str, out: Path, locales:
         assistant=AssistantSettings(mode="own_session"),  # the tray entry and the window need it on
     )
     fake = _SampleController(settings, SAMPLES[language])
-    ui = CompanionUi(fake, tray_available=True, exit_app=lambda: None, relaunch=lambda: None, running_catalog=catalog)
+    ui = CompanionUi(fake, tray_available=True, exit_app=lambda: None)
     ui.bridge.attach()
     fake.start()
     for text in SAMPLES[language].pending:
@@ -618,13 +617,10 @@ def _render_with_catalogs(qapp: QApplication, language: str, out: Path, locales:
     menu_image = _grab_menu(qapp, tray.menu, warnings)
     _save(target, "tray-menu", frame(menu_image), written)
 
-    # Question boxes.
-    for name, opener, attribute in (
-        ("dialog-restart-wsl", ui.confirm_restart_wsl, "_restart_wsl_box"),
-        ("dialog-language", ui.offer_language_restart, "_language_box"),
-    ):
-        image = _grab_question(qapp, opener, partial(getattr, ui, attribute), name, warnings)
-        _save(target, name, frame(image), written)
+    # A question box.
+    name = "dialog-restart-wsl"
+    image = _grab_question(qapp, ui.confirm_restart_wsl, partial(getattr, ui, "_restart_wsl_box"), name, warnings)
+    _save(target, name, frame(image), written)
 
     # The sign-in help window, with the program path of a default Claude Code install: under the
     # home folder, so it shows as %USERPROFILE% and no account name reaches the image.

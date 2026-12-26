@@ -37,7 +37,7 @@ I built it because I believe one simple thing: the faster and easier it is to ex
 
 **The assistant is a central conversation** that conducts your other Claude conversations: it lists them, reads them, asks them things and tells you, by voice, when they answer. It runs in two modes: its own session (with Claude Desktop closed) or inside Claude Desktop, with its native tools. You choose its name, its personality (a Markdown file, which can live in your Obsidian vault) and a vault of notes it can read. For a quick question there is also a direct voice conversation with Claude (`Ctrl+Alt+A` by default): speech in, answer read aloud.
 
-VoiceMate is open source under the MIT license. If you try it, tell me how it went.
+VoiceMate's code is open source, under the MIT license. If you try it, tell me how it went.
 
 ## Demo
 
@@ -86,9 +86,9 @@ A demonstration and live test of the personal AI agent, in Brazilian Portuguese 
 
 ## Screenshots
 
-| The tray menu | "Restart WSL?" and "Restart VoiceMate?" |
+| The tray menu | "Restart WSL?" |
 |:---:|:---:|
-| <img src="docs/assets/screenshots/en/tray-menu.png" width="279" alt="The tray menu"> | <img src="docs/assets/screenshots/en/dialog-restart-wsl.png" width="516" alt="The Restart WSL? question"><br><img src="docs/assets/screenshots/en/dialog-language.png" width="466" alt="The Restart VoiceMate? question"> |
+| <img src="docs/assets/screenshots/en/tray-menu.png" width="279" alt="The tray menu"> | <img src="docs/assets/screenshots/en/dialog-restart-wsl.png" width="516" alt="The Restart WSL? question"> |
 
 <p align="center"><img src="docs/assets/screenshots/en/settings-general.png" width="743" alt="The General tab of VoiceMate Settings"><br><sub>"VoiceMate Settings", "General" tab. Also: the <a href="docs/assets/screenshots/en/settings-hotkeys.png">"Hotkeys"</a> and <a href="docs/assets/screenshots/en/settings-sounds.png">"Sounds"</a> tabs.</sub></p>
 
@@ -527,4 +527,6 @@ VoiceMate stands on the work of many projects: [Whisper](https://github.com/open
 
 ## License
 
-[MIT](LICENSE) © Álli Terhorst. Part of [NanoBR](https://github.com/nano-br): open source utilities for everyday productivity.
+The code is [MIT](LICENSE) © Álli Terhorst. Part of [NanoBR](https://github.com/nano-br): open source utilities for everyday productivity.
+
+**The fox is not open source.** The character, its files, its pictures and its animations have [a license of their own](app/companion/assets/fox/LICENSE.md). See how it was made, learn from it and use VoiceMate with it, and take the code to bring a character of your own to life. The fox itself stays in VoiceMate: it may not be used in other programs, on websites or anywhere else.

@@ -5,7 +5,7 @@ from typing import Any, cast
 import pytest
 from companion_core_fakes import use_english
 
-from app.companion.contract import CompanionSettings, CompanionSnapshot, HotkeyBinding, NotifyLevel
+from app.companion.contract import CompanionSettings, CompanionSnapshot, HotkeyBinding, NotifyLevel, UiLanguage
 from app.companion.delivery import DeliveryJob
 from app.companion.model import (
     READY_S,
@@ -19,6 +19,7 @@ from app.companion.model import (
     NotCopiedSeen,
     NoticeRequested,
     Now,
+    ResultComing,
     ResultSeen,
     SettingsSeen,
     SnapshotSeen,
@@ -137,6 +138,17 @@ def test_nothing_user_facing_before_start() -> None:
     snapshot = to_snapshot(state_before, 0, Now(0, 0))
     assert snapshot.tray_state == "stopped"
     assert snapshot.status_text == ""
+
+
+def test_a_change_of_the_language_alone_changes_the_snapshot() -> None:
+    """The interface compares snapshots to know when to read its words again."""
+
+    def told(language: UiLanguage) -> CompanionSnapshot:
+        settings = CompanionSettings(language=language)
+        return to_snapshot(reduce(CoreState(), SettingsSeen(settings, False), Now(0, 0))[0], 0, Now(0, 0))
+
+    assert told("en") != told("pt-BR")
+    assert told("pt-BR").language == "pt-BR"
 
 
 def test_dictation_happy_path_cues_and_tray() -> None:
@@ -304,6 +316,13 @@ def test_no_speech_is_an_info_notification_without_cue() -> None:
     sim.event("warning", {"code": "no_speech", "detail": "", "message": "nada", "op_seq": 1, "needs_cue": True})
     assert sim.cues == []
     assert sim.notes == [("info", "Nothing transcribed", "No speech was detected in the recording.")]
+
+
+def test_a_dictation_that_was_cut_is_told_with_its_text() -> None:
+    sim = Sim().healthy()
+    sim.event("warning", {"code": "cut_short", "detail": "", "message": "x", "op_seq": 1, "needs_cue": True})
+    ((level, title, _message),) = sim.notes
+    assert (level, title) == ("warning", "Part of the dictation was lost")
 
 
 def test_daemon_message_is_never_relayed() -> None:
@@ -554,3 +573,101 @@ def test_an_unknown_stt_shape_is_ignored(stt: object) -> None:
     sim.feed(SupervisorUpdate("healthy", 0, None, None, 0, False))
     sim.feed(HealthSeen(health(stt=stt)))
     assert sim.snap().stt is None
+
+
+# --- what becomes of a dictation -------------------------------------------------------------------------
+
+
+def _dictated(sim: Sim, op_seq: int = 1) -> None:
+    sim.event("state", {**state("recording", mic_live=True), "op_seq": op_seq})
+    sim.event("state", {**state("processing", phase="transcribing"), "op_seq": op_seq})
+
+
+def _warned(sim: Sim, code: str) -> None:
+    sim.event("warning", {"code": code, "op_seq": 1, "message": "", "needs_cue": False})
+
+
+@pytest.mark.parametrize(("ok", "outcome"), [(True, "copied"), (False, "not_copied")])
+def test_the_engine_is_idle_before_the_clipboard_has_the_text(ok: bool, outcome: str) -> None:
+    sim = Sim().healthy()
+    _dictated(sim)
+    assert sim.snap().outcome == ""
+
+    sim.feed(ResultComing(1))
+    sim.event("state", state("idle"))
+    assert (sim.tray, sim.snap().outcome) == ("idle", "copying")
+
+    sim.feed(DeliveryOutcome(job(), ok))
+    assert sim.snap().outcome == outcome
+    sim.advance(READY_S + 1)
+    sim.feed(Tick())
+    assert (sim.tray, sim.snap().outcome) == ("idle", outcome)
+
+    sim.event("state", {**state("recording", mic_live=True), "op_seq": 2})
+    assert sim.snap().outcome == ""
+
+
+@pytest.mark.parametrize(
+    ("code", "outcome"), [("no_speech", "nothing"), ("no_audio", "nothing"), ("slow_backend", ""), ("cut_short", "")]
+)
+def test_only_a_dictation_without_words_heard_nothing(code: str, outcome: str) -> None:
+    sim = Sim().healthy()
+    _dictated(sim)
+    _warned(sim, code)
+    sim.event("state", state("idle"))
+    assert sim.snap().outcome == outcome
+
+
+def test_a_text_the_engine_copies_itself_is_copied() -> None:
+    sim = Sim().healthy()
+    _dictated(sim)
+    result = {"op_seq": 1, "kind": "transcript", "text": "one", "final": True, "spoken": False, "needs_cue": False}
+    sim.feed(ResultSeen(result))  # type: ignore[arg-type]
+    assert sim.snap().outcome == "copied"
+
+
+def test_an_older_text_does_not_speak_for_the_dictation_going_on() -> None:
+    sim = Sim().healthy()
+    _dictated(sim)
+    sim.feed(ResultComing(1))
+    _dictated(sim, op_seq=2)
+
+    sim.feed(DeliveryOutcome(job(), True))  # of the first one
+    sim.feed(ResultComing(1))
+    _warned(sim, "no_speech")
+    assert sim.snap().outcome == ""
+
+    sim.feed(ResultComing(2))
+    sim.feed(DeliveryOutcome(job(manual=True), True))  # their own click on another text
+    assert sim.snap().outcome == "copying"
+
+
+def test_a_cancelled_dictation_has_nothing_to_tell() -> None:
+    sim = Sim().healthy()
+    _dictated(sim)
+    sim.event("state", state("idle"))
+    assert sim.snap().outcome == ""
+
+
+def test_an_engine_that_goes_away_takes_the_outcome_along() -> None:
+    for gone in (
+        SupervisorUpdate("restarting", 1, "crashed", None, 1, False),
+        SnapshotSeen("another", {"state": state("idle"), "audio": "ok"}),  # type: ignore[typeddict-item]
+    ):
+        sim = Sim().healthy()
+        _dictated(sim)
+        sim.feed(ResultComing(1))
+        sim.feed(gone)
+        assert sim.snap().outcome == ""
+
+
+@pytest.mark.parametrize("level", ["all", "warnings", "errors", "none"])
+def test_the_companion_is_introduced_to_who_already_dictates(level: NotifyLevel) -> None:
+    effects = Sim(notify_level=level).healthy().feed(NoticeRequested("meet_companion", ("Ruby",)))
+    if level == "none":
+        assert not effects.notifications
+        return
+    (note,) = effects.notifications
+    assert (note.level, note.title, note.action) == ("info", "Now you can talk with VoiceMate", "show_live")
+    assert note.message.startswith("Ruby listens") and "Your dictation stays the way it is" in note.message
+    assert effects.cue is None

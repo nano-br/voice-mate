@@ -1,25 +1,35 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller spec of the VoiceMate companion (tray app) for Windows: onedir, windowed.
+# PyInstaller spec of the VoiceMate companion (tray app) for Windows: onedir, windowed, with the
+# light engine beside it.
 #
 # Build it with `make companion-build`, which runs from the repository root:
 #   .venv-companion\Scripts\python -m PyInstaller --noconfirm --clean
 #       --distpath dist --workpath build\companion packaging\windows\voicemate-companion.spec
-# Output: dist\VoiceMate\VoiceMate.exe plus dist\VoiceMate\_internal\, which
-# voicemate-companion.iss packages into the installer.
+# Output: dist\VoiceMate\VoiceMate.exe, dist\VoiceMate\VoiceMateEngine.exe and their
+# dist\VoiceMate\_internal\, which voicemate-companion.iss packages into the installer.
 #
-# What goes in: app.companion (except Linux-only modules), app.protocol, app.i18n with
-# freshly compiled catalogs, the icons, PySide6 (QtCore, QtGui, QtWidgets, QtNetwork)
-# and pywin32. What stays out: the engine stack and the Qt modules the tray never uses.
+# What goes into VoiceMate.exe: app.companion (except Linux-only modules), app.protocol, app.i18n
+# with freshly compiled catalogs, the icons, the fox and its window, PySide6 (QtCore, QtGui,
+# QtWidgets, QtNetwork, QtQuick), pywin32 and numpy, which only the fur of the fox needs. What stays
+# out: the engine that runs in WSL and the Qt modules the app never uses.
+#
+# VoiceMateEngine.exe is app.light: the ears and the voice that run on the processor. It is another
+# program so that nothing it does can stop the window, and its libraries (ONNX Runtime, sherpa-onnx)
+# are only loaded by it. It speaks JSON lines with the companion, which starts it
+# without a console. The models are downloaded by the app: they are not in the bundle.
 #
 # SPECPATH, workpath, Analysis, PYZ, EXE and COLLECT are globals that PyInstaller
 # provides when it executes this file.
 
 import importlib.util
 import re
+import subprocess
 import sys
 import tomllib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import PySide6
 from babel.messages.mofile import write_mo
 from babel.messages.pofile import read_po
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
@@ -34,9 +44,11 @@ from PyInstaller.utils.win32.versioninfo import (
 )
 
 APP_NAME = "VoiceMate"
+ENGINE_NAME = "VoiceMateEngine"  # app/companion/live/service.py starts it by this name
 ROOT = Path(SPECPATH).resolve().parents[1]
 LOCALES_DIR = ROOT / "app" / "i18n" / "locales"
 ASSETS_DIR = ROOT / "app" / "companion" / "assets"
+LIVE_DIR = ROOT / "app" / "companion" / "ui" / "live"
 SKILL_ROOT = ROOT / "app" / "companion" / "assistant" / "skill"  # one voicemate-assistant folder per language
 
 # The version rules are tools/release_check.py's (one SemVer definition for the release
@@ -44,17 +56,18 @@ SKILL_ROOT = ROOT / "app" / "companion" / "assistant" / "skill"  # one voicemate
 sys.path.insert(0, str(ROOT))
 from tools.release_check import numeric_version, version_problems  # noqa: E402
 
-# The engine's stack. tests/test_import_boundary.py keeps the companion away from it;
+# The stack of the engines. tests/test_import_boundary.py keeps the companion away from it;
 # excluding it here turns an accidental import into an ImportError at startup instead
-# of a silent gigabyte-sized bundle.
+# of a silent gigabyte-sized bundle. (Of app.daemon the companion does use the hub, which needs
+# the standard library only: the light engine is served by it.)
 ENGINE_EXCLUDES = [
     "app.main",
-    "app.daemon",
     "app.core",
     "app.features",
     "app.cli",
     "app.setup",
-    "numpy",
+    "numpy.f2py",
+    "numpy.testing",
     "scipy",
     "sounddevice",
     "soundfile",
@@ -77,8 +90,26 @@ ENGINE_EXCLUDES = [
     "tkinter",
     "_tkinter",
 ]
-# Qt bindings PySide6-Essentials ships that the tray, the status window and the settings
-# window do not use (they need QtCore, QtGui, QtWidgets and QtNetwork for QLocalServer).
+# What the light engine never needs: the companion, and the tools that come with its libraries.
+LIGHT_EXCLUDES = [
+    "app.companion",
+    "app.core",
+    "app.features",
+    "PySide6",
+    "numpy.f2py",
+    "numpy.testing",
+    "onnxruntime.quantization",
+    "onnxruntime.tools",
+    "onnxruntime.transformers",
+    "sympy",
+    "tkinter",
+    "_tkinter",
+]
+# The small networks that live beside its modules, which only bring the code by themselves.
+LIGHT_DATA = [
+    (str(path), path.parent.relative_to(ROOT).as_posix()) for path in sorted((ROOT / "app" / "light").rglob("*.npz"))
+]
+# Qt bindings PySide6-Essentials ships that the app does not use. QtOpenGL has to stay: QtQuick loads it by itself.
 QT_EXCLUDES = [
     f"PySide6.{name}"
     for name in (
@@ -86,11 +117,8 @@ QT_EXCLUDES = [
         "QtDBus",
         "QtDesigner",
         "QtHelp",
-        "QtOpenGL",
         "QtOpenGLWidgets",
         "QtPrintSupport",
-        "QtQml",
-        "QtQuick",
         "QtQuickControls2",
         "QtQuickTest",
         "QtQuickWidgets",
@@ -102,25 +130,34 @@ QT_EXCLUDES = [
         "QtXml",
     )
 ]
-# Files the Qt hooks collect anyway (plugins of QtGui/QtNetwork and their dependencies)
-# that the companion does not need. Matched against the destination path, lower case,
+# Files the Qt hooks collect anyway (plugins of QtGui/QtNetwork, every QML module and their
+# dependencies) that the companion does not need. Matched against the destination path, lower case,
 # with forward slashes. The UI takes its own strings from gettext (`app.i18n._`); of
 # Qt's translations only qtbase pt_BR, es, ru and zh_CN stay, so main.py can install a QTranslator
 # for Qt's standard texts (the Undo/Cut/Copy/Paste context menu of text fields).
 QT_UNUSED_FILES = re.compile(
     r"^pyside6/("
     r"translations/(?!qtbase_(pt_br|es|ru|zh_cn)\.qm$)"
-    r"|opengl32sw\.dll$"  # software OpenGL: the widgets paint with the raster engine
+    r"|opengl32sw\.dll$"  # software OpenGL: the widgets use the raster engine, the live window Direct3D
     r"|d3dcompiler_47\.dll$"  # Windows 10+ ships its own copy
-    r"|qt6(pdf|svg|qml|quick|opengl|virtualkeyboard)[a-z0-9]*\.dll$"
-    r"|plugins/(generic|networkinformation|platforminputcontexts|tls|iconengines)/"
+    r"|qt6(?!(core|gui|widgets|network|opengl|qml|qmlmeta|qmlmodels|qmlworkerscript|quick|quicktemplates2)\.dll$)"
+    r"|plugins/(generic|networkinformation|platforminputcontexts|qmllint|qmltooling|scenegraph|tls|iconengines)/"
     r"|plugins/platforms/(?!qwindows\.dll$)"
-    r"|plugins/imageformats/(?!qico\.dll$)"  # PNG is built into QtGui; .ico needs qico
+    r"|plugins/imageformats/(?!(qico|qwebp)\.dll$)"  # PNG is built into QtGui; the fox is .webp
+    r"|qml/(?!qtqml/(qmldir|qmlplugin\.dll|models/|workerscript/)|qtquick/(qmldir|qtquick2plugin\.dll|templates/))"
+    r"|qml/.*\.qmltypes$"  # for editors
     r")"
     # OpenSSL for the dropped Qt TLS plugin. PySide6 does not ship it, so PyInstaller
     # resolves it from PATH (Git for Windows has a copy): never bundle that. Python's
     # own libssl-3.dll / libcrypto-3.dll (for urllib and hashlib) stay.
     r"|^lib(ssl|crypto)-3-x64\.dll$"
+)
+
+ENGINE_UNUSED_FILES = re.compile(
+    r"^(onnxruntime/capi/onnxruntime\.dll"
+    r"|sherpa_onnx/lib/sherpa-onnx-c(xx)?-api\.(dll|lib)"
+    r"|sherpa_onnx/include/.*"
+    r")$"
 )
 
 
@@ -144,7 +181,7 @@ def baked_version_file(version: str, out_dir: Path) -> list[tuple[str, str]]:
     return [(str(path), "app/companion")]
 
 
-def version_resource(version: str) -> VSVersionInfo:
+def version_resource(version: str, name: str, description: str) -> VSVersionInfo:
     """Explorer's Details tab, Task Manager's process name and the installer's version.
 
     The numeric version is MAJOR.MINOR.PATCH.0 for every build of that version, the
@@ -155,11 +192,11 @@ def version_resource(version: str) -> VSVersionInfo:
     numbers = numeric_version(version)
     strings = [
         StringStruct("CompanyName", "NanoBR"),
-        StringStruct("FileDescription", APP_NAME),
+        StringStruct("FileDescription", description),
         StringStruct("FileVersion", version),
-        StringStruct("InternalName", APP_NAME),
-        StringStruct("LegalCopyright", "Copyright (c) 2026 Álli Terhorst. MIT License."),
-        StringStruct("OriginalFilename", f"{APP_NAME}.exe"),
+        StringStruct("InternalName", name),
+        StringStruct("LegalCopyright", "Copyright (c) 2026 Álli Terhorst. Code: MIT License. The fox: all rights reserved."),
+        StringStruct("OriginalFilename", f"{name}.exe"),
         StringStruct("ProductName", APP_NAME),
         StringStruct("ProductVersion", version),
     ]
@@ -200,13 +237,60 @@ def compile_catalogs(out_dir: Path) -> list[tuple[str, str]]:
     return datas
 
 
+def compile_qml(out_dir: Path) -> list[tuple[str, str]]:
+    """What Qt makes of each QML file, to lie beside it (.qmlc).
+
+    Without it, the first opening after an installation stops to compile them all. Qt ignores one that
+    was made for another version of it, and compiles the file as usual.
+    """
+    compiler = Path(PySide6.__file__).parent / "qmlcachegen.exe"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    def compiled(path: Path) -> tuple[str, str]:
+        out = out_dir / f"{path.name}c"
+        subprocess.run([compiler, "--only-bytecode", "-o", out, path], check=True)
+        return str(out), "app/companion/ui/live/qml"
+
+    with ThreadPoolExecutor(4) as pool:
+        return list(pool.map(compiled, sorted((LIVE_DIR / "qml").glob("*.qml"))))
+
+
 def is_unused_qt_file(entry: tuple[str, str, str]) -> bool:
     return QT_UNUSED_FILES.match(entry[0].replace("\\", "/").lower()) is not None
+
+
+def is_unused_engine_file(entry: tuple[str, str, str]) -> bool:
+    """The Python binding has ONNX Runtime inside: its .dll is for programs in C. The same goes for
+    the C and C++ interfaces of sherpa-onnx."""
+    return ENGINE_UNUSED_FILES.match(entry[0].replace("\\", "/").lower()) is not None
+
+
+def program(analysis: Analysis, name: str, description: str, console: bool) -> EXE:
+    return EXE(
+        PYZ(analysis.pure),
+        analysis.scripts,
+        [],
+        exclude_binaries=True,
+        name=name,
+        debug=False,
+        bootloader_ignore_signals=False,
+        strip=False,
+        upx=False,  # UPX-packed Qt DLLs break and trip antivirus heuristics
+        console=console,
+        disable_windowed_traceback=False,
+        argv_emulation=False,
+        target_arch=None,
+        codesign_identity=None,
+        entitlements_file=None,
+        icon=[str(ICON)],
+        version=version_resource(VERSION, name, description),
+    )
 
 
 VERSION = project_version()
 ICON = ASSETS_DIR / "voicemate.ico"
 
+# The programs, their folders and the files beside the code.
 hiddenimports = collect_submodules(
     "app.companion", filter=lambda name: "linux" not in name.split(".")
 ) + collect_submodules("app.protocol")
@@ -218,6 +302,15 @@ if importlib.util.find_spec("uiautomation") is not None:
     hiddenimports += collect_submodules("uiautomation") + collect_submodules("comtypes")
     datas += collect_data_files("uiautomation") + collect_data_files("comtypes")
 datas += [(str(path), "app/companion/assets") for path in sorted(ASSETS_DIR.glob("voicemate*.*"))]
+datas += [  # its fur and its eyes, its own license, and the credit to whom its head follows
+    (str(path), path.parent.relative_to(ROOT).as_posix())
+    for path in sorted((ASSETS_DIR / "fox").rglob("*"))
+    if path.is_file()
+]
+# The live window: its QML and the compiled shaders (their sources stay in the repository).
+datas += [(str(path), "app/companion/ui/live/qml") for path in sorted((LIVE_DIR / "qml").iterdir())]
+datas += compile_qml(Path(workpath) / "qml")
+datas += [(str(path), "app/companion/ui/live/shaders") for path in sorted((LIVE_DIR / "shaders").glob("*.qsb"))]
 # The assistant skill app/companion/assistant/skill_install.py copies into ~/.claude/skills.
 datas += [
     (str(path), path.parent.relative_to(ROOT).as_posix())
@@ -244,31 +337,29 @@ a = Analysis(
 a.binaries = [entry for entry in a.binaries if not is_unused_qt_file(entry)]
 a.datas = [entry for entry in a.datas if not is_unused_qt_file(entry)]
 
-pyz = PYZ(a.pure)
-
-exe = EXE(
-    pyz,
-    a.scripts,
-    [],
-    exclude_binaries=True,
-    name=APP_NAME,
-    debug=False,
-    bootloader_ignore_signals=False,
-    strip=False,
-    upx=False,  # UPX-packed Qt DLLs break and trip antivirus heuristics
-    console=False,
-    disable_windowed_traceback=False,
-    argv_emulation=False,
-    target_arch=None,
-    codesign_identity=None,
-    entitlements_file=None,
-    icon=[str(ICON)],
-    version=version_resource(VERSION),
+engine = Analysis(
+    [str(Path(SPECPATH) / "voicemate_engine_launcher.py")],
+    pathex=[str(ROOT)],
+    binaries=[],
+    datas=LIGHT_DATA,
+    hiddenimports=collect_submodules("app.light"),
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=LIGHT_EXCLUDES,
+    noarchive=False,
+    optimize=0,
 )
+engine.binaries = [entry for entry in engine.binaries if not is_unused_engine_file(entry)]
+engine.datas = [entry for entry in engine.datas if not is_unused_engine_file(entry)]
+
 coll = COLLECT(
-    exe,
+    program(a, APP_NAME, APP_NAME, console=False),
     a.binaries,
     a.datas,
+    program(engine, ENGINE_NAME, f"{APP_NAME} (voice)", console=True),
+    engine.binaries,
+    engine.datas,
     strip=False,
     upx=False,
     upx_exclude=[],

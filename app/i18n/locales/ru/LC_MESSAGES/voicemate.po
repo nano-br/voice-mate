@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: voice-mate 0.1.0\n"
 "Report-Msgid-Bugs-To: alli.terhorst@gmail.com\n"
-"POT-Creation-Date: 2026-11-11 01:33-0300\n"
+"POT-Creation-Date: 2026-12-24 00:48-0300\n"
 "PO-Revision-Date: 2026-10-02 03:38-0300\n"
 "Last-Translator: Álli Terhorst <alli.terhorst@gmail.com>\n"
 "Language: ru\n"
@@ -293,144 +293,156 @@ msgstr ""
 "[VoiceMate] ⚠ --input-method mouse поддерживается только в Windows "
 "(trigger={trigger}); используются горячие клавиши."
 
-#: app/companion/choice_labels.py:29
+#: app/companion/choice_labels.py:30
 msgid "Same as the interface"
 msgstr "Как в интерфейсе"
 
-#: app/companion/choice_labels.py:30 app/companion/ui/settings_window.py:1282
+#: app/companion/choice_labels.py:31 app/companion/ui/settings_window.py:1286
 msgid "Detect automatically"
 msgstr "Определять автоматически"
 
-#: app/companion/choice_labels.py:45 app/companion/choice_labels.py:97
+#: app/companion/choice_labels.py:46
+msgid "Show the words, with the fox"
+msgstr "Слова и лисичка"
+
+#: app/companion/choice_labels.py:47
+msgid "Show only the words"
+msgstr "Только слова"
+
+#: app/companion/choice_labels.py:48
+msgid "Show nothing"
+msgstr "Ничего"
+
+#: app/companion/choice_labels.py:54 app/companion/choice_labels.py:106
 msgid "Off"
 msgstr "Выключено"
 
-#: app/companion/choice_labels.py:46
+#: app/companion/choice_labels.py:55
 msgid "VoiceMate's own conversation"
 msgstr "Собственный разговор VoiceMate"
 
-#: app/companion/choice_labels.py:47
+#: app/companion/choice_labels.py:56
 msgid "A Claude Desktop conversation"
 msgstr "Разговор Claude Desktop"
 
-#: app/companion/choice_labels.py:53
+#: app/companion/choice_labels.py:62
 msgid "Ask before every change"
 msgstr "Спрашивать перед каждым изменением"
 
-#: app/companion/choice_labels.py:54
+#: app/companion/choice_labels.py:63
 msgid "Accept file edits, ask for the rest"
 msgstr "Принимать правки файлов, спрашивать об остальном"
 
-#: app/companion/choice_labels.py:55
+#: app/companion/choice_labels.py:64
 msgid "Full access, never ask (risky)"
 msgstr "Полный доступ, никогда не спрашивать (рискованно)"
 
-#: app/companion/choice_labels.py:60
+#: app/companion/choice_labels.py:69
 msgid "Same as VoiceMate"
 msgstr "Как в VoiceMate"
 
-#: app/companion/choice_labels.py:60
+#: app/companion/choice_labels.py:69
 msgid "English"
 msgstr "Английский"
 
-#: app/companion/choice_labels.py:60
+#: app/companion/choice_labels.py:69
 msgid "Portuguese (Brazil)"
 msgstr "Португальский (Бразилия)"
 
-#: app/companion/choice_labels.py:65
+#: app/companion/choice_labels.py:74
 msgid "Tell me the answer as soon as it arrives"
 msgstr "Сообщать ответ сразу, как он придёт"
 
-#: app/companion/choice_labels.py:66
+#: app/companion/choice_labels.py:75
 msgid "Say a short notice and keep the answer for later"
 msgstr "Коротко сообщать и сохранять ответ на потом"
 
-#: app/companion/choice_labels.py:67
+#: app/companion/choice_labels.py:76
 msgid "Only play a sound and keep the answer"
 msgstr "Только проиграть звук и сохранить ответ"
 
-#: app/companion/choice_labels.py:68
+#: app/companion/choice_labels.py:77
 msgid "Just keep it"
 msgstr "Просто сохранить"
 
-#: app/companion/choice_labels.py:74
+#: app/companion/choice_labels.py:83 app/companion/ui/live/choices.py:87
 msgid "Automatic"
 msgstr "Автоматически"
 
-#: app/companion/choice_labels.py:75
+#: app/companion/choice_labels.py:84
 msgid "The engine's voice"
 msgstr "Голос движка"
 
-#: app/companion/choice_labels.py:76
+#: app/companion/choice_labels.py:85
 msgid "The voices of Windows"
 msgstr "Голоса Windows"
 
-#: app/companion/choice_labels.py:82 app/companion/choice_labels.py:105
-#: app/companion/ui/settings_window.py:1476
+#: app/companion/choice_labels.py:91 app/companion/choice_labels.py:114
+#: app/companion/ui/settings_window.py:1488
 msgid "None"
 msgstr "Не показывать"
 
-#: app/companion/choice_labels.py:83
+#: app/companion/choice_labels.py:92
 msgid "A Markdown file (for example a note in your Obsidian vault)"
 msgstr "Файл Markdown (например, заметка из вашего хранилища Obsidian)"
 
-#: app/companion/choice_labels.py:84
+#: app/companion/choice_labels.py:93
 msgid "Write my own"
 msgstr "Написать свою"
 
-#: app/companion/choice_labels.py:89
+#: app/companion/choice_labels.py:98
 msgid "Haiku (fastest)"
 msgstr "Haiku (самая быстрая)"
 
-#: app/companion/choice_labels.py:89
+#: app/companion/choice_labels.py:98
 msgid "Sonnet"
 msgstr "Sonnet"
 
-#: app/companion/choice_labels.py:89
+#: app/companion/choice_labels.py:98
 msgid "Opus (deepest)"
 msgstr "Opus (самая глубокая)"
 
-#: app/companion/choice_labels.py:93
+#: app/companion/choice_labels.py:102
 msgid "Low"
 msgstr "Низкое"
 
-#: app/companion/choice_labels.py:93
+#: app/companion/choice_labels.py:102
 msgid "Medium"
 msgstr "Среднее"
 
-#: app/companion/choice_labels.py:93
+#: app/companion/choice_labels.py:102
 msgid "High"
 msgstr "Высокое"
 
-#: app/companion/choice_labels.py:97
+#: app/companion/choice_labels.py:106
 msgid "On"
 msgstr "Включено"
 
-#: app/companion/choice_labels.py:102
+#: app/companion/choice_labels.py:111
 msgid "All"
 msgstr "Все"
 
-#: app/companion/choice_labels.py:103
+#: app/companion/choice_labels.py:112
 msgid "Warnings and errors"
 msgstr "Предупреждения и ошибки"
 
-#: app/companion/choice_labels.py:104
+#: app/companion/choice_labels.py:113
 msgid "Errors only"
 msgstr "Только ошибки"
 
-#: app/companion/choice_labels.py:111
+#: app/companion/choice_labels.py:120
 msgid "CPU (leaves the GPU free)"
 msgstr "CPU (видеокарта остаётся свободной)"
 
-#: app/companion/choice_labels.py:112
+#: app/companion/choice_labels.py:121
 msgid "GPU (fastest)"
 msgstr "GPU (быстрее всего)"
 
-#: app/companion/choice_labels.py:113
+#: app/companion/choice_labels.py:122
 msgid "Automatic (engine setup)"
 msgstr "Автоматически (настройка движка)"
 
-#: app/companion/controller.py:782
+#: app/companion/controller.py:843
 msgid ""
 "The settings file was written by a newer version of VoiceMate, so it is "
 "read-only here."
@@ -438,82 +450,85 @@ msgstr ""
 "Файл настроек записан более новой версией VoiceMate, поэтому здесь он "
 "доступен только для чтения."
 
-#: app/companion/controller.py:801
+#: app/companion/controller.py:862
 msgid "Could not save the settings file."
 msgstr "Не удалось сохранить файл настроек."
 
-#: app/companion/controller.py:829
+#: app/companion/controller.py:890
 #, python-brace-format
 msgid "{hotkey} is already used by another app."
 msgstr "{hotkey} уже используется другим приложением."
 
-#: app/companion/controller.py:895
+#: app/companion/controller.py:959
 msgid "Could not change the start at login setting."
 msgstr "Не удалось изменить параметр запуска при входе в систему."
 
-#: app/companion/assistant/service.py:350 app/companion/controller.py:1086
+#: app/companion/controller.py:1167
+msgid ""
+"With the light engine the assistant answers in writing. In the live "
+"conversation your companion speaks with its own voice."
+msgstr ""
+"С лёгким движком ассистент отвечает письменно. В живом разговоре ваш "
+"собеседник говорит своим голосом."
+
+#: app/companion/assistant/service.py:469 app/companion/controller.py:1175
 #, python-brace-format
 msgid "No voice available: {reason}"
 msgstr "Голос недоступен: {reason}"
 
-#: app/companion/assistant/service.py
-#, python-brace-format
-msgid "Your edited copy of the assistant skill was kept, so the assistant still uses the old instructions. The new version is next to it as {files}: merge it, or delete your copy."
-msgstr "Ваша изменённая копия навыка ассистента сохранена, поэтому ассистент по-прежнему использует старые инструкции. Новая версия лежит рядом с ней как {files}: объедините их или удалите свою копию."
-
-#: app/companion/controller.py:1088
+#: app/companion/controller.py:1177
 #, python-brace-format
 msgid "VoiceMate speaks with the voices of Windows. Voices found: {count}."
 msgstr "VoiceMate говорит голосами Windows. Найдено голосов: {count}."
 
-#: app/companion/controller.py:1090
+#: app/companion/controller.py:1179
 #, python-brace-format
 msgid "The engine speaks with {name}. Voices found: {count}."
 msgstr "Движок говорит через {name}. Найдено голосов: {count}."
 
-#: app/companion/controller.py:1120
+#: app/companion/controller.py:1209
 msgid "Hello! This is how the assistant sounds with this voice."
 msgstr "Привет! Так звучит ассистент с этим голосом."
 
-#: app/companion/controller.py:1123
+#: app/companion/controller.py:1212
 msgid "Playing a test sentence with a voice of Windows."
 msgstr "Воспроизводится тестовая фраза голосом Windows."
 
-#: app/companion/controller.py:1125
+#: app/companion/controller.py:1214
 msgid "Playing a test sentence with the engine's voice."
 msgstr "Воспроизводится тестовая фраза голосом движка."
 
-#: app/companion/cues.py:83 app/companion/ui/texts.py:192
+#: app/companion/cues.py:83 app/companion/ui/texts.py:202
 msgid "Recording started"
 msgstr "Запись началась"
 
-#: app/companion/cues.py:84 app/companion/ui/texts.py:193
+#: app/companion/cues.py:84 app/companion/ui/texts.py:203
 msgid "Transcribing"
 msgstr "Расшифровка"
 
-#: app/companion/cues.py:85 app/companion/ui/texts.py:143
-#: app/companion/ui/texts.py:194
+#: app/companion/cues.py:85 app/companion/ui/texts.py:146
+#: app/companion/ui/texts.py:204
 msgid "Copied"
 msgstr "Скопировано"
 
-#: app/companion/cues.py:86 app/companion/ui/texts.py:195
+#: app/companion/cues.py:86 app/companion/ui/texts.py:205
 msgid "Claude answered"
 msgstr "Claude ответил"
 
-#: app/companion/cues.py:87 app/companion/ui/texts.py:196
+#: app/companion/cues.py:87 app/companion/ui/texts.py:206
 msgid "Warning"
 msgstr "Предупреждение"
 
-#: app/companion/cues.py:88 app/companion/ui/texts.py:197
+#: app/companion/cues.py:88 app/companion/ui/texts.py:207
 msgid "Error"
 msgstr "Ошибка"
 
 #: app/companion/assistant/settings_catalog.py:281 app/companion/cues.py:89
-#: app/companion/ui/texts.py:198
+#: app/companion/ui/texts.py:208
 msgid "Answer ready"
 msgstr "Ответ готов"
 
-#: app/companion/main.py:130
+#: app/companion/main.py:119
 #, python-brace-format
 msgid ""
 "VoiceMate cannot find its data folder: {variable} is not set and the home"
@@ -524,74 +539,74 @@ msgstr ""
 " домашняя папка неизвестна. Задайте {variable} или {home_variable} для "
 "своего пользователя и запустите VoiceMate снова."
 
-#: app/companion/main.py:193
+#: app/companion/main.py:182 app/companion/ui/live/qml/Header.qml:108
 msgid "Settings"
 msgstr "Настройки"
 
-#: app/companion/main.py:193 app/companion/ui/status_window.py:122
-#: app/companion/ui/status_window.py:184 app/companion/ui/tray.py:123
+#: app/companion/main.py:182 app/companion/ui/status_window.py:123
+#: app/companion/ui/status_window.py:190 app/companion/ui/tray.py:137
 msgid "Restart engine"
 msgstr "Перезапустить движок"
 
-#: app/companion/main.py:195 app/companion/ui/tray.py:125
+#: app/companion/main.py:184 app/companion/ui/tray.py:139
 msgid "Restart WSL..."
 msgstr "Перезапустить WSL..."
 
-#: app/companion/main.py:196 app/companion/ui/status_window.py:188
-#: app/companion/ui/tray.py:133
+#: app/companion/main.py:185 app/companion/ui/status_window.py:194
+#: app/companion/ui/tray.py:151
 msgid "Quit VoiceMate"
 msgstr "Выйти из VoiceMate"
 
-#: app/companion/model.py:611
+#: app/companion/model.py:641
 msgid "Engine not responding"
 msgstr "Движок не отвечает"
 
-#: app/companion/model.py:611
+#: app/companion/model.py:641
 msgid "No answer from the engine. VoiceMate restarts it if this continues."
 msgstr "Нет ответа от движка. Если так продолжится, VoiceMate перезапустит его."
 
-#: app/companion/model.py:613 app/companion/model.py:810
+#: app/companion/model.py:643 app/companion/model.py:841
 msgid "Engine is outdated"
 msgstr "Движок устарел"
 
-#: app/companion/model.py:613
+#: app/companion/model.py:643
 msgid "The engine is older than this app. Update it, then use Restart engine."
 msgstr ""
 "Движок старше этого приложения. Обновите его, затем нажмите "
 "«Перезапустить движок»."
 
-#: app/companion/model.py:616 app/companion/model.py:916
-#: app/companion/ui/texts.py:146
+#: app/companion/model.py:646 app/companion/model.py:954
+#: app/companion/ui/texts.py:149
 msgid "No microphone"
 msgstr "Нет микрофона"
 
-#: app/companion/model.py:616
+#: app/companion/model.py:646
 msgid "Connect a microphone to record."
 msgstr "Подключите микрофон, чтобы записывать."
 
-#: app/companion/model.py:619 app/companion/model.py:903
-#: app/companion/ui/demo_controller.py:527 app/companion/ui/texts.py:148
+#: app/companion/model.py:649 app/companion/model.py:941
+#: app/companion/ui/demo_controller.py:693 app/companion/ui/texts.py:151
 msgid "WSL audio stopped"
 msgstr "Звук в WSL остановлен"
 
-#: app/companion/model.py:619
+#: app/companion/model.py:649
 msgid "WSL lost its audio bridge. Restarting WSL brings it back."
 msgstr "WSL потерял аудиомост. Перезапуск WSL вернёт его."
 
-#: app/companion/model.py:620 app/companion/model.py:909
+#: app/companion/model.py:650 app/companion/model.py:947
 msgid "Audio server is down"
 msgstr "Аудиосервер не работает"
 
-#: app/companion/model.py:620
+#: app/companion/model.py:650
 msgid "The engine cannot reach the audio server."
 msgstr "Движок не может подключиться к аудиосерверу."
 
-#: app/companion/model.py:622 app/companion/model.py:626
-#: app/companion/model.py:627 app/companion/model.py:889
+#: app/companion/model.py:652 app/companion/model.py:656
+#: app/companion/model.py:657 app/companion/model.py:927
 msgid "Microphone unavailable"
 msgstr "Микрофон недоступен"
 
-#: app/companion/model.py:623
+#: app/companion/model.py:653
 msgid ""
 "Check the privacy settings for microphone access by desktop apps, and "
 "close any app that holds the microphone."
@@ -600,55 +615,55 @@ msgstr ""
 "микрофону должен быть разрешён. Закройте приложения, которые заняли "
 "микрофон."
 
-#: app/companion/model.py:626
+#: app/companion/model.py:656
 msgid "WSL cannot open the microphone. Restarting WSL fixes it."
 msgstr "WSL не может открыть микрофон. Перезапуск WSL это исправит."
 
-#: app/companion/model.py:627
+#: app/companion/model.py:657
 msgid "The engine cannot open the microphone."
 msgstr "Движок не может открыть микрофон."
 
-#: app/companion/model.py:632
+#: app/companion/model.py:662
 msgid "The engine stopped unexpectedly."
 msgstr "Движок неожиданно остановился."
 
-#: app/companion/model.py:633
+#: app/companion/model.py:663
 msgid "The engine stopped answering."
 msgstr "Движок перестал отвечать."
 
-#: app/companion/model.py:634
+#: app/companion/model.py:664
 msgid "The engine took too long to start."
 msgstr "Движок слишком долго запускался."
 
-#: app/companion/model.py:635
+#: app/companion/model.py:665
 msgid "Restarting WSL to recover the audio."
 msgstr "Перезапуск WSL для восстановления звука."
 
-#: app/companion/model.py:636
+#: app/companion/model.py:666
 msgid "Restart requested."
 msgstr "Запрошен перезапуск."
 
-#: app/companion/model.py:637
+#: app/companion/model.py:667
 msgid "Restarting WSL."
 msgstr "Перезапуск WSL."
 
-#: app/companion/model.py:638
+#: app/companion/model.py:668
 msgid "The engine is restarting."
 msgstr "Движок перезапускается."
 
-#: app/companion/model.py:645 app/companion/model.py:772
+#: app/companion/model.py:675 app/companion/model.py:803
 msgid "Engine folder not found"
 msgstr "Папка движка не найдена"
 
-#: app/companion/model.py:645
+#: app/companion/model.py:675
 msgid "Set the engine folder in Settings."
 msgstr "Укажите папку движка в настройках."
 
-#: app/companion/model.py:647 app/companion/model.py:650
+#: app/companion/model.py:677 app/companion/model.py:680
 msgid "Engine failed"
 msgstr "Сбой движка"
 
-#: app/companion/model.py:648
+#: app/companion/model.py:678
 msgid ""
 "Restarting WSL did not help. Check the engine log, then use Restart "
 "WSL... in the Engine menu."
@@ -656,7 +671,7 @@ msgstr ""
 "Перезапуск WSL не помог. Посмотрите журнал движка, затем выберите "
 "«Перезапустить WSL...» в меню «Движок»."
 
-#: app/companion/model.py:650 app/companion/model.py:757
+#: app/companion/model.py:680 app/companion/model.py:788
 msgid ""
 "The engine failed too many times. Check the engine log, then use Restart "
 "engine."
@@ -664,54 +679,54 @@ msgstr ""
 "Движок слишком часто давал сбой. Посмотрите журнал движка, затем нажмите "
 "«Перезапустить движок»."
 
-#: app/companion/model.py:656 app/companion/model.py:749
-#: app/companion/ui/texts.py:124
+#: app/companion/model.py:686 app/companion/model.py:780
+#: app/companion/ui/texts.py:127
 msgid "VoiceMate is stopped"
 msgstr "VoiceMate остановлен"
 
-#: app/companion/model.py:658 app/companion/ui/texts.py:126
+#: app/companion/model.py:688 app/companion/ui/texts.py:129
 msgid "Starting engine..."
 msgstr "Запуск движка..."
 
-#: app/companion/model.py:660
+#: app/companion/model.py:690
 #, python-brace-format
 msgid "Waiting for the engine on port {port}."
 msgstr "Ожидание движка на порту {port}."
 
-#: app/companion/model.py:662 app/companion/ui/texts.py:130
+#: app/companion/model.py:692 app/companion/ui/texts.py:133
 #, python-brace-format
 msgid "Restarting (attempt {attempt})"
 msgstr "Перезапуск (попытка {attempt})"
 
-#: app/companion/model.py:666
+#: app/companion/model.py:696
 #, python-brace-format
 msgid "Listening for {hotkey}"
 msgstr "Ожидание нажатия {hotkey}"
 
-#: app/companion/model.py:666 app/companion/ui/texts.py:135
-#: app/companion/ui/texts.py:274
+#: app/companion/model.py:696 app/companion/ui/texts.py:138
+#: app/companion/ui/texts.py:290
 msgid "Ready"
 msgstr "Готов к работе"
 
-#: app/companion/model.py:669 app/companion/ui/texts.py:116
+#: app/companion/model.py:699 app/companion/ui/texts.py:119
 #, python-brace-format
 msgid "Recording {elapsed}"
 msgstr "Запись {elapsed}"
 
-#: app/companion/model.py:671 app/companion/ui/texts.py:137
+#: app/companion/model.py:701 app/companion/ui/texts.py:140
 msgid "Transcribing..."
 msgstr "Расшифровка..."
 
-#: app/companion/model.py:673 app/companion/ui/texts.py:139
+#: app/companion/model.py:703 app/companion/ui/texts.py:142
 msgid "Claude is answering..."
 msgstr "Claude отвечает..."
 
-#: app/companion/model.py:675 app/companion/ui/texts.py:142
+#: app/companion/model.py:705 app/companion/ui/texts.py:145
 #, python-brace-format
 msgid "Copied: {text}"
 msgstr "Скопировано: {text}"
 
-#: app/companion/model.py:681
+#: app/companion/model.py:711
 msgid ""
 "WSL needs a restart to recover the audio. Use Restart WSL now... in the "
 "menu."
@@ -719,11 +734,11 @@ msgstr ""
 "Чтобы вернуть звук, нужно перезапустить WSL. Выберите в меню "
 "«Перезапустить WSL сейчас...»."
 
-#: app/companion/model.py:719
+#: app/companion/model.py:750
 msgid "No microphone is connected. Connect one and try again."
 msgstr "Микрофон не подключён. Подключите его и повторите попытку."
 
-#: app/companion/model.py:723
+#: app/companion/model.py:754
 msgid ""
 "The engine could not open the microphone. Allow desktop apps to use the "
 "microphone in the Windows privacy settings, and close any app that holds "
@@ -733,7 +748,7 @@ msgstr ""
 "доступ к микрофону в параметрах конфиденциальности Windows и закройте "
 "приложения, которые используют его монопольно."
 
-#: app/companion/model.py:726
+#: app/companion/model.py:757
 msgid ""
 "The engine could not open the microphone. Close any app that holds it "
 "exclusively."
@@ -741,13 +756,13 @@ msgstr ""
 "Движку не удалось открыть микрофон. Закройте приложения, которые "
 "используют его монопольно."
 
-#: app/companion/model.py:728
+#: app/companion/model.py:759
 msgid ""
 "The engine could not open the microphone: the audio server is not "
 "responding."
 msgstr "Движку не удалось открыть микрофон: аудиосервер не отвечает."
 
-#: app/companion/model.py:731
+#: app/companion/model.py:762
 msgid ""
 "Windows has a microphone, but WSL cannot open it: its audio bridge is "
 "stuck. Restarting WSL fixes it."
@@ -755,7 +770,7 @@ msgstr ""
 "В Windows есть микрофон, но WSL не может его открыть: аудиомост завис. "
 "Перезапуск WSL это исправит."
 
-#: app/companion/model.py:733
+#: app/companion/model.py:764
 msgid ""
 "WSL cannot open the microphone. If one is connected, restarting WSL fixes"
 " it."
@@ -763,23 +778,23 @@ msgstr ""
 "WSL не может открыть микрофон. Если микрофон подключён, перезапуск WSL "
 "это исправит."
 
-#: app/companion/model.py:742
+#: app/companion/model.py:773
 msgid "VoiceMate is starting"
 msgstr "VoiceMate запускается"
 
-#: app/companion/model.py:743
+#: app/companion/model.py:774
 msgid "The engine is still loading. Try again in a moment."
 msgstr "Движок ещё загружается. Повторите попытку через несколько секунд."
 
-#: app/companion/model.py:750
+#: app/companion/model.py:781
 msgid "The engine is not running. Use Restart engine in the menu."
 msgstr "Движок не запущен. Выберите в меню «Перезапустить движок»."
 
-#: app/companion/model.py:756 app/companion/model.py:763
+#: app/companion/model.py:787 app/companion/model.py:794
 msgid "VoiceMate stopped retrying"
 msgstr "VoiceMate прекратил попытки"
 
-#: app/companion/model.py:765
+#: app/companion/model.py:796
 msgid ""
 "Restarting WSL did not bring the audio back. Check the engine log, then "
 "use Restart WSL... in the Engine menu."
@@ -787,15 +802,15 @@ msgstr ""
 "Перезапуск WSL не вернул звук. Посмотрите журнал движка, затем выберите "
 "«Перезапустить WSL...» в меню «Движок»."
 
-#: app/companion/model.py:773
+#: app/companion/model.py:804
 msgid "VoiceMate could not find the engine. Set the engine folder in Settings."
 msgstr "VoiceMate не нашёл движок. Укажите папку движка в настройках."
 
-#: app/companion/model.py:779
+#: app/companion/model.py:810
 msgid "Could not start the engine"
 msgstr "Не удалось запустить движок"
 
-#: app/companion/model.py:780
+#: app/companion/model.py:811
 msgid ""
 "Starting the engine failed. VoiceMate will try again; the engine log has "
 "the details."
@@ -803,11 +818,11 @@ msgstr ""
 "Не удалось запустить движок. VoiceMate попробует снова; подробности в "
 "журнале движка."
 
-#: app/companion/model.py:786
+#: app/companion/model.py:817
 msgid "Restarting WSL"
 msgstr "Перезапуск WSL"
 
-#: app/companion/model.py:787
+#: app/companion/model.py:818
 msgid ""
 "WSL lost its audio, so VoiceMate is restarting it. This takes a few "
 "seconds."
@@ -815,15 +830,15 @@ msgstr ""
 "WSL потерял звук, поэтому VoiceMate перезапускает его. Это займёт "
 "несколько секунд."
 
-#: app/companion/model.py:793 app/companion/model.py:800
+#: app/companion/model.py:824 app/companion/model.py:831
 msgid "WSL needs a restart"
 msgstr "Нужно перезапустить WSL"
 
-#: app/companion/model.py:794
+#: app/companion/model.py:825
 msgid "WSL lost its audio. Choose Restart WSL now... in the VoiceMate menu."
 msgstr "WSL потерял звук. Выберите «Перезапустить WSL сейчас...» в меню VoiceMate."
 
-#: app/companion/model.py:802
+#: app/companion/model.py:833
 #, python-brace-format
 msgid ""
 "WSL lost its audio, but restarting it also stops {distros}. Choose "
@@ -832,7 +847,7 @@ msgstr ""
 "WSL потерял звук, но его перезапуск остановит и {distros}. Выберите "
 "«Перезапустить WSL сейчас...» в меню VoiceMate, когда будет удобно."
 
-#: app/companion/model.py:811
+#: app/companion/model.py:842
 msgid ""
 "The engine is older than this app. Update it, then use Restart engine in "
 "the menu."
@@ -840,11 +855,11 @@ msgstr ""
 "Движок старше этого приложения. Обновите его, затем выберите в меню "
 "«Перезапустить движок»."
 
-#: app/companion/model.py:817
+#: app/companion/model.py:848
 msgid "Engine run by systemd"
 msgstr "Движок запущен через systemd"
 
-#: app/companion/model.py:819
+#: app/companion/model.py:850
 msgid ""
 "A systemd service runs the engine, so VoiceMate attaches to it. To let "
 "VoiceMate manage it, run `systemctl --user disable --now voicemate` in "
@@ -854,11 +869,11 @@ msgstr ""
 "Чтобы VoiceMate управлял движком сам, выполните `systemctl --user disable"
 " --now voicemate` в WSL."
 
-#: app/companion/model.py:827
+#: app/companion/model.py:858
 msgid "Engine access denied"
 msgstr "Доступ к движку запрещён"
 
-#: app/companion/model.py:829
+#: app/companion/model.py:860
 msgid ""
 "The engine refused VoiceMate's access token. VoiceMate reads "
 "`~/.config/voicemate/api-token` again every 30 seconds; the engine log "
@@ -868,11 +883,11 @@ msgstr ""
 "`~/.config/voicemate/api-token` каждые 30 секунд; подробности в журнале "
 "движка."
 
-#: app/companion/model.py:837
+#: app/companion/model.py:868
 msgid "Settings reset"
 msgstr "Настройки сброшены"
 
-#: app/companion/model.py:839
+#: app/companion/model.py:870
 #, python-brace-format
 msgid ""
 "The settings file could not be read, so VoiceMate started with the "
@@ -881,11 +896,11 @@ msgstr ""
 "Не удалось прочитать файл настроек, поэтому VoiceMate запущен с "
 "настройками по умолчанию. Старый файл сохранён как {path}."
 
-#: app/companion/model.py:847
+#: app/companion/model.py:878
 msgid "\"Not copied\" list reset"
 msgstr "Список «Нескопированные» сброшен"
 
-#: app/companion/model.py:849
+#: app/companion/model.py:880
 #, python-brace-format
 msgid ""
 "The saved \"Not copied\" list could not be read, so it starts empty. The "
@@ -894,98 +909,110 @@ msgstr ""
 "Не удалось прочитать сохранённый список «Нескопированные», поэтому он "
 "очищен. Старый файл с его расшифровками сохранён как {path}."
 
-#: app/companion/model.py:857
+#: app/companion/model.py:888
 msgid "Engine unreachable"
 msgstr "Движок недоступен"
 
-#: app/companion/model.py:858
+#: app/companion/model.py:889
 msgid "The engine did not answer. VoiceMate keeps trying to reconnect."
 msgstr "Движок не ответил. VoiceMate продолжает пытаться переподключиться."
 
-#: app/companion/model.py:864
+#: app/companion/model.py:895
 msgid "Engine busy"
 msgstr "Движок занят"
 
-#: app/companion/model.py:865
+#: app/companion/model.py:896
 msgid "The engine did not answer in time. It may still act on this key press."
 msgstr "Движок не ответил вовремя. Он ещё может отреагировать на это нажатие."
 
-#: app/companion/model.py:871
+#: app/companion/model.py:902
 msgid "Request rejected"
 msgstr "Запрос отклонён"
 
-#: app/companion/model.py:872
+#: app/companion/model.py:903
 #, python-brace-format
 msgid "The engine rejected the request (HTTP {status})."
 msgstr "Движок отклонил запрос (HTTP {status})."
 
-#: app/companion/model.py:876
+#: app/companion/model.py:907
 msgid "Engine error"
 msgstr "Ошибка движка"
 
-#: app/companion/model.py:876
+#: app/companion/model.py:907
 msgid "The engine reported an internal error. See the engine log."
 msgstr "Движок сообщил о внутренней ошибке. Посмотрите журнал движка."
 
-#: app/companion/model.py:878
+#: app/companion/model.py:909
 msgid "Nothing transcribed"
 msgstr "Ничего не распознано"
 
-#: app/companion/model.py:878
+#: app/companion/model.py:909
 msgid "No speech was detected in the recording."
 msgstr "В записи не обнаружена речь."
 
-#: app/companion/model.py:880
+#: app/companion/model.py:911
 msgid "Nothing recorded"
 msgstr "Ничего не записано"
 
-#: app/companion/model.py:880
+#: app/companion/model.py:911
 msgid "The recording captured no audio."
 msgstr "Запись не содержит звука."
 
-#: app/companion/model.py:884
+#: app/companion/model.py:915
 msgid "Slow transcription"
 msgstr "Медленная расшифровка"
 
-#: app/companion/model.py:885
+#: app/companion/model.py:916
 msgid ""
 "Transcription is running slower than usual. The engine log has the "
 "details."
 msgstr "Расшифровка идёт медленнее обычного. Подробности в журнале движка."
 
-#: app/companion/model.py:893
+#: app/companion/model.py:922
+msgid "Part of the dictation was lost"
+msgstr "Часть диктовки потеряна"
+
+#: app/companion/model.py:923
+msgid ""
+"It stopped before the end. You have the text of what was understood until"
+" then."
+msgstr ""
+"Диктовка прервалась раньше времени. У вас есть текст всего, что удалось "
+"разобрать до этого."
+
+#: app/companion/model.py:931
 msgid "Transcription failed"
 msgstr "Ошибка расшифровки"
 
-#: app/companion/model.py:894
+#: app/companion/model.py:932
 msgid "The engine could not transcribe the recording. See the engine log."
 msgstr "Движку не удалось расшифровать запись. Посмотрите журнал движка."
 
-#: app/companion/model.py:898
+#: app/companion/model.py:936
 msgid "Claude did not answer"
 msgstr "Claude не ответил"
 
-#: app/companion/model.py:898
+#: app/companion/model.py:936
 msgid "The request to Claude failed. See the engine log."
 msgstr "Запрос к Claude не выполнен. Посмотрите журнал движка."
 
-#: app/companion/model.py:904
+#: app/companion/model.py:942
 msgid "The engine cannot reach the WSL audio server, so recording will fail."
 msgstr ""
 "Движок не может подключиться к аудиосерверу WSL, поэтому запись не "
 "удастся."
 
-#: app/companion/model.py:910
+#: app/companion/model.py:948
 msgid "The engine cannot reach the audio server, so recording will fail."
 msgstr "Движок не может подключиться к аудиосерверу, поэтому запись не удастся."
 
-#: app/companion/model.py:917
+#: app/companion/model.py:955
 msgid "No microphone is connected. Recording will fail until you connect one."
 msgstr ""
 "Микрофон не подключён. Запись не будет работать, пока вы его не "
 "подключите."
 
-#: app/companion/model.py:922
+#: app/companion/model.py:960
 msgid ""
 "A transcription was not copied to the clipboard. Open VoiceMate to copy "
 "it."
@@ -993,7 +1020,7 @@ msgstr ""
 "Расшифровка не скопирована в буфер обмена. Откройте VoiceMate, чтобы "
 "скопировать её."
 
-#: app/companion/model.py:924
+#: app/companion/model.py:962
 #, python-brace-format
 msgid ""
 "{count} transcriptions were not copied to the clipboard. Open VoiceMate "
@@ -1002,23 +1029,23 @@ msgstr ""
 "Расшифровок, не скопированных в буфер обмена: {count}. Откройте "
 "VoiceMate, чтобы скопировать их."
 
-#: app/companion/model.py:927
+#: app/companion/model.py:965
 msgid "Not copied to the clipboard"
 msgstr "Не скопировано в буфер обмена"
 
-#: app/companion/model.py:929
+#: app/companion/model.py:967
 msgid "Copy failed"
 msgstr "Ошибка копирования"
 
-#: app/companion/model.py:929
+#: app/companion/model.py:967
 msgid "The text could not be copied to the clipboard. Try again."
 msgstr "Не удалось скопировать текст в буфер обмена. Повторите попытку."
 
-#: app/companion/model.py:933
+#: app/companion/model.py:971
 msgid "Pin VoiceMate to the taskbar"
 msgstr "Закрепите VoiceMate на панели задач"
 
-#: app/companion/model.py:934
+#: app/companion/model.py:972
 msgid ""
 "Open Start, search for VoiceMate, right-click it and choose Pin to "
 "taskbar."
@@ -1026,11 +1053,26 @@ msgstr ""
 "Откройте меню «Пуск», найдите VoiceMate, щёлкните по нему правой кнопкой "
 "мыши и выберите «Закрепить на панели задач»."
 
-#: app/companion/model.py:940
+#: app/companion/model.py:978
+msgid "Now you can talk with VoiceMate"
+msgstr "Теперь с VoiceMate можно разговаривать"
+
+#: app/companion/model.py:980
+#, python-brace-format
+msgid ""
+"{name} listens, answers out loud and does what you ask, and you can "
+"interrupt at any time. Click here to say hello. Your dictation stays the "
+"way it is."
+msgstr ""
+"{name} слушает, отвечает голосом и выполняет просьбы, и перебить можно в "
+"любой момент. Нажмите здесь, чтобы поздороваться. Диктовка работает как "
+"прежде."
+
+#: app/companion/model.py:988
 msgid "Hotkey unavailable"
 msgstr "Горячая клавиша недоступна"
 
-#: app/companion/model.py:942
+#: app/companion/model.py:990
 #, python-brace-format
 msgid ""
 "Already used by another app: {hotkeys}. If the old VoiceMate hotkeys "
@@ -1041,144 +1083,220 @@ msgstr ""
 "скрипт горячих клавиш VoiceMate, закройте его и удалите из shell:startup "
 "или выберите другие горячие клавиши в настройках."
 
-#: app/companion/settings_store.py:127 app/companion/ui/settings_window.py:1330
+#: app/companion/settings_store.py:177
+#: app/companion/ui/live/qml/StepHello.qml:28
+#: app/companion/ui/settings_window.py:1335
 msgid "Language"
 msgstr "Язык"
 
 #: app/companion/assistant/settings_catalog.py:298
-#: app/companion/settings_store.py:128 app/companion/ui/settings_window.py:1331
+#: app/companion/settings_store.py:178 app/companion/ui/settings_window.py:1336
 msgid "Dictation language"
 msgstr "Язык диктовки"
 
-#: app/companion/settings_store.py:129
+#: app/companion/settings_store.py:179 app/companion/ui/settings_window.py:1337
+msgid "While I dictate"
+msgstr "Во время диктовки"
+
+#: app/companion/settings_store.py:180
 msgid "Engine mode"
 msgstr "Режим движка"
 
-#: app/companion/settings_store.py:130
+#: app/companion/settings_store.py:181
 msgid "WSL restart"
 msgstr "Перезапуск WSL"
 
 #: app/companion/assistant/settings_catalog.py:316
-#: app/companion/settings_store.py:131 app/companion/ui/settings_window.py:1332
+#: app/companion/settings_store.py:182 app/companion/ui/settings_window.py:1338
 msgid "Notifications"
 msgstr "Уведомления"
 
-#: app/companion/settings_store.py:132 app/companion/ui/settings_window.py:1631
+#: app/companion/settings_store.py:183 app/companion/ui/settings_window.py:1643
 msgid "Hotkeys"
 msgstr "Горячие клавиши"
 
 #: app/companion/assistant/settings_catalog.py:307
-#: app/companion/settings_store.py:133 app/companion/ui/settings_window.py:1293
-#: app/companion/ui/settings_window.py:1337 app/companion/ui/tray.py:111
+#: app/companion/settings_store.py:184 app/companion/ui/settings_window.py:1297
+#: app/companion/ui/settings_window.py:1343 app/companion/ui/tray.py:125
 msgid "Transcription"
 msgstr "Распознавание"
 
-#: app/companion/settings_store.py:134 app/companion/ui/settings_window.py:1338
+#: app/companion/settings_store.py:185 app/companion/ui/settings_window.py:1344
 msgid "CPU model"
 msgstr "Модель для CPU"
 
-#: app/companion/settings_store.py:135 app/companion/ui/settings_window.py:1339
+#: app/companion/settings_store.py:186 app/companion/ui/settings_window.py:1345
 msgid "GPU model"
 msgstr "Модель для GPU"
 
 #: app/companion/assistant/settings_catalog.py:110
-#: app/companion/settings_store.py:136 app/companion/ui/settings_window.py:875
+#: app/companion/settings_store.py:187 app/companion/ui/settings_window.py:876
 msgid "Assistant mode"
 msgstr "Режим ассистента"
 
 #: app/companion/assistant/settings_catalog.py:120
-#: app/companion/settings_store.py:137
+#: app/companion/settings_store.py:188
 msgid "Assistant model"
 msgstr "Модель ассистента"
 
 #: app/companion/assistant/settings_catalog.py:130
-#: app/companion/settings_store.py:138
+#: app/companion/settings_store.py:189
 msgid "Assistant effort"
 msgstr "Глубина рассуждений ассистента"
 
 #: app/companion/assistant/settings_catalog.py:220
-#: app/companion/settings_store.py:139 app/companion/ui/settings_window.py:885
+#: app/companion/settings_store.py:190 app/companion/ui/settings_window.py:886
 msgid "Expression tags"
 msgstr "Теги выражений"
 
 #: app/companion/assistant/settings_catalog.py:140
-#: app/companion/settings_store.py:140 app/companion/ui/settings_window.py:881
+#: app/companion/settings_store.py:191 app/companion/ui/settings_window.py:882
 msgid "Permissions"
 msgstr "Разрешения"
 
 #: app/companion/assistant/settings_catalog.py:255
-#: app/companion/settings_store.py:141 app/companion/ui/settings_window.py:890
+#: app/companion/settings_store.py:192 app/companion/ui/settings_window.py:891
 msgid "Skill language"
 msgstr "Язык навыка"
 
 #: app/companion/assistant/settings_catalog.py:150
-#: app/companion/settings_store.py:142 app/companion/ui/settings_window.py:882
+#: app/companion/settings_store.py:193 app/companion/ui/settings_window.py:883
 msgid "Answers from other conversations"
 msgstr "Ответы из других разговоров"
 
 #: app/companion/assistant/settings_catalog.py:159
-#: app/companion/settings_store.py:143 app/companion/ui/settings_window.py:879
+#: app/companion/settings_store.py:194 app/companion/ui/settings_window.py:880
 msgid "Model of new conversations"
 msgstr "Модель новых разговоров"
 
 #: app/companion/assistant/settings_catalog.py:168
-#: app/companion/settings_store.py:144 app/companion/ui/settings_window.py:880
+#: app/companion/settings_store.py:195 app/companion/ui/settings_window.py:881
 msgid "Effort of new conversations"
 msgstr "Глубина рассуждений новых разговоров"
 
 #: app/companion/assistant/settings_catalog.py:238
-#: app/companion/settings_store.py:145 app/companion/ui/settings_window.py:736
-#: app/companion/ui/settings_window.py:887
+#: app/companion/settings_store.py:196 app/companion/ui/settings_window.py:737
+#: app/companion/ui/settings_window.py:888
 msgid "Personality"
 msgstr "Личность"
 
 #: app/companion/assistant/settings_catalog.py:185
-#: app/companion/settings_store.py:146 app/companion/ui/settings_window.py:700
+#: app/companion/settings_store.py:197 app/companion/ui/settings_window.py:701
 msgid "Speak the replies"
 msgstr "Озвучивать ответы"
 
 #: app/companion/assistant/settings_catalog.py:194
-#: app/companion/settings_store.py:147 app/companion/ui/settings_window.py:883
+#: app/companion/settings_store.py:198 app/companion/ui/settings_window.py:884
 msgid "Voice source"
 msgstr "Источник голоса"
 
 #: app/companion/assistant/settings_catalog.py:204
-#: app/companion/settings_store.py:148 app/companion/ui/settings_window.py:884
+#: app/companion/settings_store.py:199 app/companion/ui/settings_window.py:885
 msgid "Assistant voice"
 msgstr "Голос ассистента"
 
-#: app/companion/settings_store.py:149 app/companion/ui/settings_window.py:1516
+#: app/companion/settings_store.py:200
+msgid "Name of the companion"
+msgstr "Имя лисички"
+
+#: app/companion/settings_store.py:201
+msgid "How the companion's name sounds"
+msgstr "Как звучит имя лисички"
+
+#: app/companion/settings_store.py:202
+msgid "How your name sounds"
+msgstr "Как звучит ваше имя"
+
+#: app/companion/settings_store.py:203
+msgid "Language of the conversation"
+msgstr "Язык разговора"
+
+#: app/companion/settings_store.py:204
+msgid "How the conversation appears"
+msgstr "Как выглядит разговор"
+
+#: app/companion/settings_store.py:205
+msgid "How easily the phrase wakes it"
+msgstr "Насколько легко фраза будит лисичку"
+
+#: app/companion/settings_store.py:206
+msgid "Speech recognition of the conversation"
+msgstr "Распознавание речи в разговоре"
+
+#: app/companion/settings_store.py:207
+msgid "Voice of the companion"
+msgstr "Голос лисички"
+
+#: app/companion/settings_store.py:208
+msgid "Speed of the voice"
+msgstr "Скорость голоса"
+
+#: app/companion/settings_store.py:209
+#: app/companion/ui/live/qml/VoiceSettings.qml:27
+msgid "Size of the voice"
+msgstr "Размер голоса"
+
+#: app/companion/settings_store.py:210
+msgid "Volume of the conversation"
+msgstr "Громкость разговора"
+
+#: app/companion/settings_store.py:211 app/companion/ui/assistant_window.py:198
+#: app/companion/ui/live/qml/MicrophoneSettings.qml:34
+msgid "Microphone"
+msgstr "Микрофон"
+
+#: app/companion/settings_store.py:212
+#: app/companion/ui/live/qml/SpeakerSettings.qml:8
+msgid "Loudspeaker"
+msgstr "Динамик"
+
+#: app/companion/settings_store.py:213
+msgid "How long it waits for you"
+msgstr "Сколько лисичка вас ждёт"
+
+#: app/companion/settings_store.py:214
+msgid "Model that talks"
+msgstr "Модель для разговора"
+
+#: app/companion/settings_store.py:215
+msgid "Model that does the tasks"
+msgstr "Модель для задач"
+
+#: app/companion/settings_store.py:216 app/companion/ui/settings_window.py:1528
 msgid "Voice engine"
 msgstr "Движок голоса"
 
-#: app/companion/settings_store.py:150 app/companion/ui/settings_window.py:1517
+#: app/companion/settings_store.py:217 app/companion/ui/settings_window.py:1529
 msgid "Provider address"
 msgstr "Адрес провайдера"
 
-#: app/companion/settings_store.py:151 app/companion/ui/settings_window.py:1518
-#: app/companion/ui/settings_window.py:1633
+#: app/companion/settings_store.py:218 app/companion/ui/live/choices.py:112
+#: app/companion/ui/live/choices.py:114
+#: app/companion/ui/settings_window.py:1530
+#: app/companion/ui/settings_window.py:1645
 msgid "Voice"
 msgstr "Голос"
 
-#: app/companion/settings_store.py:152 app/companion/ui/settings_window.py:1519
+#: app/companion/settings_store.py:219 app/companion/ui/settings_window.py:1531
 msgid "Token"
 msgstr "Токен"
 
-#: app/companion/settings_store.py:153 app/companion/ui/settings_window.py:1520
+#: app/companion/settings_store.py:220 app/companion/ui/settings_window.py:1532
 msgid "Start command"
 msgstr "Команда запуска"
 
-#: app/companion/settings_store.py:596 app/companion/settings_store.py:628
-#: app/companion/settings_store.py:644 app/companion/settings_store.py:674
+#: app/companion/settings_store.py:730 app/companion/settings_store.py:762
+#: app/companion/settings_store.py:778 app/companion/settings_store.py:808
+#: app/companion/settings_store.py:824
 #, python-brace-format
 msgid "Invalid value for {setting}."
 msgstr "Недопустимое значение параметра «{setting}»."
 
-#: app/companion/settings_store.py:600
+#: app/companion/settings_store.py:734
 msgid "This engine mode is not available on this system."
 msgstr "Этот режим движка недоступен в этой системе."
 
-#: app/companion/settings_store.py:602
+#: app/companion/settings_store.py:736
 msgid ""
 "The engine folder cannot contain quotes, $, backticks, backslashes or "
 "line breaks."
@@ -1186,11 +1304,11 @@ msgstr ""
 "Папка движка не может содержать кавычки, $, обратные апострофы, обратные "
 "косые черты или переводы строк."
 
-#: app/companion/settings_store.py:604
+#: app/companion/settings_store.py:738
 msgid "The WSL distribution name is not valid."
 msgstr "Недопустимое имя дистрибутива WSL."
 
-#: app/companion/settings_store.py:606
+#: app/companion/settings_store.py:740
 msgid ""
 "The provider address must look like http://127.0.0.1:8765 (no spaces, "
 "quotes or $)."
@@ -1198,7 +1316,7 @@ msgstr ""
 "Адрес провайдера должен выглядеть как http://127.0.0.1:8765 (без "
 "пробелов, кавычек и $)."
 
-#: app/companion/settings_store.py:608
+#: app/companion/settings_store.py:742
 msgid ""
 "The voice id cannot contain spaces, quotes, $, backticks, backslashes or "
 "line breaks."
@@ -1206,15 +1324,15 @@ msgstr ""
 "Идентификатор голоса не может содержать пробелы, кавычки, $, обратные "
 "кавычки, обратные косые черты и переводы строк."
 
-#: app/companion/settings_store.py:610
+#: app/companion/settings_store.py:744
 msgid "The token cannot contain line breaks or other control characters."
 msgstr "Токен не может содержать переводы строк и другие управляющие символы."
 
-#: app/companion/settings_store.py:612
+#: app/companion/settings_store.py:746
 msgid "The start command must be a single line."
 msgstr "Команда запуска должна занимать одну строку."
 
-#: app/companion/settings_store.py:614
+#: app/companion/settings_store.py:748
 msgid ""
 "The assistant voice cannot contain line breaks or other control "
 "characters."
@@ -1222,54 +1340,54 @@ msgstr ""
 "Голос ассистента не может содержать переводы строк и другие управляющие "
 "символы."
 
-#: app/companion/settings_store.py:616
+#: app/companion/settings_store.py:750
 #, python-brace-format
 msgid "The port must be between {low} and {high}."
 msgstr "Порт должен быть в диапазоне от {low} до {high}."
 
-#: app/companion/settings_store.py:618 app/companion/settings_store.py:640
+#: app/companion/settings_store.py:752 app/companion/settings_store.py:774
 msgid "The volume must be between 0 and 1."
 msgstr "Громкость должна быть в диапазоне от 0 до 1."
 
-#: app/companion/settings_store.py:625 app/companion/ui/demo_controller.py:391
+#: app/companion/settings_store.py:759 app/companion/ui/demo_controller.py:551
 #, python-brace-format
 msgid "{hotkey} is not a valid hotkey."
 msgstr "{hotkey} не является допустимой горячей клавишей."
 
-#: app/companion/settings_store.py:631
+#: app/companion/settings_store.py:765
 #, python-brace-format
 msgid "The action {flow} has more than one hotkey."
 msgstr "У действия {flow} больше одной горячей клавиши."
 
-#: app/companion/settings_store.py:633
+#: app/companion/settings_store.py:767
 #, python-brace-format
 msgid "{hotkey} is assigned to more than one action."
 msgstr "{hotkey} назначена нескольким действиям."
 
-#: app/companion/settings_store.py:651
+#: app/companion/settings_store.py:785
 #, python-brace-format
 msgid "The sound file for the {cue} cue was not found."
 msgstr "Звуковой файл для сигнала «{cue}» не найден."
 
-#: app/companion/settings_store.py:653
+#: app/companion/settings_store.py:787
 #, python-brace-format
 msgid "The sound file for the {cue} cue must be a PCM 8 or 16-bit WAV file."
 msgstr "Звуковой файл для сигнала «{cue}» должен быть WAV-файлом PCM 8 или 16 бит."
 
-#: app/companion/settings_store.py:656
+#: app/companion/settings_store.py:790
 #, python-brace-format
 msgid "The sound file for the {cue} cue is longer than {seconds} seconds."
 msgstr "Звуковой файл для сигнала «{cue}» длиннее {seconds} с."
 
-#: app/companion/settings_store.py:676
+#: app/companion/settings_store.py:810
 msgid "Choose the personality file, or another personality option."
 msgstr "Выберите файл личности или другой вариант личности."
 
-#: app/companion/settings_store.py:682
+#: app/companion/settings_store.py:816
 msgid "The personality file must be an existing Markdown (.md) file."
 msgstr "Файл личности должен быть существующим файлом Markdown (.md)."
 
-#: app/companion/settings_store.py:684
+#: app/companion/settings_store.py:818
 msgid "The custom skill folder must contain a SKILL.md file."
 msgstr "Папка своего навыка должна содержать файл SKILL.md."
 
@@ -1336,94 +1454,108 @@ msgstr "Провайдер не прислал аудио."
 msgid "Playing a test sentence from {name}."
 msgstr "Воспроизводится тестовая фраза от {name}."
 
-#: app/companion/voice.py:197
+#: app/companion/voice.py:203
 msgid "the engine is not running"
 msgstr "движок не запущен"
 
-#: app/companion/voice.py:199
+#: app/companion/voice.py:205
 msgid "the engine refused the access token"
 msgstr "движок отклонил токен доступа"
 
-#: app/companion/voice.py:201
+#: app/companion/voice.py:207
 msgid "the engine is too old for the assistant voice"
 msgstr "движок слишком старый для голоса ассистента"
 
-#: app/companion/voice.py:203
+#: app/companion/voice.py:209
 msgid "the voice engine set up in the engine cannot speak for the assistant"
 msgstr "голосовой движок, настроенный в движке, не может говорить за ассистента"
 
-#: app/companion/voice.py:205
+#: app/companion/voice.py:211
 msgid "text to speech is off in the engine"
 msgstr "синтез речи выключен в движке"
 
-#: app/companion/voice.py:207
+#: app/companion/voice.py:213
 msgid "the engine is still loading"
 msgstr "движок ещё загружается"
 
-#: app/companion/voice.py:209
+#: app/companion/voice.py:215
 #, python-brace-format
 msgid "the engine's voice is not available ({detail})"
 msgstr "голос движка недоступен ({detail})"
 
-#: app/companion/voice.py:210
+#: app/companion/voice.py:216
 #, python-brace-format
 msgid "the engine's voice failed ({detail})"
 msgstr "сбой голоса движка ({detail})"
 
-#: app/companion/voice.py:528
+#: app/companion/voice.py:538
 #, python-brace-format
 msgid "the engine has no voice '{voice}'. Pick one in Settings, Assistant"
 msgstr ""
 "в движке нет голоса '{voice}'. Выберите другой в настройках, в разделе "
 "«Ассистент»"
 
-#: app/companion/voice.py:722
+#: app/companion/voice.py:733
 msgid "no audio output is available on this computer"
 msgstr "на этом компьютере нет доступного аудиовыхода"
 
-#: app/companion/assistant/service.py:177
+#: app/companion/assistant/claude_code.py:106
+msgid "Press Enter to close"
+msgstr "Нажмите Enter, чтобы закрыть"
+
+#: app/companion/assistant/service.py:220
+msgid ""
+"The assistant cannot answer because its Claude sign-in expired. Choose "
+"\"Sign in to Claude again...\" in the VoiceMate menu to see how to renew "
+"it."
+msgstr ""
+"Ассистент не может отвечать, потому что его вход в Claude истёк. Выберите"
+" \"Войти в Claude снова...\" в меню VoiceMate, чтобы узнать, как его "
+"обновить."
+
+#: app/companion/assistant/service.py:228
 msgid "the Claude Desktop window was not found"
 msgstr "окно Claude Desktop не найдено"
 
-#: app/companion/assistant/service.py:178
+#: app/companion/assistant/service.py:229
 msgid "the conversation is not in the Claude Desktop sidebar"
 msgstr "разговора нет на боковой панели Claude Desktop"
 
-#: app/companion/assistant/service.py:179
+#: app/companion/assistant/service.py:230
 msgid "more than one Claude Desktop conversation has that title"
 msgstr "это название есть у нескольких разговоров Claude Desktop"
 
-#: app/companion/assistant/service.py:180
+#: app/companion/assistant/service.py:231
 msgid "the Claude Desktop prompt lost the focus, nothing was typed"
 msgstr "поле ввода Claude Desktop потеряло фокус, ничего не напечатано"
 
-#: app/companion/assistant/service.py:181
+#: app/companion/assistant/service.py:232
 msgid "the screen is locked"
 msgstr "экран заблокирован"
 
-#: app/companion/assistant/service.py:182
+#: app/companion/assistant/service.py:233
 msgid "Claude Desktop is busy with another message"
 msgstr "Claude Desktop занят другим сообщением"
 
-#: app/companion/assistant/service.py:183
+#: app/companion/assistant/service.py:234
 msgid "writing to Claude Desktop is not available on this computer"
 msgstr "запись в Claude Desktop недоступна на этом компьютере"
 
-#: app/companion/assistant/service.py:184
+#: app/companion/assistant/service.py:235
 msgid "Claude Desktop did not take the message"
 msgstr "Claude Desktop не принял сообщение"
 
-#: app/companion/assistant/service.py:210
+#: app/companion/assistant/service.py:262
 #, python-brace-format
 msgid "A newer Claude Desktop profile is in use (version {version})."
 msgstr "Используется более новый профиль Claude Desktop (версия {version})."
 
-#: app/companion/assistant/service.py:212
+#: app/companion/assistant/service.py:264
 #, python-brace-format
 msgid "The Claude Desktop profile is up to date (version {version})."
 msgstr "Профиль Claude Desktop актуален (версия {version})."
 
-#: app/companion/assistant/service.py:214
+#: app/companion/assistant/service.py:266
 msgid ""
 "The published Claude Desktop profile needs a newer VoiceMate; the current"
 " one stays."
@@ -1431,41 +1563,41 @@ msgstr ""
 "Опубликованному профилю Claude Desktop нужен более новый VoiceMate; "
 "остаётся текущий."
 
-#: app/companion/assistant/service.py:216
+#: app/companion/assistant/service.py:268
 msgid "The published Claude Desktop profile is not valid; the current one stays."
 msgstr "Опубликованный профиль Claude Desktop недействителен; остаётся текущий."
 
-#: app/companion/assistant/service.py:217
+#: app/companion/assistant/service.py:269
 msgid "Could not check for a newer Claude Desktop profile; the current one stays."
 msgstr ""
 "Не удалось проверить наличие нового профиля Claude Desktop; остаётся "
 "текущий."
 
-#: app/companion/assistant/service.py:460
+#: app/companion/assistant/service.py:579
 #, python-brace-format
 msgid "That Claude Desktop profile was not imported: {reason}"
 msgstr "Этот профиль Claude Desktop не импортирован: {reason}"
 
-#: app/companion/assistant/service.py:468
+#: app/companion/assistant/service.py:587
 #, python-brace-format
 msgid "Claude Desktop profile imported (version {version})."
 msgstr "Профиль Claude Desktop импортирован (версия {version})."
 
-#: app/companion/assistant/service.py:485
+#: app/companion/assistant/service.py:604
 #, python-brace-format
 msgid "The Claude Desktop profile was not saved: {reason}"
 msgstr "Профиль Claude Desktop не сохранён: {reason}"
 
-#: app/companion/assistant/service.py:488
+#: app/companion/assistant/service.py:607
 #, python-brace-format
 msgid "Claude Desktop profile saved to {path}."
 msgstr "Профиль Claude Desktop сохранён в {path}."
 
-#: app/companion/assistant/service.py:499
+#: app/companion/assistant/service.py:618
 msgid "The default Claude Desktop profile is in use again."
 msgstr "Снова используется стандартный профиль Claude Desktop."
 
-#: app/companion/assistant/service.py:701
+#: app/companion/assistant/service.py:856
 #, python-brace-format
 msgid ""
 "The custom skill folder {folder} has no SKILL.md, so the packaged skill "
@@ -1474,90 +1606,109 @@ msgstr ""
 "В папке своего навыка {folder} нет SKILL.md, поэтому используется навык "
 "VoiceMate."
 
-#: app/companion/assistant/service.py:1083
-#: app/companion/assistant/service.py:1099
+#: app/companion/assistant/service.py:868
+#, python-brace-format
+msgid ""
+"Your edited copy of the assistant skill was kept, so the assistant still "
+"uses the old instructions. The new version is next to it as {files}: "
+"merge it, or delete your copy."
+msgstr ""
+"Ваша изменённая копия навыка ассистента сохранена, поэтому ассистент "
+"по-прежнему использует старые инструкции. Новая версия лежит рядом с ней "
+"как {files}: объедините их или удалите свою копию."
+
+#: app/companion/assistant/service.py:1460
+#: app/companion/assistant/service.py:1476
 #, python-brace-format
 msgid "Setting not changed: {label} ({reason})"
 msgstr "Настройка не изменена: {label} ({reason})"
 
-#: app/companion/assistant/service.py:1088
+#: app/companion/assistant/service.py:1465
 #, python-brace-format
 msgid "Setting changed: {label} = {value}"
 msgstr "Настройка изменена: {label} = {value}"
 
-#: app/companion/assistant/service.py:1136
+#: app/companion/assistant/service.py:1551
 #, python-brace-format
 msgid "\"{title}\" answered."
 msgstr "«{title}» ответил."
 
-#: app/companion/assistant/service.py:1146
+#: app/companion/assistant/service.py:1561
 #, python-brace-format
 msgid "The conversation {title} has an answer."
 msgstr "В разговоре {title} есть ответ."
 
-#: app/companion/assistant/service.py:1160
+#: app/companion/assistant/service.py:1575
 msgid "Nothing new yet."
 msgstr "Пока ничего нового."
 
-#: app/companion/assistant/service.py:1167
-#: app/companion/assistant/service.py:1187
-#: app/companion/assistant/service.py:1244
+#: app/companion/assistant/service.py:1593
+#: app/companion/assistant/service.py:1681
+#: app/companion/assistant/service.py:1741
 msgid "The assistant is not running. Try again in a moment."
 msgstr "Ассистент не запущен. Повторите попытку через минуту."
 
-#: app/companion/assistant/service.py:1173
+#: app/companion/assistant/service.py:1599
 #, python-brace-format
 msgid "The assistant is going over {count} answer(s)."
 msgstr "Ассистент просматривает ответы: {count}."
 
-#: app/companion/assistant/service.py:1242 app/companion/ui/texts.py:266
+#: app/companion/assistant/service.py:1739 app/companion/ui/texts.py:280
 msgid "The assistant could not start"
 msgstr "Не удалось запустить ассистента"
 
-#: app/companion/assistant/service.py:1254
+#: app/companion/assistant/service.py:1751
 msgid "There is no answer to show yet."
 msgstr "Пока нет ответа, который можно показать."
 
-#: app/companion/assistant/service.py:1256
+#: app/companion/assistant/service.py:1753
 #, python-brace-format
 msgid "Last answer: {text}"
 msgstr "Последний ответ: {text}"
 
-#: app/companion/assistant/service.py:1263
-#: app/companion/assistant/service.py:1296
+#: app/companion/assistant/service.py:1760
+#: app/companion/assistant/service.py:1793
 #, python-brace-format
 msgid "No conversation called \"{title}\" was found."
 msgstr "Разговор с названием \"{title}\" не найден."
 
-#: app/companion/assistant/service.py:1273
+#: app/companion/assistant/service.py:1770
 #, python-brace-format
 msgid "Asking the assistant to send to \"{title}\": {body}"
 msgstr "Прошу ассистента отправить в разговор \"{title}\": {body}"
 
-#: app/companion/assistant/service.py:1285
+#: app/companion/assistant/service.py:1782
 #, python-brace-format
 msgid "More than one conversation matches \"{query}\": {titles}. Say which one."
 msgstr ""
 "Под \"{query}\" подходит несколько разговоров: {titles}. Скажите, какую "
 "именно."
 
-#: app/companion/assistant/service.py:1290
+#: app/companion/assistant/service.py:1787
 #, python-brace-format
 msgid "No conversation matches \"{query}\"."
 msgstr "Ни один разговор не подходит под \"{query}\"."
 
-#: app/companion/assistant/service.py:1299
+#: app/companion/assistant/service.py:1796
 msgid "That is the assistant's own conversation."
 msgstr "Это собственный разговор ассистента."
 
-#: app/companion/assistant/service.py:1321
-#: app/companion/assistant/service.py:1333
+#: app/companion/assistant/service.py:1818
+#: app/companion/assistant/service.py:1830
 #, python-brace-format
 msgid "Not sent to \"{title}\": {reason}"
 msgstr "Не отправлено в «{title}»: {reason}"
 
+#: app/companion/assistant/service.py:1917
+msgid ""
+"The Claude sign-in expired. Open the VoiceMate menu to see how to sign in"
+" again."
+msgstr ""
+"Вход в Claude истёк. Откройте меню VoiceMate, чтобы узнать, как войти "
+"снова."
+
 #: app/companion/assistant/settings_catalog.py:177
-#: app/companion/ui/settings_window.py:876
+#: app/companion/ui/settings_window.py:877
 msgid "Desktop conversation"
 msgstr "Разговор в Desktop"
 
@@ -1566,7 +1717,9 @@ msgid "Voice commands"
 msgstr "Голосовые команды"
 
 #: app/companion/assistant/settings_catalog.py:229
-#: app/companion/ui/settings_window.py:886
+#: app/companion/ui/live/qml/PaneCompanion.qml:21
+#: app/companion/ui/live/qml/StepHello.qml:13
+#: app/companion/ui/settings_window.py:887
 msgid "Your name"
 msgstr "Ваше имя"
 
@@ -1575,8 +1728,8 @@ msgid "Update the Claude Desktop profile automatically"
 msgstr "Обновлять профиль Claude Desktop автоматически"
 
 #: app/companion/assistant/settings_catalog.py:264
-#: app/companion/ui/settings_window.py:511
-#: app/companion/ui/settings_window.py:1632
+#: app/companion/ui/settings_window.py:512
+#: app/companion/ui/settings_window.py:1644
 msgid "Sounds"
 msgstr "Звуки"
 
@@ -1626,11 +1779,111 @@ msgstr "сначала выберите файл личности в Настр�
 msgid "choose the Desktop conversation first, in Settings, Assistant"
 msgstr "сначала выберите разговор Desktop в Настройках, Ассистент"
 
-#: app/companion/ui/app.py:184
+#: app/companion/live/light_daemon.py:292 app/core/recording_session.py:361
+msgid "No audio captured."
+msgstr "Звук не записан."
+
+#: app/companion/live/light_daemon.py:297 app/core/recording_session.py:379
+msgid "No speech detected."
+msgstr "Речь не обнаружена."
+
+#: app/companion/live/light_daemon.py:305
+#, python-brace-format
+msgid "Part of the dictation was lost: {detail}"
+msgstr "Часть диктовки потеряна: {detail}"
+
+#: app/companion/live/light_daemon.py:308 app/core/recording_session.py:278
+#, python-brace-format
+msgid "Microphone unavailable: {reason}"
+msgstr "Микрофон недоступен: {reason}"
+
+#: app/companion/live/light_daemon.py:311 app/core/recording_session.py:389
+#, python-brace-format
+msgid "Transcription failed: {detail}"
+msgstr "Ошибка расшифровки: {detail}"
+
+#: app/companion/live/phrases.py:14
+msgid "Ruby"
+msgstr "Руби"
+
+#: app/companion/live/phrases.py:33
+msgid "Hi! What can I do for you?"
+msgstr "Привет! Чем вам помочь?"
+
+#: app/companion/live/phrases.py:33
+msgid "I'm here."
+msgstr "Я здесь."
+
+#: app/companion/live/phrases.py:33
+msgid "Hey! Go ahead."
+msgstr "Привет! Слушаю вас."
+
+#: app/companion/live/phrases.py:37
+msgid "Hmm, let me see."
+msgstr "Хм, сейчас посмотрю."
+
+#: app/companion/live/phrases.py:37
+msgid "One moment."
+msgstr "Минутку."
+
+#: app/companion/live/phrases.py:37
+msgid "Let me think."
+msgstr "Дайте подумать."
+
+#: app/companion/live/phrases.py:42
+#, python-brace-format
+msgid "Hi! I'm {name}, and this is my voice."
+msgstr "Привет! Меня зовут {name}, и это мой голос."
+
+#: app/companion/live/phrases.py:47
+#, python-brace-format
+msgid "Hi, {name}! Am I saying your name right?"
+msgstr "Привет, {name}! Я правильно произношу ваше имя?"
+
+#: app/companion/live/phrases.py:53
+msgid ""
+"I can't find Claude Code on this computer. My window shows how to install"
+" it."
+msgstr ""
+"Не могу найти Claude Code на этом компьютере. В моём окне написано, как "
+"его установить."
+
+#: app/companion/live/phrases.py:55
+msgid "I'm not signed in to Claude. My window shows how to do it."
+msgstr "Вы ещё не вошли в Claude. В моём окне написано, как это сделать."
+
+#: app/companion/live/phrases.py:57
+msgid ""
+"Your Claude plan has reached its limit for now. We can go on a little "
+"later."
+msgstr "Лимит вашего тарифа Claude пока исчерпан. Продолжим чуть позже."
+
+#: app/companion/live/phrases.py:59
+msgid "I have no internet connection right now."
+msgstr "У меня сейчас нет интернета."
+
+#: app/companion/live/phrases.py:61
+msgid "Something went wrong on my side. Can you say it again?"
+msgstr "У меня что-то пошло не так. Повторите, пожалуйста."
+
+#: app/companion/ui/app.py:200 app/companion/ui/login_dialog.py:43
+#: app/companion/ui/login_dialog.py:58
+msgid "Sign in to Claude again"
+msgstr "Войдите в Claude снова"
+
+#: app/companion/ui/app.py:201
+msgid ""
+"The assistant cannot answer until you renew its Claude sign-in. Click "
+"here to see how."
+msgstr ""
+"Ассистент не сможет отвечать, пока вы не обновите его вход в Claude. "
+"Нажмите здесь, чтобы узнать, как."
+
+#: app/companion/ui/app.py:240
 msgid "Restart WSL now?"
 msgstr "Перезапустить WSL сейчас?"
 
-#: app/companion/ui/app.py:185 app/companion/ui/status_window.py:128
+#: app/companion/ui/app.py:241 app/companion/ui/status_window.py:129
 msgid ""
 "WSL audio is not working. Restarting WSL fixes it, but it also stops "
 "every running distro."
@@ -1638,19 +1891,20 @@ msgstr ""
 "Звук в WSL не работает. Перезапуск WSL это исправит, но при этом "
 "остановятся все запущенные дистрибутивы."
 
-#: app/companion/ui/app.py:186 app/companion/ui/app.py:212
+#: app/companion/ui/app.py:242 app/companion/ui/app.py:268
 msgid "Restart WSL"
 msgstr "Перезапустить WSL"
 
-#: app/companion/ui/app.py:187 app/companion/ui/status_window.py:132
+#: app/companion/ui/app.py:243 app/companion/ui/live/qml/StepCall.qml:13
+#: app/companion/ui/status_window.py:133
 msgid "Not now"
 msgstr "Не сейчас"
 
-#: app/companion/ui/app.py:210
+#: app/companion/ui/app.py:266
 msgid "Restart WSL?"
 msgstr "Перезапустить WSL?"
 
-#: app/companion/ui/app.py:211
+#: app/companion/ui/app.py:267
 msgid ""
 "This stops every running WSL distro, Docker included, and starts the "
 "engine again."
@@ -1658,39 +1912,16 @@ msgstr ""
 "Будут остановлены все запущенные дистрибутивы WSL, включая Docker, а "
 "затем движок запустится снова."
 
-#: app/companion/ui/app.py:213 app/companion/ui/app.py:312
-#: app/companion/ui/app.py:415 app/companion/ui/settings_window.py:1648
-#: app/companion/ui/status_window.py:144 app/companion/ui/tray.py:93
+#: app/companion/ui/app.py:269 app/companion/ui/app.py:312
+#: app/companion/ui/app.py:415 app/companion/ui/live/qml/PhraseRecorder.qml:78
+#: app/companion/ui/settings_window.py:1660
+#: app/companion/ui/status_window.py:145 app/companion/ui/tray.py:107
 msgid "Cancel"
 msgstr "Отмена"
 
-#: app/companion/ui/app.py:237
+#: app/companion/ui/app.py:293
 msgid "Could not change the sounds"
 msgstr "Не удалось изменить звуки"
-
-#: app/companion/ui/app.py:254
-msgid "Restart VoiceMate?"
-msgstr "Перезапустить VoiceMate?"
-
-#: app/companion/ui/app.py:255
-msgid "VoiceMate needs to restart to change the language. Restart now?"
-msgstr "Чтобы сменить язык, нужно перезапустить VoiceMate. Перезапустить сейчас?"
-
-#: app/companion/ui/app.py:256
-msgid "Restart now"
-msgstr "Перезапустить сейчас"
-
-#: app/companion/ui/app.py:257
-msgid "Later"
-msgstr "Позже"
-
-#: app/companion/ui/app.py:291
-msgid "Could not restart VoiceMate"
-msgstr "Не удалось перезапустить VoiceMate"
-
-#: app/companion/ui/app.py:292
-msgid "Quit VoiceMate and start it again to change the language."
-msgstr "Чтобы сменить язык, выйдите из VoiceMate и запустите его снова."
 
 #: app/companion/ui/app.py:309
 msgid "Clear the \"Not copied\" list?"
@@ -1704,7 +1935,7 @@ msgstr ""
 "Эти расшифровки так и не попали в буфер обмена. После очистки скопировать"
 " их будет нельзя."
 
-#: app/companion/ui/app.py:311 app/companion/ui/tray.py:258
+#: app/companion/ui/app.py:311 app/companion/ui/tray.py:293
 msgid "Clear list"
 msgstr "Очистить список"
 
@@ -1744,18 +1975,19 @@ msgstr ""
 " в собственное окружение движка (больше ничего на компьютере не "
 "меняется). Это может занять несколько минут. Установить сейчас?"
 
-#: app/companion/ui/app.py:414
+#: app/companion/ui/app.py:414 app/companion/ui/live/qml/ClaudeCard.qml:24
 msgid "Install"
 msgstr "Установить"
 
 #: app/companion/ui/assistant_window.py:80
+#: app/companion/ui/live/qml/LineBubble.qml:36
 msgid "You"
 msgstr "Вы"
 
 #: app/companion/ui/assistant_window.py:82
-#: app/companion/ui/settings_window.py:242
-#: app/companion/ui/settings_window.py:1634
-#: app/companion/ui/status_window.py:149 app/companion/ui/tray.py:88
+#: app/companion/ui/settings_window.py:243
+#: app/companion/ui/settings_window.py:1646
+#: app/companion/ui/status_window.py:155 app/companion/ui/tray.py:100
 msgid "Assistant"
 msgstr "Ассистент"
 
@@ -1769,68 +2001,69 @@ msgid "{app} assistant"
 msgstr "Ассистент {app}"
 
 #: app/companion/ui/assistant_window.py:120
+msgid "How to sign in"
+msgstr "Как войти"
+
+#: app/companion/ui/assistant_window.py:123
 msgid "Restart"
 msgstr "Перезапустить"
 
-#: app/companion/ui/assistant_window.py:123 app/companion/ui/texts.py:247
+#: app/companion/ui/assistant_window.py:126 app/companion/ui/texts.py:258
 msgid "Back to the assistant"
 msgstr "Вернуться к ассистенту"
 
-#: app/companion/ui/assistant_window.py:135
+#: app/companion/ui/assistant_window.py:138
 msgid "Messages"
 msgstr "Сообщения"
 
-#: app/companion/ui/assistant_window.py:138
 #: app/companion/ui/assistant_window.py:141
+#: app/companion/ui/assistant_window.py:144
 msgid "Answers waiting"
 msgstr "Ожидающие ответы"
 
-#: app/companion/ui/assistant_window.py:146
+#: app/companion/ui/assistant_window.py:149
 msgid "The selected answer"
 msgstr "Выбранный ответ"
 
-#: app/companion/ui/assistant_window.py:152
+#: app/companion/ui/assistant_window.py:155
 msgid "Hear all"
 msgstr "Прослушать все"
 
-#: app/companion/ui/assistant_window.py:155
-#: app/companion/ui/settings_window.py:756
-#: app/companion/ui/settings_window.py:794
-#: app/companion/ui/status_window.py:172
+#: app/companion/ui/assistant_window.py:158
+#: app/companion/ui/settings_window.py:757
+#: app/companion/ui/settings_window.py:795
+#: app/companion/ui/status_window.py:178
 msgid "Clear"
 msgstr "Очистить"
 
-#: app/companion/ui/assistant_window.py:161
 #: app/companion/ui/assistant_window.py:164
+#: app/companion/ui/assistant_window.py:167
 msgid "Waiting for"
 msgstr "В ожидании"
 
-#: app/companion/ui/assistant_window.py:170
+#: app/companion/ui/assistant_window.py:173
 msgid "Message to the assistant"
 msgstr "Сообщение ассистенту"
 
-#: app/companion/ui/assistant_window.py:171
+#: app/companion/ui/assistant_window.py:174
 msgid "Message to the assistant (Enter sends, Shift+Enter adds a line)"
 msgstr "Сообщение ассистенту (Enter отправляет, Shift+Enter добавляет строку)"
 
-#: app/companion/ui/assistant_window.py:183
+#: app/companion/ui/assistant_window.py:186
+#: app/companion/ui/live/qml/TextBar.qml:46
 msgid "Send"
 msgstr "Отправить"
 
-#: app/companion/ui/assistant_window.py:195
-msgid "Microphone"
-msgstr "Микрофон"
-
-#: app/companion/ui/assistant_window.py:213
+#: app/companion/ui/assistant_window.py:216
 #, python-brace-format
 msgid "Showing: {title}"
 msgstr "Показано: {title}"
 
-#: app/companion/ui/assistant_window.py:216
+#: app/companion/ui/assistant_window.py:219
 msgid "Open on claude.ai"
 msgstr "Открыть на claude.ai"
 
-#: app/companion/ui/assistant_window.py:224
+#: app/companion/ui/assistant_window.py:228
 #, python-brace-format
 msgid ""
 "Talking directly to \"{title}\": what you say goes there as it is. Say "
@@ -1839,65 +2072,102 @@ msgstr ""
 "Прямой разговор с «{title}»: сказанное уходит туда как есть. Скажите "
 "«back to the assistant» или нажмите кнопку, чтобы вернуться."
 
-#: app/companion/ui/assistant_window.py:257
+#: app/companion/ui/assistant_window.py:261
 msgid "Stop and send"
 msgstr "Остановить и отправить"
 
-#: app/companion/ui/assistant_window.py:257
+#: app/companion/ui/assistant_window.py:261
+#: app/companion/ui/live/qml/Floating.qml:221
+#: app/companion/ui/live/qml/TalkButton.qml:13
 msgid "Talk"
 msgstr "Говорить"
 
-#: app/companion/ui/assistant_window.py:263
+#: app/companion/ui/assistant_window.py:267
 msgid "Stop recording and send it to the assistant"
 msgstr "Остановить запись и отправить её ассистенту"
 
-#: app/companion/ui/assistant_window.py:263 app/companion/ui/texts.py:244
+#: app/companion/ui/assistant_window.py:267 app/companion/ui/texts.py:255
 msgid "Talk to the assistant"
 msgstr "Говорить с ассистентом"
 
-#: app/companion/ui/assistant_window.py:310
+#: app/companion/ui/assistant_window.py:314
 #, python-brace-format
 msgid "{title}, {time}"
 msgstr "{title}, {time}"
 
-#: app/companion/ui/assistant_window.py:311
-#: app/companion/ui/assistant_window.py:329
+#: app/companion/ui/assistant_window.py:315
+#: app/companion/ui/assistant_window.py:333
 msgid "(untitled)"
 msgstr "(без названия)"
 
-#: app/companion/ui/assistant_window.py:331
+#: app/companion/ui/assistant_window.py:335
 #, python-brace-format
 msgid "{title}: {reason}, since {time}"
 msgstr "{title}: {reason}, с {time}"
 
-#: app/companion/ui/assistant_window.py:333
+#: app/companion/ui/assistant_window.py:337
 #, python-brace-format
 msgid "{title}, since {time}"
 msgstr "{title}, с {time}"
 
-#: app/companion/ui/assistant_window.py:344
+#: app/companion/ui/assistant_window.py:348
 msgid "(no text in the answer)"
 msgstr "(в ответе нет текста)"
 
-#: app/companion/ui/demo_controller.py:149
+#: app/companion/ui/demo_controller.py:159
 msgid "This is a demo answer."
 msgstr "Это демонстрационный ответ."
 
-#: app/companion/ui/demo_controller.py:293
+#: app/companion/ui/demo_controller.py:453
 msgid "Hello! What would you like to pick up today?"
 msgstr "Здравствуйте! К чему хотите вернуться сегодня?"
 
-#: app/companion/ui/demo_controller.py:298
+#: app/companion/ui/demo_controller.py:458
 msgid "VoiceMate demo"
 msgstr "Демонстрация VoiceMate"
 
-#: app/companion/ui/demo_controller.py:299
+#: app/companion/ui/demo_controller.py:459
 msgid "Nothing is recorded: the states change by themselves."
 msgstr "Ничего не записывается: состояния меняются сами."
 
-#: app/companion/ui/demo_controller.py:528
+#: app/companion/ui/demo_controller.py:694
 msgid "Restart WSL to bring the microphone back."
 msgstr "Перезапустите WSL, чтобы вернуть микрофон."
+
+#: app/companion/ui/dictation_bar.py:208
+#: app/companion/ui/live/qml/PaneCompanion.qml:55
+msgid "Dictation"
+msgstr "Диктовка"
+
+#: app/companion/ui/dictation_bar.py:262
+#, python-brace-format
+msgid "Copied. Press {keys} where you want it"
+msgstr "Скопировано. Нажмите {keys} там, куда нужно вставить"
+
+#: app/companion/ui/dictation_bar.py:264
+msgid "I didn't hear anything"
+msgstr "Ничего не слышно"
+
+#: app/companion/ui/dictation_bar.py:266
+msgid "I couldn't copy it. The text is safe in VoiceMate"
+msgstr "Не удалось скопировать. Текст сохранён в VoiceMate"
+
+#: app/companion/ui/dictation_bar.py:270
+msgid "Writing it down…"
+msgstr "Записываю…"
+
+#: app/companion/ui/dictation_bar.py:272
+msgid "Getting the microphone ready…"
+msgstr "Готовлю микрофон…"
+
+#: app/companion/ui/dictation_bar.py:274
+#, python-brace-format
+msgid "Speak, and press {keys} when you are done"
+msgstr "Говорите, а в конце нажмите {keys}"
+
+#: app/companion/ui/dictation_bar.py:275
+msgid "Speak, I'm listening"
+msgstr "Говорите, я слушаю"
 
 #: app/companion/ui/hotkey_edit.py:65
 msgid "Press Enter, then the new shortcut. Esc cancels, Backspace clears."
@@ -1914,143 +2184,209 @@ msgid "This key cannot be used"
 msgstr "Эту клавишу нельзя использовать"
 
 #: app/companion/ui/hotkey_edit.py:189 app/companion/ui/hotkey_edit.py:193
+#: app/companion/ui/live/qml/HotkeyField.qml:18
+#: app/companion/ui/live/qml/HotkeyField.qml:63
+#: app/companion/ui/live/qml/HotkeyField.qml:76
 msgid "No shortcut"
 msgstr "Нет сочетания"
 
-#: app/companion/ui/settings_window.py:231
+#: app/companion/ui/login_dialog.py:70
+msgid ""
+"The assistant needs you to sign in to Claude again. Its sign-in expired, "
+"so it cannot answer until you renew it. This takes about a minute and "
+"nothing you said or wrote is lost."
+msgstr ""
+"Ассистенту нужно, чтобы вы снова вошли в Claude. Его вход истёк, поэтому "
+"он не сможет отвечать, пока вы его не обновите. Это займёт около минуты, "
+"и ничего из сказанного или написанного вами не потеряется."
+
+#: app/companion/ui/login_dialog.py:79
+msgid "Open a terminal (Windows Terminal, PowerShell or Command Prompt)."
+msgstr "Откройте терминал (Windows Terminal, PowerShell или командную строку)."
+
+#: app/companion/ui/login_dialog.py:80
+msgid "Type the command below and press Enter."
+msgstr "Введите команду ниже и нажмите Enter."
+
+#: app/companion/ui/login_dialog.py:82
+msgid ""
+"Follow the page that opens in your browser, then come back and talk to "
+"the assistant."
+msgstr ""
+"Следуйте инструкциям на странице, которая откроется в браузере, затем "
+"вернитесь и поговорите с ассистентом."
+
+#: app/companion/ui/live/qml/ClaudeCard.qml:65
+#: app/companion/ui/login_dialog.py:102
+msgid "Copy the command"
+msgstr "Скопировать команду"
+
+#: app/companion/ui/login_dialog.py:108
+msgid ""
+"Older versions of Claude Code have no such command: type \"claude\", "
+"press Enter, then type \"/login\"."
+msgstr ""
+"В старых версиях Claude Code такой команды нет: введите \"claude\", "
+"нажмите Enter, затем введите \"/login\"."
+
+#: app/companion/ui/live/qml/CaptionButtons.qml:46
+#: app/companion/ui/live/qml/Floating.qml:233
+#: app/companion/ui/login_dialog.py:127 app/companion/ui/stt_install.py:68
+msgid "Close"
+msgstr "Закрыть"
+
+#: app/companion/ui/login_dialog.py:138
+msgid "Open the guide"
+msgstr "Открыть руководство"
+
+#: app/companion/ui/login_dialog.py:157
+msgid ""
+"VoiceMate did not find the Claude Code program on this computer. Install "
+"it first, or set VOICEMATE_CLAUDE_CLI to its path, then restart the "
+"assistant."
+msgstr ""
+"VoiceMate не нашёл программу Claude Code на этом компьютере. Сначала "
+"установите её или укажите путь к ней в VOICEMATE_CLAUDE_CLI, затем "
+"перезапустите ассистента."
+
+#: app/companion/ui/login_dialog.py:162
+msgid "VoiceMate uses this Claude Code program, so sign in with it:"
+msgstr "VoiceMate использует эту программу Claude Code, поэтому войдите через неё:"
+
+#: app/companion/ui/settings_window.py:232
 msgid "Click a shortcut, then press the new keys. Esc cancels, Backspace clears."
 msgstr ""
 "Щёлкните поле сочетания клавиш, затем нажмите новые клавиши. Esc "
 "отменяет, Backspace очищает."
 
-#: app/companion/ui/settings_window.py:234
+#: app/companion/ui/settings_window.py:235
 msgid "The engine owns these shortcuts. Change them in the engine configuration."
 msgstr "Эти сочетания клавиш задаёт движок. Измените их в конфигурации движка."
 
-#: app/companion/ui/settings_window.py:257
+#: app/companion/ui/settings_window.py:258
 msgid "Restore defaults"
 msgstr "По умолчанию"
 
-#: app/companion/ui/settings_window.py:325
+#: app/companion/ui/settings_window.py:326
 #, python-brace-format
 msgid "{action}:"
 msgstr "{action}:"
 
-#: app/companion/ui/settings_window.py:327
+#: app/companion/ui/settings_window.py:328
 #, python-brace-format
 msgid "Shortcut for {action}"
 msgstr "Сочетание клавиш для действия «{action}»"
 
-#: app/companion/ui/settings_window.py:406
+#: app/companion/ui/settings_window.py:407
 msgid "No shortcut: use the menu"
 msgstr "Нет сочетания: используйте меню"
 
-#: app/companion/ui/settings_window.py:411
+#: app/companion/ui/settings_window.py:412
 msgid "Checking..."
 msgstr "Проверка..."
 
-#: app/companion/ui/settings_window.py:494
+#: app/companion/ui/settings_window.py:495
 msgid "Play sound cues"
 msgstr "Воспроизводить звуковые сигналы"
 
-#: app/companion/ui/settings_window.py:498
+#: app/companion/ui/settings_window.py:499
 msgid "Volume:"
 msgstr "Громкость:"
 
-#: app/companion/ui/settings_window.py:499
+#: app/companion/ui/settings_window.py:500
 msgid "Master volume"
 msgstr "Общая громкость"
 
-#: app/companion/ui/settings_window.py:528
+#: app/companion/ui/settings_window.py:529
 msgid "Custom sounds must be WAV files (PCM, 8 or 16 bit)."
 msgstr "Свои звуки должны быть WAV-файлами (PCM, 8 или 16 бит)."
 
-#: app/companion/ui/settings_window.py:535
+#: app/companion/ui/settings_window.py:536
 #, python-brace-format
 msgid "Source: {sound}"
 msgstr "Источник: {sound}"
 
-#: app/companion/ui/settings_window.py:537
+#: app/companion/ui/settings_window.py:538
 #, python-brace-format
 msgid "Built-in sound: {sound}"
 msgstr "Встроенный звук: {sound}"
 
-#: app/companion/ui/settings_window.py:540
+#: app/companion/ui/settings_window.py:541
 msgid "No file chosen"
 msgstr "Файл не выбран"
 
-#: app/companion/ui/settings_window.py:541
+#: app/companion/ui/settings_window.py:542
 #, python-brace-format
 msgid "Sound file: {sound}"
 msgstr "Звуковой файл: {sound}"
 
-#: app/companion/ui/settings_window.py:543
-#: app/companion/ui/settings_window.py:745
-#: app/companion/ui/settings_window.py:755
-#: app/companion/ui/settings_window.py:793
+#: app/companion/ui/settings_window.py:544
+#: app/companion/ui/settings_window.py:746
+#: app/companion/ui/settings_window.py:756
+#: app/companion/ui/settings_window.py:794
 msgid "Browse..."
 msgstr "Обзор..."
 
-#: app/companion/ui/settings_window.py:544
+#: app/companion/ui/settings_window.py:545
 #, python-brace-format
 msgid "Choose a file for {sound}"
 msgstr "Выберите файл для сигнала «{sound}»"
 
-#: app/companion/ui/settings_window.py:556
+#: app/companion/ui/settings_window.py:557
 #, python-brace-format
 msgid "Volume: {sound}"
 msgstr "Громкость: {sound}"
 
-#: app/companion/ui/settings_window.py:562
+#: app/companion/ui/settings_window.py:563
 msgid "Preview"
 msgstr "Прослушать"
 
-#: app/companion/ui/settings_window.py:563
+#: app/companion/ui/settings_window.py:564
 #, python-brace-format
 msgid "Preview: {sound}"
 msgstr "Прослушать: {sound}"
 
-#: app/companion/ui/settings_window.py:627
+#: app/companion/ui/settings_window.py:628
 msgid "Choose a sound file"
 msgstr "Выберите звуковой файл"
 
-#: app/companion/ui/settings_window.py:627
+#: app/companion/ui/settings_window.py:628
 msgid "WAV audio"
 msgstr "Аудиофайлы WAV"
 
-#: app/companion/ui/settings_window.py:670
+#: app/companion/ui/settings_window.py:671
 msgid "Assistant mode:"
 msgstr "Режим ассистента:"
 
-#: app/companion/ui/settings_window.py:674
+#: app/companion/ui/settings_window.py:675
 msgid "Exact title in the Claude Desktop sidebar"
 msgstr "Точное название на боковой панели Claude Desktop"
 
-#: app/companion/ui/settings_window.py:675
+#: app/companion/ui/settings_window.py:676
 msgid "Desktop conversation:"
 msgstr "Разговор в Desktop:"
 
-#: app/companion/ui/settings_window.py:678
+#: app/companion/ui/settings_window.py:679
 msgid "Model:"
 msgstr "Модель:"
 
-#: app/companion/ui/settings_window.py:680
+#: app/companion/ui/settings_window.py:681
 msgid "Effort:"
 msgstr "Глубина рассуждений:"
 
-#: app/companion/ui/settings_window.py:684
+#: app/companion/ui/settings_window.py:685
 msgid "New conversations use:"
 msgstr "Новые разговоры используют:"
 
-#: app/companion/ui/settings_window.py:686
+#: app/companion/ui/settings_window.py:687
 msgid "With the effort:"
 msgstr "С глубиной рассуждений:"
 
-#: app/companion/ui/settings_window.py:688
+#: app/companion/ui/settings_window.py:689
 msgid "Permissions:"
 msgstr "Разрешения:"
 
-#: app/companion/ui/settings_window.py:692
+#: app/companion/ui/settings_window.py:693
 msgid ""
 "Full access lets the conversations VoiceMate starts change any file and "
 "run any command on this computer without asking."
@@ -2058,15 +2394,15 @@ msgstr ""
 "Полный доступ позволяет разговорам, которые запускает VoiceMate, менять "
 "любые файлы и выполнять любые команды на этом компьютере без вопросов."
 
-#: app/companion/ui/settings_window.py:699
+#: app/companion/ui/settings_window.py:700
 msgid "Answers from other conversations:"
 msgstr "Ответы из других разговоров:"
 
-#: app/companion/ui/settings_window.py:701
+#: app/companion/ui/settings_window.py:702
 msgid "VoiceMate reads the spoken part of each reply aloud."
 msgstr "VoiceMate читает вслух устную часть каждого ответа."
 
-#: app/companion/ui/settings_window.py:706
+#: app/companion/ui/settings_window.py:707
 msgid ""
 "Automatic: the engine's voice, or the voices of Windows when the engine "
 "has none. The voices of Windows need no setup and speak every language "
@@ -2076,71 +2412,71 @@ msgstr ""
 "Голосам Windows не нужна настройка, и они говорят на всех языках, "
 "установленных в Windows (Параметры, Время и язык, Речь)."
 
-#: app/companion/ui/settings_window.py:711
+#: app/companion/ui/settings_window.py:712
 msgid "Voice source:"
 msgstr "Источник голоса:"
 
-#: app/companion/ui/settings_window.py:712
-#: app/companion/ui/settings_window.py:913
-#: app/companion/ui/settings_window.py:1061
-#: app/companion/ui/settings_window.py:1074
+#: app/companion/ui/settings_window.py:713
+#: app/companion/ui/settings_window.py:914
+#: app/companion/ui/settings_window.py:1062
+#: app/companion/ui/settings_window.py:1075
 msgid "Default voice"
 msgstr "Голос по умолчанию"
 
-#: app/companion/ui/settings_window.py:712
+#: app/companion/ui/settings_window.py:713
 msgid "Load the voices, then type part of a name to find one."
 msgstr "Загрузите голоса, затем введите часть имени, чтобы найти нужный."
 
-#: app/companion/ui/settings_window.py:713
-#: app/companion/ui/settings_window.py:1470
+#: app/companion/ui/settings_window.py:714
+#: app/companion/ui/settings_window.py:1482
 msgid "Load voices"
 msgstr "Загрузить голоса"
 
-#: app/companion/ui/settings_window.py:714
+#: app/companion/ui/settings_window.py:715
 msgid "Test"
 msgstr "Проверить"
 
-#: app/companion/ui/settings_window.py:715
+#: app/companion/ui/settings_window.py:716
 msgid "Speaks a short sentence with the chosen voice."
 msgstr "Произносит короткую фразу выбранным голосом."
 
-#: app/companion/ui/settings_window.py:722
+#: app/companion/ui/settings_window.py:723
 msgid "Assistant voice:"
 msgstr "Голос ассистента:"
 
-#: app/companion/ui/settings_window.py:727
+#: app/companion/ui/settings_window.py:728
 msgid "Understand voice commands in typed text"
 msgstr "Понимать голосовые команды в набранном тексте"
 
-#: app/companion/ui/settings_window.py:730
+#: app/companion/ui/settings_window.py:731
 msgid "Expression tags:"
 msgstr "Теги выражений:"
 
-#: app/companion/ui/settings_window.py:732
+#: app/companion/ui/settings_window.py:733
 msgid "Your name:"
 msgstr "Ваше имя:"
 
-#: app/companion/ui/settings_window.py:740
+#: app/companion/ui/settings_window.py:741
 msgid "Source:"
 msgstr "Источник:"
 
-#: app/companion/ui/settings_window.py:744
+#: app/companion/ui/settings_window.py:745
 msgid "The folder of your notes vault"
 msgstr "Папка вашего хранилища заметок"
 
-#: app/companion/ui/settings_window.py:749
+#: app/companion/ui/settings_window.py:750
 msgid "Vault folder:"
 msgstr "Папка хранилища:"
 
-#: app/companion/ui/settings_window.py:754
+#: app/companion/ui/settings_window.py:755
 msgid "Optional Markdown file"
 msgstr "Необязательный файл Markdown"
 
-#: app/companion/ui/settings_window.py:761
+#: app/companion/ui/settings_window.py:762
 msgid "Personality file:"
 msgstr "Файл личности:"
 
-#: app/companion/ui/settings_window.py:766
+#: app/companion/ui/settings_window.py:767
 msgid ""
 "Describe how the assistant should be: its tone, its humor, how formal it "
 "is and how it addresses you."
@@ -2148,60 +2484,60 @@ msgstr ""
 "Опишите, каким должен быть ассистент: тон, юмор, степень формальности и "
 "как он к вам обращается."
 
-#: app/companion/ui/settings_window.py:773
+#: app/companion/ui/settings_window.py:774
 msgid "Your personality text"
 msgstr "Ваш текст личности"
 
-#: app/companion/ui/settings_window.py:776
+#: app/companion/ui/settings_window.py:777
 msgid "Save"
 msgstr "Сохранить"
 
-#: app/companion/ui/settings_window.py:786
+#: app/companion/ui/settings_window.py:787
 msgid "Skill"
 msgstr "Навык"
 
-#: app/companion/ui/settings_window.py:790
+#: app/companion/ui/settings_window.py:791
 msgid "Skill language:"
 msgstr "Язык навыка:"
 
-#: app/companion/ui/settings_window.py:792
+#: app/companion/ui/settings_window.py:793
 msgid "Optional folder with a SKILL.md"
 msgstr "Необязательная папка с SKILL.md"
 
-#: app/companion/ui/settings_window.py:799
+#: app/companion/ui/settings_window.py:800
 msgid "Custom skill:"
 msgstr "Свой навык:"
 
-#: app/companion/ui/settings_window.py:803
+#: app/companion/ui/settings_window.py:804
 msgid "Claude Desktop profile"
 msgstr "Профиль Claude Desktop"
 
-#: app/companion/ui/settings_window.py:805
-#: app/companion/ui/settings_window.py:1175
+#: app/companion/ui/settings_window.py:806
+#: app/companion/ui/settings_window.py:1176
 msgid "Loaded when the assistant starts."
 msgstr "Загружается при запуске ассистента."
 
-#: app/companion/ui/settings_window.py:807
+#: app/companion/ui/settings_window.py:808
 msgid "Check for a newer profile when the assistant starts"
 msgstr "Проверять новый профиль при запуске ассистента"
 
-#: app/companion/ui/settings_window.py:810
+#: app/companion/ui/settings_window.py:811
 msgid "Check now"
 msgstr "Проверить сейчас"
 
-#: app/companion/ui/settings_window.py:811
+#: app/companion/ui/settings_window.py:812
 msgid "Import..."
 msgstr "Импорт..."
 
-#: app/companion/ui/settings_window.py:812
+#: app/companion/ui/settings_window.py:813
 msgid "Export..."
 msgstr "Экспорт..."
 
-#: app/companion/ui/settings_window.py:813
+#: app/companion/ui/settings_window.py:814
 msgid "Use default"
 msgstr "Использовать стандартный"
 
-#: app/companion/ui/settings_window.py:824
+#: app/companion/ui/settings_window.py:825
 msgid ""
 "The assistant is a Claude Code conversation that VoiceMate starts, or a "
 "Claude Desktop conversation you choose. Changing the mode, the effort, "
@@ -2211,27 +2547,27 @@ msgstr ""
 "выбранный вами разговор Claude Desktop. Смена режима, глубины "
 "рассуждений, разрешений или навыка перезапускает его."
 
-#: app/companion/ui/settings_window.py:877
+#: app/companion/ui/settings_window.py:878
 msgid "Model"
 msgstr "Модель"
 
-#: app/companion/ui/settings_window.py:878
+#: app/companion/ui/settings_window.py:879
 msgid "Effort"
 msgstr "Глубина рассуждений"
 
-#: app/companion/ui/settings_window.py:888
+#: app/companion/ui/settings_window.py:889
 msgid "Vault folder"
 msgstr "Папка хранилища"
 
-#: app/companion/ui/settings_window.py:889
+#: app/companion/ui/settings_window.py:890
 msgid "Personality file"
 msgstr "Файл личности"
 
-#: app/companion/ui/settings_window.py:891
+#: app/companion/ui/settings_window.py:892
 msgid "Custom skill"
 msgstr "Свой навык"
 
-#: app/companion/ui/settings_window.py:1008
+#: app/companion/ui/settings_window.py:1009
 msgid ""
 "VoiceMate cannot set the model of a Desktop conversation: it asks the "
 "conversation to switch its own model and effort."
@@ -2239,7 +2575,7 @@ msgstr ""
 "VoiceMate не может задать модель разговора Desktop: он просит разговор "
 "сменить свою модель и глубину рассуждений."
 
-#: app/companion/ui/settings_window.py:1012
+#: app/companion/ui/settings_window.py:1013
 msgid ""
 "A new model applies from the next answer; a new effort restarts the "
 "conversation."
@@ -2247,67 +2583,67 @@ msgstr ""
 "Новая модель действует со следующего ответа; новая глубина рассуждений "
 "перезапускает разговор."
 
-#: app/companion/ui/settings_window.py:1036
+#: app/companion/ui/settings_window.py:1037
 msgid "This folder does not exist."
 msgstr "Этой папки не существует."
 
-#: app/companion/ui/settings_window.py:1037
+#: app/companion/ui/settings_window.py:1038
 msgid "This folder has no .obsidian folder: it may not be an Obsidian vault."
 msgstr "В этой папке нет папки .obsidian: возможно, это не хранилище Obsidian."
 
-#: app/companion/ui/settings_window.py:1053
+#: app/companion/ui/settings_window.py:1054
 msgid "Looking for the voices..."
 msgstr "Поиск голосов..."
 
-#: app/companion/ui/settings_window.py:1129
+#: app/companion/ui/settings_window.py:1130
 msgid "Choose a personality file"
 msgstr "Выберите файл личности"
 
-#: app/companion/ui/settings_window.py:1129
+#: app/companion/ui/settings_window.py:1130
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/companion/ui/settings_window.py:1135
+#: app/companion/ui/settings_window.py:1136
 msgid "Choose your vault folder"
 msgstr "Выберите папку хранилища"
 
-#: app/companion/ui/settings_window.py:1141
+#: app/companion/ui/settings_window.py:1142
 msgid "Choose a folder with a SKILL.md"
 msgstr "Выберите папку с SKILL.md"
 
-#: app/companion/ui/settings_window.py:1162
+#: app/companion/ui/settings_window.py:1163
 #, python-brace-format
 msgid "Not saved: {reason}"
 msgstr "Не сохранено: {reason}"
 
-#: app/companion/ui/settings_window.py:1165
+#: app/companion/ui/settings_window.py:1166
 msgid "Saved."
 msgstr "Сохранено."
 
-#: app/companion/ui/settings_window.py:1177
+#: app/companion/ui/settings_window.py:1178
 #, python-brace-format
 msgid "In use: version {version}, {source}."
 msgstr "Используется: версия {version}, {source}."
 
-#: app/companion/ui/settings_window.py:1181
+#: app/companion/ui/settings_window.py:1182
 msgid "Checking for a newer one..."
 msgstr "Проверяю, есть ли новее..."
 
-#: app/companion/ui/settings_window.py:1183
+#: app/companion/ui/settings_window.py:1184
 #, python-brace-format
 msgid "Problem: {error}"
 msgstr "Проблема: {error}"
 
-#: app/companion/ui/settings_window.py:1199
+#: app/companion/ui/settings_window.py:1200
 msgid "Import a Claude Desktop profile"
 msgstr "Импортировать профиль Claude Desktop"
 
-#: app/companion/ui/settings_window.py:1199
-#: app/companion/ui/settings_window.py:1210
+#: app/companion/ui/settings_window.py:1200
+#: app/companion/ui/settings_window.py:1211
 msgid "Profile"
 msgstr "Профиль"
 
-#: app/companion/ui/settings_window.py:1210
+#: app/companion/ui/settings_window.py:1211
 msgid "Export the Claude Desktop profile"
 msgstr "Экспортировать профиль Claude Desktop"
 
@@ -2316,26 +2652,30 @@ msgid "Language:"
 msgstr "Язык:"
 
 #: app/companion/ui/settings_window.py:1239
-msgid "Takes effect after VoiceMate restarts."
-msgstr "Вступит в силу после перезапуска VoiceMate."
-
-#: app/companion/ui/settings_window.py:1244
 msgid "Dictation language:"
 msgstr "Язык диктовки:"
 
-#: app/companion/ui/settings_window.py:1252
+#: app/companion/ui/settings_window.py:1247
+msgid "At the bottom of the screen, without taking the keyboard from any window"
+msgstr "Внизу экрана, не перехватывая клавиатуру у других окон"
+
+#: app/companion/ui/settings_window.py:1248
+msgid "While I dictate:"
+msgstr "Во время диктовки:"
+
+#: app/companion/ui/settings_window.py:1250
 msgid "Notifications:"
 msgstr "Уведомления:"
 
-#: app/companion/ui/settings_window.py:1253
+#: app/companion/ui/settings_window.py:1251
 msgid "Start VoiceMate when I sign in"
 msgstr "Запускать VoiceMate при входе в систему"
 
-#: app/companion/ui/settings_window.py:1258
+#: app/companion/ui/settings_window.py:1256
 msgid "Always show the VoiceMate icon on the taskbar"
 msgstr "Всегда показывать значок VoiceMate на панели задач"
 
-#: app/companion/ui/settings_window.py:1261
+#: app/companion/ui/settings_window.py:1259
 msgid ""
 "Shows the icon with the recording and transcription state next to the "
 "clock, instead of hiding it behind the arrow. An icon hidden in the "
@@ -2347,31 +2687,39 @@ msgstr ""
 "Windows, остаётся скрытым, пока вы не снимете этот флажок, не нажмёте "
 "«Применить» и не установите его снова."
 
-#: app/companion/ui/settings_window.py:1270 app/companion/ui/tray.py:122
+#: app/companion/ui/settings_window.py:1268 app/companion/ui/tray.py:136
 msgid "Engine"
 msgstr "Движок"
 
-#: app/companion/ui/settings_window.py:1277
+#: app/companion/ui/settings_window.py:1275
 msgid "Mode:"
 msgstr "Режим:"
 
-#: app/companion/ui/settings_window.py:1279
+#: app/companion/ui/settings_window.py:1277
+msgid ""
+"Writes what you say on the processor, inside VoiceMate.\n"
+"Nothing else to install."
+msgstr ""
+"Превращает вашу речь в текст на процессоре, внутри VoiceMate.\n"
+"Больше ничего устанавливать не нужно."
+
+#: app/companion/ui/settings_window.py:1283
 msgid "Default distro"
 msgstr "Дистрибутив по умолчанию"
 
-#: app/companion/ui/settings_window.py:1280
+#: app/companion/ui/settings_window.py:1284
 msgid "WSL distro:"
 msgstr "Дистрибутив WSL:"
 
-#: app/companion/ui/settings_window.py:1283
+#: app/companion/ui/settings_window.py:1287
 msgid "The voice-mate folder: relative to your home folder, or absolute."
 msgstr "Папка voice-mate: относительно домашней папки или абсолютный путь."
 
-#: app/companion/ui/settings_window.py:1284
+#: app/companion/ui/settings_window.py:1288
 msgid "Engine folder:"
 msgstr "Папка движка:"
 
-#: app/companion/ui/settings_window.py:1287
+#: app/companion/ui/settings_window.py:1291
 msgid ""
 "Restarting WSL brings its audio back, but it stops every running distro, "
 "Docker included."
@@ -2379,11 +2727,11 @@ msgstr ""
 "Перезапуск WSL возвращает звук, но останавливает все запущенные "
 "дистрибутивы, включая Docker."
 
-#: app/companion/ui/settings_window.py:1289
+#: app/companion/ui/settings_window.py:1293
 msgid "Restart WSL when audio fails:"
 msgstr "Перезапускать WSL при сбое звука:"
 
-#: app/companion/ui/settings_window.py:1299
+#: app/companion/ui/settings_window.py:1303
 msgid ""
 "CPU leaves the graphics card free for other programs. GPU is faster. A "
 "mode that is not installed yet is installed when you apply (VoiceMate "
@@ -2393,35 +2741,35 @@ msgstr ""
 "быстрее. Режим, который ещё не установлен, устанавливается при применении"
 " (VoiceMate сначала спросит). Смена режима перезапускает движок."
 
-#: app/companion/ui/settings_window.py:1304
+#: app/companion/ui/settings_window.py:1308
 msgid "Run on:"
 msgstr "Выполнять на:"
 
-#: app/companion/ui/settings_window.py:1306
+#: app/companion/ui/settings_window.py:1310
 msgid "CPU model:"
 msgstr "Модель для CPU:"
 
-#: app/companion/ui/settings_window.py:1308
+#: app/companion/ui/settings_window.py:1312
 msgid "GPU model:"
 msgstr "Модель для GPU:"
 
-#: app/companion/ui/settings_window.py:1333
+#: app/companion/ui/settings_window.py:1339
 msgid "Mode"
 msgstr "Режим"
 
-#: app/companion/ui/settings_window.py:1334
+#: app/companion/ui/settings_window.py:1340
 msgid "WSL distro"
 msgstr "Дистрибутив WSL"
 
-#: app/companion/ui/settings_window.py:1335
+#: app/companion/ui/settings_window.py:1341
 msgid "Engine folder"
 msgstr "Папка движка"
 
-#: app/companion/ui/settings_window.py:1336
+#: app/companion/ui/settings_window.py:1342
 msgid "Restart WSL when audio fails"
 msgstr "Перезапускать WSL при сбое звука"
 
-#: app/companion/ui/settings_window.py:1411
+#: app/companion/ui/settings_window.py:1418
 msgid ""
 "Connect only: set by the engine's own\n"
 "--transcription-language and --output-lang flags."
@@ -2429,7 +2777,23 @@ msgstr ""
 "Только подключаться: язык задают параметры самого движка\n"
 "--transcription-language и --output-lang."
 
-#: app/companion/ui/settings_window.py:1414
+#: app/companion/ui/settings_window.py:1420
+msgid ""
+"The language you speak when dictating. VoiceMate downloads the model it "
+"needs."
+msgstr "Язык, на котором вы диктуете. VoiceMate сам скачает нужную модель."
+
+#: app/companion/ui/settings_window.py:1421
+#: app/companion/ui/settings_window.py:1435
+msgid "Also sets the language of Claude's spoken answers."
+msgstr "Также задаёт язык голосовых ответов Claude."
+
+#: app/companion/ui/settings_window.py:1423
+#: app/companion/ui/settings_window.py:1429
+msgid "Claude still answers in the interface language."
+msgstr "Claude по-прежнему отвечает на языке интерфейса."
+
+#: app/companion/ui/settings_window.py:1426
 msgid ""
 "Whisper detects the language of each recording. Claude still answers in "
 "the interface language. Changing it restarts the engine."
@@ -2437,11 +2801,7 @@ msgstr ""
 "Whisper определяет язык каждой записи. Claude по-прежнему отвечает на "
 "языке интерфейса. При изменении движок перезапускается."
 
-#: app/companion/ui/settings_window.py:1417
-msgid "Claude still answers in the interface language."
-msgstr "Claude по-прежнему отвечает на языке интерфейса."
-
-#: app/companion/ui/settings_window.py:1420
+#: app/companion/ui/settings_window.py:1432
 msgid ""
 "The language you speak when dictating. It also sets the language of "
 "Claude's spoken answers. Changing it restarts the engine."
@@ -2449,15 +2809,11 @@ msgstr ""
 "Язык, на котором вы говорите при диктовке. Он также задаёт язык голосовых"
 " ответов Claude. При изменении движок перезапускается."
 
-#: app/companion/ui/settings_window.py:1423
-msgid "Also sets the language of Claude's spoken answers."
-msgstr "Также задаёт язык голосовых ответов Claude."
-
-#: app/companion/ui/settings_window.py:1449
+#: app/companion/ui/settings_window.py:1461
 msgid "Spoken answers"
 msgstr "Голосовые ответы"
 
-#: app/companion/ui/settings_window.py:1455
+#: app/companion/ui/settings_window.py:1467
 msgid ""
 "Where Claude's spoken answers come from. A custom provider is a service "
 "you run that follows the VoiceMate TTS provider protocol (docs/tts-"
@@ -2467,11 +2823,11 @@ msgstr ""
 "который следует протоколу TTS-провайдера VoiceMate (docs/tts-provider-"
 "protocol.md). Изменение перезапускает движок."
 
-#: app/companion/ui/settings_window.py:1459
+#: app/companion/ui/settings_window.py:1471
 msgid "Voice engine:"
 msgstr "Движок голоса:"
 
-#: app/companion/ui/settings_window.py:1463
+#: app/companion/ui/settings_window.py:1475
 msgid ""
 "The address the engine reaches the provider at. Inside WSL, 127.0.0.1 is "
 "the WSL side."
@@ -2479,26 +2835,26 @@ msgstr ""
 "Адрес, по которому движок обращается к провайдеру. Внутри WSL 127.0.0.1 "
 "означает сторону WSL."
 
-#: app/companion/ui/settings_window.py:1465
+#: app/companion/ui/settings_window.py:1477
 msgid "Provider address:"
 msgstr "Адрес провайдера:"
 
-#: app/companion/ui/settings_window.py:1468
-#: app/companion/ui/settings_window.py:1554
+#: app/companion/ui/settings_window.py:1480
+#: app/companion/ui/settings_window.py:1566
 msgid "Provider default"
 msgstr "По умолчанию у провайдера"
 
-#: app/companion/ui/settings_window.py:1468
+#: app/companion/ui/settings_window.py:1480
 msgid "Load the voices, then type part of a name to find one, or type a voice id."
 msgstr ""
 "Загрузите голоса и введите часть имени, чтобы найти нужный, или введите "
 "идентификатор голоса."
 
-#: app/companion/ui/settings_window.py:1473
+#: app/companion/ui/settings_window.py:1485
 msgid "Voice:"
 msgstr "Голос:"
 
-#: app/companion/ui/settings_window.py:1478
+#: app/companion/ui/settings_window.py:1490
 msgid ""
 "Optional. Sent to the provider as a bearer token. It is kept in this "
 "computer's settings file."
@@ -2506,15 +2862,15 @@ msgstr ""
 "Необязательно. Отправляется провайдеру как bearer-токен. Хранится в файле"
 " настроек на этом компьютере."
 
-#: app/companion/ui/settings_window.py:1480
+#: app/companion/ui/settings_window.py:1492
 msgid "Token:"
 msgstr "Токен:"
 
-#: app/companion/ui/settings_window.py:1482
+#: app/companion/ui/settings_window.py:1494
 msgid "None (start the provider yourself)"
 msgstr "Нет (провайдер запускаете вы)"
 
-#: app/companion/ui/settings_window.py:1485
+#: app/companion/ui/settings_window.py:1497
 msgid ""
 "Optional. The command that starts the provider, run by the engine (inside"
 " WSL when the engine runs there) whenever nothing listens at its address:"
@@ -2525,23 +2881,23 @@ msgstr ""
 "провайдера никто не слушает: так провайдер запускается вместе с "
 "VoiceMate."
 
-#: app/companion/ui/settings_window.py:1489
+#: app/companion/ui/settings_window.py:1501
 msgid "Start command:"
 msgstr "Команда запуска:"
 
-#: app/companion/ui/settings_window.py:1490
+#: app/companion/ui/settings_window.py:1502
 msgid "Test voice"
 msgstr "Проверить голос"
 
-#: app/companion/ui/settings_window.py:1491
+#: app/companion/ui/settings_window.py:1503
 msgid "Speaks a short sentence with the provider and voice above."
 msgstr "Произносит короткую фразу с указанными выше провайдером и голосом."
 
-#: app/companion/ui/settings_window.py:1610
+#: app/companion/ui/settings_window.py:1622
 msgid "VoiceMate Settings"
 msgstr "Настройки VoiceMate"
 
-#: app/companion/ui/settings_window.py:1621
+#: app/companion/ui/settings_window.py:1633
 msgid ""
 "These settings were saved by a newer version of VoiceMate. They are shown"
 " read-only."
@@ -2549,27 +2905,31 @@ msgstr ""
 "Эти настройки сохранены более новой версией VoiceMate. Они показаны "
 "только для чтения."
 
-#: app/companion/ui/settings_window.py:1635
+#: app/companion/ui/settings_window.py:1647
 msgid "General"
 msgstr "Общие"
 
-#: app/companion/ui/settings_window.py:1647
+#: app/companion/ui/settings_window.py:1659
 msgid "OK"
 msgstr "ОК"
 
-#: app/companion/ui/settings_window.py:1649
+#: app/companion/ui/settings_window.py:1661
 msgid "Apply"
 msgstr "Применить"
 
-#: app/companion/ui/settings_window.py:1694
+#: app/companion/ui/settings_window.py:1663
+msgid "Live conversation..."
+msgstr "Живой разговор..."
+
+#: app/companion/ui/settings_window.py:1708
 msgid "Contacting the provider..."
 msgstr "Связываемся с провайдером..."
 
-#: app/companion/ui/settings_window.py:1770
+#: app/companion/ui/settings_window.py:1784
 msgid "Checking the transcription mode..."
 msgstr "Проверка режима распознавания..."
 
-#: app/companion/ui/settings_window.py:1784
+#: app/companion/ui/settings_window.py:1798
 msgid ""
 "The transcription mode is not ready (not installed, or another change is "
 "under way), so nothing was changed."
@@ -2577,85 +2937,86 @@ msgstr ""
 "Режим распознавания не готов (не установлен или идёт другая смена), "
 "поэтому ничего не изменено."
 
-#: app/companion/ui/settings_window.py:1791
+#: app/companion/ui/settings_window.py:1805
 msgid "Saving..."
 msgstr "Сохранение..."
 
-#: app/companion/ui/settings_window.py:1803
+#: app/companion/ui/settings_window.py:1816
 #, python-brace-format
 msgid "Unexpected error: {error}"
 msgstr "Непредвиденная ошибка: {error}"
 
-#: app/companion/ui/settings_window.py:1810
+#: app/companion/ui/settings_window.py:1823
 msgid "The settings were not saved:"
 msgstr "Настройки не сохранены:"
 
-#: app/companion/ui/settings_window.py:1822
+#: app/companion/ui/settings_window.py:1835
 msgid "Settings saved."
 msgstr "Настройки сохранены."
 
-#: app/companion/ui/status_window.py:121
+#: app/companion/ui/status_window.py:122
 msgid "The engine is older than this app. Restart or update it."
 msgstr "Движок старше этого приложения. Перезапустите или обновите его."
 
-#: app/companion/ui/status_window.py:130
+#: app/companion/ui/status_window.py:131
 msgid "Restart WSL now"
 msgstr "Перезапустить WSL сейчас"
 
-#: app/companion/ui/status_window.py:137
+#: app/companion/ui/status_window.py:138
 msgid "Dismiss"
 msgstr "Скрыть"
 
-#: app/companion/ui/status_window.py:163
+#: app/companion/ui/status_window.py:169
 msgid "Engine:"
 msgstr "Движок:"
 
-#: app/companion/ui/status_window.py:164
+#: app/companion/ui/status_window.py:170
 msgid "Transcription:"
 msgstr "Распознавание:"
 
-#: app/companion/ui/status_window.py:165
+#: app/companion/ui/status_window.py:171
 msgid "Audio:"
 msgstr "Звук:"
 
-#: app/companion/ui/status_window.py:166
+#: app/companion/ui/status_window.py:172
 msgid "Microphones:"
 msgstr "Микрофоны:"
 
-#: app/companion/ui/status_window.py:167
+#: app/companion/ui/status_window.py:173
 msgid "Restarts:"
 msgstr "Перезапуски:"
 
-#: app/companion/ui/status_window.py:170 app/companion/ui/tray.py:100
-#: app/companion/ui/tray.py:175
+#: app/companion/ui/status_window.py:176 app/companion/ui/tray.py:114
+#: app/companion/ui/tray.py:194
 msgid "Not copied"
 msgstr "Нескопированные"
 
-#: app/companion/ui/status_window.py:171
+#: app/companion/ui/status_window.py:177
 msgid "Transcriptions that never reached the clipboard. Copy them from here."
 msgstr "Расшифровки, которые так и не попали в буфер обмена. Скопируйте их отсюда."
 
-#: app/companion/ui/status_window.py:177 app/companion/ui/tray.py:97
+#: app/companion/ui/status_window.py:183 app/companion/ui/tray.py:111
 msgid "Recent"
 msgstr "Недавние"
 
-#: app/companion/ui/status_window.py:182 app/companion/ui/tray.py:130
+#: app/companion/ui/status_window.py:188 app/companion/ui/tray.py:148
 msgid "Settings..."
 msgstr "Настройки..."
 
-#: app/companion/ui/status_window.py:186 app/companion/ui/tray.py:128
+#: app/companion/ui/status_window.py:192 app/companion/ui/tray.py:142
 msgid "Open logs"
 msgstr "Открыть журналы"
 
-#: app/companion/ui/status_window.py:207
+#: app/companion/ui/live/qml/TaskCard.qml:167
+#: app/companion/ui/status_window.py:213
 msgid "Copy"
 msgstr "Копировать"
 
-#: app/companion/ui/status_window.py:248 app/companion/ui/tray.py:251
+#: app/companion/ui/status_window.py:258 app/companion/ui/tray.py:286
 msgid "No transcriptions yet"
 msgstr "Расшифровок пока нет"
 
-#: app/companion/ui/status_window.py:365 app/companion/ui/tray.py:289
+#: app/companion/ui/status_window.py:375 app/companion/ui/tray.py:324
 msgid "Quitting..."
 msgstr "Выход..."
 
@@ -2684,10 +3045,6 @@ msgstr ""
 msgid "Installation output"
 msgstr "Вывод установки"
 
-#: app/companion/ui/stt_install.py:68
-msgid "Close"
-msgstr "Закрыть"
-
 #: app/companion/ui/stt_install.py:99
 #, python-brace-format
 msgid "The {mode} is installed. Switching to it now."
@@ -2699,207 +3056,224 @@ msgid ""
 "current mode."
 msgstr "Установка не удалась. Подробности ниже; движок остаётся в текущем режиме."
 
-#: app/companion/ui/texts.py:89
+#: app/companion/ui/texts.py:92
 msgid "Dictate"
 msgstr "Диктовка"
 
-#: app/companion/ui/texts.py:89
+#: app/companion/ui/texts.py:92
 msgid "Ask Claude"
 msgstr "Спросить Claude"
 
-#: app/companion/ui/texts.py:96
+#: app/companion/ui/texts.py:99
 #, python-brace-format
 msgid "{title} ({flow})"
 msgstr "{title} ({flow})"
 
-#: app/companion/ui/texts.py:102
+#: app/companion/ui/texts.py:105
 msgid "Stop and copy"
 msgstr "Остановить и скопировать"
 
-#: app/companion/ui/texts.py:102
+#: app/companion/ui/texts.py:105
 msgid "Stop and ask Claude"
 msgstr "Остановить и спросить Claude"
 
-#: app/companion/ui/texts.py:114
+#: app/companion/ui/texts.py:117
 msgid "Recording"
 msgstr "Запись"
 
-#: app/companion/ui/texts.py:131
+#: app/companion/ui/texts.py:134
 msgid "Restarting engine..."
 msgstr "Перезапуск движка..."
 
-#: app/companion/ui/texts.py:134
+#: app/companion/ui/texts.py:137
 #, python-brace-format
 msgid "Listening for {chord}"
 msgstr "Ожидание нажатия {chord}"
 
-#: app/companion/ui/texts.py:149
+#: app/companion/ui/texts.py:152
 msgid "Check the microphone"
 msgstr "Проверьте микрофон"
 
-#: app/companion/ui/texts.py:151
+#: app/companion/ui/texts.py:154
 msgid "The engine stopped working"
 msgstr "Движок перестал работать"
 
-#: app/companion/ui/texts.py:159
+#: app/companion/ui/texts.py:167
 msgid "Shortcuts paused"
 msgstr "Горячие клавиши приостановлены"
 
-#: app/companion/ui/texts.py:162
+#: app/companion/ui/texts.py:170
+msgid "Claude sign-in expired: click to renew it"
+msgstr "Вход в Claude истёк: нажмите, чтобы обновить"
+
+#: app/companion/ui/texts.py:172
 #, python-brace-format
 msgid "Answers waiting: {count}"
 msgstr "Ожидающих ответов: {count}"
 
-#: app/companion/ui/texts.py:168 app/companion/ui/texts.py:276
+#: app/companion/ui/texts.py:178 app/companion/ui/texts.py:292
 msgid "Stopped"
 msgstr "Остановлен"
 
-#: app/companion/ui/texts.py:169
+#: app/companion/ui/texts.py:179
 msgid "Starting"
 msgstr "Запускается"
 
-#: app/companion/ui/texts.py:170
+#: app/companion/ui/live/labels.py:140 app/companion/ui/texts.py:180
 msgid "Running"
 msgstr "Работает"
 
-#: app/companion/ui/texts.py:171
+#: app/companion/ui/texts.py:181
 msgid "Not responding"
 msgstr "Не отвечает"
 
-#: app/companion/ui/texts.py:172
+#: app/companion/ui/texts.py:182
 msgid "Restarting"
 msgstr "Перезапускается"
 
-#: app/companion/ui/texts.py:173
+#: app/companion/ui/texts.py:183
 msgid "Waiting to restart"
 msgstr "Ожидает перезапуска"
 
-#: app/companion/ui/texts.py:174
+#: app/companion/ui/texts.py:184
 msgid "Failed"
 msgstr "Сбой"
 
-#: app/companion/ui/texts.py:179
+#: app/companion/ui/texts.py:189
 msgid "Working"
 msgstr "Работает"
 
-#: app/companion/ui/texts.py:179
+#: app/companion/ui/texts.py:189
 msgid "Not working"
 msgstr "Не работает"
 
-#: app/companion/ui/texts.py:179 app/companion/ui/texts.py:184
+#: app/companion/ui/texts.py:189 app/companion/ui/texts.py:194
 msgid "Unknown"
 msgstr "Неизвестно"
 
-#: app/companion/ui/texts.py:186
+#: app/companion/ui/texts.py:196
 msgid "None found"
 msgstr "Не найдены"
 
-#: app/companion/ui/texts.py:203
+#: app/companion/ui/texts.py:213
 msgid "Built-in"
 msgstr "Встроенный"
 
-#: app/companion/ui/texts.py:203
+#: app/companion/ui/texts.py:213
 msgid "Custom file"
 msgstr "Свой файл"
 
-#: app/companion/ui/texts.py:207
+#: app/companion/ui/texts.py:217
 msgid "Classic"
 msgstr "Классический"
 
-#: app/companion/ui/texts.py:207
+#: app/companion/ui/texts.py:217
 msgid "Soft"
 msgstr "Мягкий"
 
-#: app/companion/ui/texts.py:207
+#: app/companion/ui/texts.py:217
 msgid "Click"
 msgstr "Щелчок"
 
-#: app/companion/ui/texts.py:213
+#: app/companion/ui/texts.py:223
 msgid "Automatic (system language)"
 msgstr "Автоматически (язык системы)"
 
-#: app/companion/ui/texts.py:224
+#: app/companion/ui/texts.py:234
+msgid "Light, without a graphics card"
+msgstr "Лёгкий, без видеокарты"
+
+#: app/companion/ui/texts.py:235
 msgid "Start it in WSL"
 msgstr "Запускать в WSL"
 
-#: app/companion/ui/texts.py:225
+#: app/companion/ui/texts.py:236
 msgid "Start it on this computer"
 msgstr "Запускать на этом компьютере"
 
-#: app/companion/ui/texts.py:226
+#: app/companion/ui/texts.py:237
 msgid "Connect only"
 msgstr "Только подключаться"
 
-#: app/companion/ui/texts.py:231
+#: app/companion/ui/texts.py:242
 msgid "Automatically"
 msgstr "Автоматически"
 
-#: app/companion/ui/texts.py:231
+#: app/companion/ui/texts.py:242
 msgid "Ask first"
 msgstr "Сначала спрашивать"
 
-#: app/companion/ui/texts.py:231
+#: app/companion/ui/texts.py:242
 msgid "Never"
 msgstr "Никогда"
 
-#: app/companion/ui/texts.py:236
+#: app/companion/ui/texts.py:247
 msgid "imported file"
 msgstr "импортированный файл"
 
-#: app/companion/ui/texts.py:237
+#: app/companion/ui/texts.py:248
 msgid "downloaded update"
 msgstr "загруженное обновление"
 
-#: app/companion/ui/texts.py:238
+#: app/companion/ui/texts.py:249
 msgid "built into VoiceMate"
 msgstr "встроенный в VoiceMate"
 
-#: app/companion/ui/texts.py:245 app/companion/ui/texts.py:254
+#: app/companion/ui/texts.py:256 app/companion/ui/texts.py:269
 msgid "Open the assistant window"
 msgstr "Открыть окно ассистента"
 
-#: app/companion/ui/texts.py:246
+#: app/companion/ui/texts.py:257
 msgid "Switch the assistant mode"
 msgstr "Переключить режим ассистента"
 
-#: app/companion/ui/texts.py:248 app/companion/ui/tray.py:90
-#: app/companion/ui/tray.py:198
+#: app/companion/ui/texts.py:259 app/companion/ui/tray.py:102
+#: app/companion/ui/tray.py:223
 msgid "Hear what's ready"
 msgstr "Прослушать готовое"
 
 #: app/companion/ui/texts.py:264
+#, python-brace-format
+msgid "Talk to {name}"
+msgstr "{name}: начать разговор"
+
+#: app/companion/ui/texts.py:279
 msgid "Claude Code was not found"
 msgstr "Claude Code не найден"
 
-#: app/companion/ui/texts.py:267
+#: app/companion/ui/texts.py:281
 msgid "The assistant stopped"
 msgstr "Ассистент остановился"
 
-#: app/companion/ui/texts.py:268
+#: app/companion/ui/texts.py:282
 msgid "The assistant could not be set up"
 msgstr "Не удалось подготовить ассистента"
 
-#: app/companion/ui/texts.py:269
+#: app/companion/ui/texts.py:283
 msgid "No Claude Desktop conversation is chosen"
 msgstr "Разговор Claude Desktop не выбран"
 
-#: app/companion/ui/texts.py:270
+#: app/companion/ui/texts.py:284
 msgid "The assistant has a problem"
 msgstr "У ассистента возникла проблема"
 
-#: app/companion/ui/texts.py:272
+#: app/companion/ui/texts.py:286
+msgid "The Claude sign-in expired"
+msgstr "Вход в Claude истёк"
+
+#: app/companion/ui/texts.py:288
 msgid "The assistant is off"
 msgstr "Ассистент выключен"
 
-#: app/companion/ui/texts.py:273
+#: app/companion/ui/texts.py:289
 msgid "Starting..."
 msgstr "Запуск..."
 
-#: app/companion/ui/texts.py:275
+#: app/companion/ui/texts.py:291
 msgid "Answering..."
 msgstr "Отвечает..."
 
-#: app/companion/ui/texts.py:287
+#: app/companion/ui/texts.py:303
 msgid ""
 "Install Claude Code, or set VOICEMATE_CLAUDE_CLI to its path, then "
 "restart the assistant."
@@ -2907,53 +3281,53 @@ msgstr ""
 "Установите Claude Code или укажите путь к нему в VOICEMATE_CLAUDE_CLI, "
 "затем перезапустите ассистента."
 
-#: app/companion/ui/texts.py:290
+#: app/companion/ui/texts.py:305
 msgid "Choose the Claude Desktop conversation in Settings, Assistant."
 msgstr "Выберите разговор Claude Desktop в Настройках, Ассистент."
 
-#: app/companion/ui/texts.py:291
+#: app/companion/ui/texts.py:306
 msgid "Restart the assistant to try again. The VoiceMate log has the details."
 msgstr ""
 "Перезапустите ассистента, чтобы повторить попытку. Подробности в журнале "
 "VoiceMate."
 
-#: app/companion/ui/texts.py:293
+#: app/companion/ui/texts.py:308
 msgid "The assistant is off. Turn it on in Settings, Assistant."
 msgstr "Ассистент выключен. Включите его в настройках, в разделе «Ассистент»."
 
-#: app/companion/ui/texts.py:294
+#: app/companion/ui/texts.py:309
 msgid "The assistant is starting. Please wait."
 msgstr "Ассистент запускается. Подождите."
 
-#: app/companion/ui/texts.py:295
+#: app/companion/ui/texts.py:310
 msgid "The assistant is answering. Please wait."
 msgstr "Ассистент отвечает. Подождите."
 
-#: app/companion/ui/texts.py:296
+#: app/companion/ui/texts.py:311
 msgid "The assistant is stopped."
 msgstr "Ассистент остановлен."
 
-#: app/companion/ui/texts.py:302
+#: app/companion/ui/texts.py:317
 msgid "Available"
 msgstr "Свободно"
 
-#: app/companion/ui/texts.py:303
+#: app/companion/ui/texts.py:318
 msgid "Used by another app"
 msgstr "Занято другим приложением"
 
-#: app/companion/ui/texts.py:304
+#: app/companion/ui/texts.py:319
 msgid "Used by another action"
 msgstr "Занято другим действием"
 
-#: app/companion/ui/texts.py:305
+#: app/companion/ui/texts.py:320
 msgid "Not allowed"
 msgstr "Недопустимо"
 
-#: app/companion/ui/texts.py:306
+#: app/companion/ui/texts.py:321
 msgid "Set by the engine"
 msgstr "Задано движком"
 
-#: app/companion/ui/texts.py:311
+#: app/companion/ui/texts.py:326
 msgid ""
 "Use Ctrl, Alt, Shift or Win with a key, or a function key alone. F12 is "
 "reserved by Windows."
@@ -2961,96 +3335,1464 @@ msgstr ""
 "Используйте Ctrl, Alt, Shift или Win вместе с клавишей либо одну "
 "функциональную клавишу. F12 зарезервирована Windows."
 
-#: app/companion/ui/texts.py:317
+#: app/companion/ui/texts.py:332
 msgid "large-v3-turbo (recommended)"
 msgstr "large-v3-turbo (рекомендуется)"
 
-#: app/companion/ui/texts.py:318
+#: app/companion/ui/texts.py:333
 msgid "large-v3 (most accurate, slowest)"
 msgstr "large-v3 (самая точная, самая медленная)"
 
-#: app/companion/ui/texts.py:319
+#: app/companion/ui/texts.py:334
 msgid "medium (faster)"
 msgstr "medium (быстрее)"
 
-#: app/companion/ui/texts.py:320
+#: app/companion/ui/texts.py:335
 msgid "small (fastest, less accurate)"
 msgstr "small (самая быстрая, менее точная)"
 
-#: app/companion/ui/texts.py:326
+#: app/companion/ui/texts.py:341
 msgid "Built-in (engine setup)"
 msgstr "Встроенный (настройка движка)"
 
-#: app/companion/ui/texts.py:327
+#: app/companion/ui/texts.py:342
 msgid "Custom provider (HTTP)"
 msgstr "Свой провайдер (HTTP)"
 
-#: app/companion/ui/texts.py:334
+#: app/companion/ui/texts.py:349
 msgid "Not known yet"
 msgstr "Пока неизвестно"
 
-#: app/companion/ui/texts.py:336
+#: app/companion/ui/texts.py:351
 #, python-brace-format
 msgid "Custom provider: {model}"
 msgstr "Свой провайдер: {model}"
 
-#: app/companion/ui/texts.py:337
+#: app/companion/ui/texts.py:352
 msgid "GPU"
 msgstr "GPU"
 
-#: app/companion/ui/texts.py:337
+#: app/companion/ui/texts.py:352
 msgid "CPU"
 msgstr "CPU"
 
-#: app/companion/ui/texts.py:338
+#: app/companion/ui/texts.py:353
 #, python-brace-format
 msgid "{device}, {model}"
 msgstr "{device}, {model}"
 
-#: app/companion/ui/texts.py:340
+#: app/companion/ui/texts.py:355
 msgid "The GPU mode is not working. Install it from the Transcription menu."
 msgstr "Режим GPU не работает. Установите его через меню «Распознавание»."
 
-#: app/companion/ui/texts.py:346
+#: app/companion/ui/texts.py:361
 #, python-brace-format
 msgid "about {size} GB"
 msgstr "около {size} ГБ"
 
-#: app/companion/ui/texts.py:347
+#: app/companion/ui/texts.py:362
 #, python-brace-format
 msgid "about {size} MB"
 msgstr "около {size} МБ"
 
-#: app/companion/ui/tray.py:86
+#: app/companion/ui/tray.py:98
 msgid "Open VoiceMate"
 msgstr "Открыть VoiceMate"
 
-#: app/companion/ui/tray.py:103
+#: app/companion/ui/tray.py:104
+msgid "Sign in to Claude again..."
+msgstr "Войти в Claude снова..."
+
+#: app/companion/ui/tray.py:117
 msgid "Restart WSL now..."
 msgstr "Перезапустить WSL сейчас..."
 
-#: app/companion/ui/tray.py:107
+#: app/companion/ui/tray.py:121
 msgid "Mute sounds"
 msgstr "Выключить звуки"
 
-#: app/companion/ui/tray.py:175
+#: app/companion/ui/tray.py:146
+msgid "Status and transcriptions"
+msgstr "Состояние и расшифровки"
+
+#: app/companion/ui/tray.py:194
 #, python-brace-format
 msgid "Not copied ({count})"
 msgstr "Нескопированные ({count})"
 
-#: app/companion/ui/tray.py:198
+#: app/companion/ui/tray.py:223
 #, python-brace-format
 msgid "Hear what's ready ({count})"
 msgstr "Прослушать готовое ({count})"
 
-#: app/companion/ui/tray.py:255
+#: app/companion/ui/tray.py:290
 msgid "Nothing to copy"
 msgstr "Нечего копировать"
 
-#: app/companion/ui/tray.py:302
+#: app/companion/ui/tray.py:341
 #, python-brace-format
 msgid "Claude: {text}"
 msgstr "Claude: {text}"
+
+#: app/companion/ui/live/choices.py:41
+msgid "The same as Windows"
+msgstr "Как в Windows"
+
+#: app/companion/ui/live/choices.py:46
+msgid "In a window"
+msgstr "В окне"
+
+#: app/companion/ui/live/choices.py:47
+msgid "Small, on the taskbar"
+msgstr "Маленькая, на панели задач"
+
+#: app/companion/ui/live/choices.py:53
+msgid "Quick"
+msgstr "Недолго"
+
+#: app/companion/ui/live/choices.py:53
+msgid "Balanced"
+msgstr "В меру"
+
+#: app/companion/ui/live/choices.py:53
+msgid "Patient"
+msgstr "Терпеливо"
+
+#: app/companion/ui/live/choices.py:55
+msgid "I answer as soon as you stop. A long pause may sound like the end."
+msgstr ""
+"Отвечаю, как только вы замолчите. Долгую паузу могу принять за конец "
+"фразы."
+
+#: app/companion/ui/live/choices.py:56
+msgid "I tell a pause from the end of what you are saying."
+msgstr "Отличаю паузу от конца фразы."
+
+#: app/companion/ui/live/choices.py:57
+msgid "I wait a little longer. Good for thinking aloud."
+msgstr "Жду чуть дольше. Удобно, когда размышляете вслух."
+
+#: app/companion/ui/live/choices.py:68
+msgid "Ask always"
+msgstr "Всегда спрашивать"
+
+#: app/companion/ui/live/choices.py:69
+msgid "Edit files alone"
+msgstr "Файлы без вопросов"
+
+#: app/companion/ui/live/choices.py:70
+msgid "Never ask"
+msgstr "Никогда не спрашивать"
+
+#: app/companion/ui/live/choices.py:73
+msgid "Before every change I ask you, aloud."
+msgstr "Перед каждым изменением спрашиваю вас вслух."
+
+#: app/companion/ui/live/choices.py:74
+msgid "I change files alone. For the rest I ask you, aloud."
+msgstr "Файлы меняю без вопросов. Обо всём остальном спрашиваю вслух."
+
+#: app/companion/ui/live/choices.py:75
+msgid "Full access, without asking. Only for who knows the risk."
+msgstr "Полный доступ, без вопросов. Только для тех, кто понимает риск."
+
+#: app/companion/ui/live/choices.py:88
+msgid "Most accurate"
+msgstr "Самая точная"
+
+#: app/companion/ui/live/choices.py:89
+msgid "Lighter"
+msgstr "Полегче"
+
+#: app/companion/ui/live/choices.py:90
+msgid "Lighter, only Portuguese"
+msgstr "Полегче, только португальский"
+
+#: app/companion/ui/live/choices.py:91
+msgid "Chinese, Japanese and Korean"
+msgstr "Китайский, японский и корейский"
+
+#: app/companion/ui/live/choices.py:95
+msgid "The best one for this computer"
+msgstr "Лучшая для этого компьютера"
+
+#: app/companion/ui/live/choices.py:101
+#, python-brace-format
+msgid "{size} to download, {memory} MB of memory"
+msgstr "Скачать: {size}, память: {memory} МБ"
+
+#: app/companion/ui/live/choices.py:104
+msgid "Not for commercial use."
+msgstr "Не для коммерческого использования."
+
+#: app/companion/ui/live/choices.py:110
+msgid "Attention"
+msgstr "Внимание"
+
+#: app/companion/ui/live/choices.py:110
+msgid "Notices when you speak, when you finish and when you call"
+msgstr "Замечает, когда вы говорите, когда заканчиваете и когда зовёте меня"
+
+#: app/companion/ui/live/choices.py:112
+msgid "Speaks, in ten voices"
+msgstr "Говорит, десять голосов на выбор"
+
+#: app/companion/ui/live/choices.py:114
+msgid "Speaks Portuguese, the way it is spoken in Brazil"
+msgstr "Говорит по-португальски так, как говорят в Бразилии"
+
+#: app/companion/ui/live/choices.py:115
+msgid "Hearing"
+msgstr "Слух"
+
+#: app/companion/ui/live/choices.py:115
+msgid "Turns what you say into text"
+msgstr "Превращает вашу речь в текст"
+
+#: app/companion/ui/live/choices.py:130
+#, python-brace-format
+msgid "Voice {number}"
+msgstr "Голос {number}"
+
+#: app/companion/ui/live/choices.py:137
+msgid "Livelier"
+msgstr "Живее"
+
+#: app/companion/ui/live/choices.py:137
+msgid "Calmer"
+msgstr "Спокойнее"
+
+#: app/companion/ui/live/choices.py:137
+msgid "Higher"
+msgstr "Выше"
+
+#: app/companion/ui/live/choices.py:137
+msgid "Deeper"
+msgstr "Ниже"
+
+#: app/companion/ui/live/choices.py:147
+msgid "Beatriz, lively"
+msgstr "Беатрис, бодрая"
+
+#: app/companion/ui/live/choices.py:148
+msgid "Beatriz"
+msgstr "Беатрис"
+
+#: app/companion/ui/live/choices.py:149
+msgid "Beatriz, calm"
+msgstr "Беатрис, спокойная"
+
+#: app/companion/ui/live/choices.py:158
+#, python-brace-format
+msgid "{size} GB"
+msgstr "{size} ГБ"
+
+#: app/companion/ui/live/choices.py:159
+#, python-brace-format
+msgid "{size} MB"
+msgstr "{size} МБ"
+
+#: app/companion/ui/live/choices.py:164
+#, python-brace-format
+msgid "{done} of {total} MB"
+msgstr "{done} из {total} МБ"
+
+#: app/companion/ui/live/choices.py:169
+msgid "less than a minute"
+msgstr "меньше минуты"
+
+#: app/companion/ui/live/choices.py:170
+#, python-brace-format
+msgid "about {minutes} min"
+msgstr "примерно {minutes} мин"
+
+#: app/companion/ui/live/host.py:113
+#, python-brace-format
+msgid "{name} is ready to talk"
+msgstr "{name} уже может разговаривать"
+
+#: app/companion/ui/live/host.py:114
+msgid "My voice and my hearing are here. Shall we talk?"
+msgstr "Мой голос и слух уже здесь. Поговорим?"
+
+#: app/companion/ui/live/host.py:185
+#, python-brace-format
+msgid "{name} cannot appear on this computer"
+msgstr "{name} не может появиться на этом компьютере"
+
+#: app/companion/ui/live/host.py:187
+msgid "The log says why. Only the voice works: we can still talk."
+msgstr "Причина указана в журнале. Работает только голос, но поговорить мы можем."
+
+#: app/companion/ui/live/host.py:223
+#, python-brace-format
+msgid "{name} needs your permission"
+msgstr "{name} просит вашего разрешения"
+
+#: app/companion/ui/live/host.py:227
+#, python-brace-format
+msgid "{name} finished a task"
+msgstr "{name}: задача выполнена"
+
+#: app/companion/ui/live/host.py:228
+#, python-brace-format
+msgid "I finished: {task}"
+msgstr "Готово: {task}"
+
+#: app/companion/ui/live/host.py:230
+#, python-brace-format
+msgid "{name} could not finish a task"
+msgstr "{name}: не удалось выполнить задачу"
+
+#: app/companion/ui/live/host.py:231
+#, python-brace-format
+msgid "I could not finish: {task}"
+msgstr "Не удалось выполнить: {task}"
+
+#: app/companion/ui/live/labels.py:27
+msgid "Paused"
+msgstr "Пауза"
+
+#: app/companion/ui/live/labels.py:27
+msgid "Microphone muted"
+msgstr "Микрофон выключен"
+
+#: app/companion/ui/live/labels.py:29
+msgid "Resting"
+msgstr "Отдыхаю"
+
+#: app/companion/ui/live/labels.py:30
+msgid "Waking up"
+msgstr "Просыпаюсь"
+
+#: app/companion/ui/live/labels.py:31
+msgid "Waiting for your call"
+msgstr "Жду, когда позовёте"
+
+#: app/companion/ui/live/labels.py:32
+msgid "I'm all ears"
+msgstr "Слушаю вас"
+
+#: app/companion/ui/live/labels.py:33
+msgid "Listening"
+msgstr "Слушаю"
+
+#: app/companion/ui/live/labels.py:34 app/companion/ui/live/labels.py:136
+msgid "Thinking"
+msgstr "Думаю"
+
+#: app/companion/ui/live/labels.py:35
+msgid "Speaking"
+msgstr "Говорю"
+
+#: app/companion/ui/live/labels.py:43
+#, python-brace-format
+msgid "Press {shortcut} or the button to talk"
+msgstr "Чтобы поговорить, нажмите {shortcut} или кнопку"
+
+#: app/companion/ui/live/labels.py:45
+msgid "Press the button to talk"
+msgstr "Чтобы поговорить, нажмите кнопку"
+
+#: app/companion/ui/live/labels.py:48
+#, python-brace-format
+msgid "Say “{phrase}” to call me"
+msgstr "Скажите «{phrase}», чтобы позвать меня"
+
+#: app/companion/ui/live/labels.py:48
+msgid "Say your phrase to call me"
+msgstr "Скажите свою фразу, чтобы позвать меня"
+
+#: app/companion/ui/live/labels.py:50
+msgid "I don't listen while you dictate"
+msgstr "Пока вы диктуете, я не слушаю"
+
+#: app/companion/ui/live/labels.py:52
+msgid "I can't hear you while the microphone is muted"
+msgstr "Микрофон выключен, и я вас не слышу"
+
+#: app/companion/ui/live/labels.py:54
+msgid "Just talk. You can interrupt me whenever you want"
+msgstr "Просто говорите. Меня можно перебить в любой момент"
+
+#: app/companion/ui/live/labels.py:60
+msgid "I found no microphone on this computer."
+msgstr "На этом компьютере не нашлось микрофона."
+
+#: app/companion/ui/live/labels.py:61
+msgid "Windows does not let me use the microphone."
+msgstr "Windows не даёт мне пользоваться микрофоном."
+
+#: app/companion/ui/live/labels.py:62
+msgid "The microphone stopped working."
+msgstr "Микрофон перестал работать."
+
+#: app/companion/ui/live/labels.py:63
+msgid "The loudspeaker stopped working."
+msgstr "Динамик перестал работать."
+
+#: app/companion/ui/live/labels.py:64
+msgid "My voice and my hearing are not downloaded yet."
+msgstr "Мой голос и слух ещё не скачаны."
+
+#: app/companion/ui/live/labels.py:65
+msgid "A downloaded file is damaged. Downloading it again fixes it."
+msgstr ""
+"Один из скачанных файлов повреждён. Скачайте его ещё раз, и всё "
+"заработает."
+
+#: app/companion/ui/live/labels.py:66
+msgid "I could not understand what I heard. The log says why."
+msgstr "Не удалось разобрать услышанное. Причина указана в журнале."
+
+#: app/companion/ui/live/labels.py:67
+msgid "My voice failed. The log says why."
+msgstr "У меня пропал голос. Причина указана в журнале."
+
+#: app/companion/ui/live/labels.py:68
+msgid "Something went wrong here. The log says why."
+msgstr "Что-то пошло не так. Причина указана в журнале."
+
+#: app/companion/ui/live/labels.py:69
+msgid "I need Claude Code on this computer to think."
+msgstr "Чтобы думать, мне нужен Claude Code на этом компьютере."
+
+#: app/companion/ui/live/labels.py:70
+msgid "I am not signed in to Claude."
+msgstr "Вы не вошли в Claude."
+
+#: app/companion/ui/live/labels.py:71
+msgid "Your Claude plan has reached its limit for now."
+msgstr "Лимит вашего тарифа Claude пока исчерпан."
+
+#: app/companion/ui/live/labels.py:72
+msgid "There is no internet connection."
+msgstr "Нет подключения к интернету."
+
+#: app/companion/ui/live/labels.py:73
+msgid "Claude did not answer. The log says why."
+msgstr "Claude не отвечает. Причина указана в журнале."
+
+#: app/companion/ui/live/labels.py:82
+#: app/companion/ui/live/qml/ClaudeCard.qml:24
+msgid "Sign in"
+msgstr "Войти"
+
+#: app/companion/ui/live/labels.py:83
+msgid "Open the sound settings"
+msgstr "Открыть настройки звука"
+
+#: app/companion/ui/live/labels.py:84
+msgid "Choose another one"
+msgstr "Выбрать другое устройство"
+
+#: app/companion/ui/live/labels.py:85
+msgid "Allow the microphone"
+msgstr "Разрешить микрофон"
+
+#: app/companion/ui/live/labels.py:86
+msgid "Download"
+msgstr "Скачать"
+
+#: app/companion/ui/live/labels.py:87
+msgid "Open the log"
+msgstr "Открыть журнал"
+
+#: app/companion/ui/live/labels.py:93
+msgid "There is no internet connection. What was downloaded is kept."
+msgstr "Нет подключения к интернету. Всё, что уже скачано, сохранится."
+
+#: app/companion/ui/live/labels.py:94
+msgid "The server did not answer. Try again in a while."
+msgstr "Сервер не отвечает. Попробуйте чуть позже."
+
+#: app/companion/ui/live/labels.py:95
+msgid "There is not enough free space on the disk."
+msgstr "На диске не хватает места."
+
+#: app/companion/ui/live/labels.py:96
+msgid "The files could not be written to the disk."
+msgstr "Не удалось записать файлы на диск."
+
+#: app/companion/ui/live/labels.py:97
+msgid "A file arrived damaged. Try again."
+msgstr "Файл скачался с ошибкой. Попробуйте ещё раз."
+
+#: app/companion/ui/live/labels.py:110
+msgid "One moment…"
+msgstr "Минутку…"
+
+#: app/companion/ui/live/labels.py:112
+msgid ""
+"I could not save it. Is the disk full? Your recording is still here: try "
+"again."
+msgstr ""
+"Не удалось сохранить. Возможно, диск заполнен? Ваша запись на месте: "
+"попробуйте ещё раз."
+
+#: app/companion/ui/live/labels.py:114
+msgid "That's it! Now I know how you call me."
+msgstr "Отлично! Теперь я знаю, как вы меня зовёте."
+
+#: app/companion/ui/live/labels.py:118
+msgid "That was very short. Use two or more words."
+msgstr "Слишком коротко. Нужно хотя бы два слова."
+
+#: app/companion/ui/live/labels.py:119
+msgid "That was long. A few words are enough."
+msgstr "Слишком длинно. Хватит нескольких слов."
+
+#: app/companion/ui/live/labels.py:120
+msgid "I almost didn't hear you. Come a little closer."
+msgstr "Вас почти не слышно. Подойдите чуть ближе."
+
+#: app/companion/ui/live/labels.py:121
+msgid "That sounded different from the others. Say it the way you always would."
+msgstr "Прозвучало не так, как раньше. Скажите так, как говорите обычно."
+
+#: app/companion/ui/live/labels.py:122
+msgid "I heard nothing. Shall we try again?"
+msgstr "Ничего не слышно. Попробуем ещё раз?"
+
+#: app/companion/ui/live/labels.py:127
+msgid "Say your phrase now"
+msgstr "Скажите свою фразу"
+
+#: app/companion/ui/live/labels.py:129
+msgid "Good. One last time"
+msgstr "Хорошо. И последний раз"
+
+#: app/companion/ui/live/labels.py:130
+msgid "Good. Once more"
+msgstr "Хорошо. Ещё раз"
+
+#: app/companion/ui/live/labels.py:135
+msgid "Waiting for your answer"
+msgstr "Жду вашего ответа"
+
+#: app/companion/ui/live/labels.py:137
+msgid "Reading"
+msgstr "Читаю"
+
+#: app/companion/ui/live/labels.py:138
+msgid "Searching"
+msgstr "Ищу"
+
+#: app/companion/ui/live/labels.py:139
+msgid "Searching the web"
+msgstr "Ищу в интернете"
+
+#: app/companion/ui/live/labels.py:141
+msgid "Writing"
+msgstr "Пишу"
+
+#: app/companion/ui/live/setup.py:354
+msgid "The one Windows uses"
+msgstr "Как в Windows"
+
+#: app/companion/ui/live/setup.py:356
+#, python-brace-format
+msgid "{device} (not connected)"
+msgstr "{device} (не подключено)"
+
+#: app/companion/ui/live/setup.py:370
+msgid "The microphone does not hear me. You can interrupt me whenever you want."
+msgstr "Микрофон меня не слышит. Можете перебивать меня в любой момент."
+
+#: app/companion/ui/live/setup.py:372
+msgid ""
+"The microphone hears me, and I take my own voice away. You can interrupt "
+"me whenever you want."
+msgstr ""
+"Микрофон меня слышит, но свой голос я убираю. Можете перебивать меня в "
+"любой момент."
+
+#: app/companion/ui/live/setup.py:374
+msgid ""
+"The microphone hears a lot of my voice. Turn the volume down, or use "
+"headphones."
+msgstr ""
+"Микрофон слишком хорошо слышит мой голос. Убавьте громкость или наденьте "
+"наушники."
+
+#: app/companion/ui/live/setup.py:487
+msgid "Looking for Claude Code…"
+msgstr "Ищу Claude Code…"
+
+#: app/companion/ui/live/setup.py:490
+msgid "Claude Code is not on this computer yet."
+msgstr "На этом компьютере ещё нет Claude Code."
+
+#: app/companion/ui/live/setup.py:491
+msgid "Claude Code is here, but nobody is signed in."
+msgstr "Claude Code есть, но вход не выполнен."
+
+#: app/companion/ui/live/setup.py:492
+#, python-brace-format
+msgid "Signed in. Your plan: {plan}"
+msgstr "Вход выполнен. Ваш тариф: {plan}"
+
+#: app/companion/ui/live/setup.py:492
+msgid "Signed in."
+msgstr "Вход выполнен."
+
+#: app/companion/ui/live/setup.py:493
+msgid "Claude Code is here. This version does not tell whether you are signed in."
+msgstr "Claude Code есть. Эта версия не сообщает, выполнен ли вход."
+
+#: app/companion/ui/live/setup.py:517
+msgid "The terminal could not be opened. Run the command yourself, please."
+msgstr "Не удалось открыть терминал. Пожалуйста, выполните команду вручную."
+
+#: app/companion/ui/live/stage.py:286
+msgid "My voice and my hearing are arriving. I'll tell you when we can talk."
+msgstr "Мой голос и слух уже в пути. Скажу, когда можно будет поговорить."
+
+#: app/companion/ui/live/stage.py:329
+#, python-brace-format
+msgid "Notes: {count}"
+msgstr "Заметок: {count}"
+
+#: app/companion/ui/live/stage.py:331
+#, python-brace-format
+msgid "Tasks: {count}"
+msgstr "Задач: {count}"
+
+#: app/companion/ui/live/welcome.py:120
+msgid "There it is! Now you can hear me."
+msgstr "Вот и всё! Теперь вы меня слышите."
+
+#: app/companion/ui/live/welcome.py:130
+#, python-brace-format
+msgid "Hi! I'm {name}. Let's get to know each other."
+msgstr "Привет! Меня зовут {name}. Давайте знакомиться."
+
+#: app/companion/ui/live/welcome.py:134
+msgid "I think with Claude. Let me see if it is here."
+msgstr "Думать мне помогает Claude. Сейчас проверю, есть ли он здесь."
+
+#: app/companion/ui/live/welcome.py:135
+msgid "I think with Claude, and it is here."
+msgstr "Думать мне помогает Claude, и он уже здесь."
+
+#: app/companion/ui/live/welcome.py:136
+msgid "I think with Claude. Let's bring it to this computer."
+msgstr "Думать мне помогает Claude. Давайте установим его на этот компьютер."
+
+#: app/companion/ui/live/welcome.py:137
+msgid "I think with Claude. You only have to sign in."
+msgstr "Думать мне помогает Claude. Осталось только войти."
+
+#: app/companion/ui/live/welcome.py:138
+msgid "Now I can think. Shall we go on?"
+msgstr "Теперь я могу думать. Идём дальше?"
+
+#: app/companion/ui/live/qml/MicrophoneSettings.qml:24
+#: app/companion/ui/live/welcome.py:142
+msgid "I can hear you!"
+msgstr "Я вас слышу!"
+
+#: app/companion/ui/live/welcome.py:143
+msgid "Say anything, so that I know I can hear you."
+msgstr "Скажите что-нибудь, чтобы проверить, слышу ли я вас."
+
+#: app/companion/ui/live/welcome.py:146
+msgid "And this is my voice. Do you like it?"
+msgstr "А это мой голос. Нравится?"
+
+#: app/companion/ui/live/welcome.py:147
+msgid "My voice is on its way. It will be here in a moment."
+msgstr "Мой голос уже в пути. Скоро будет здесь."
+
+#: app/companion/ui/live/welcome.py:150
+msgid "You called? Here I am!"
+msgstr "Звали? Я здесь!"
+
+#: app/companion/ui/live/welcome.py:152
+msgid "Got it. Now call me, let's see if it works."
+msgstr "Есть! Теперь позовите меня, и проверим, как это работает."
+
+#: app/companion/ui/live/welcome.py:153
+msgid "When you need me, just call. What do you want to call me with?"
+msgstr "Когда я понадоблюсь, просто позовите. Как вы хотите меня звать?"
+
+#: app/companion/ui/live/welcome.py:155
+msgid "All set! Shall we talk?"
+msgstr "Всё готово! Поговорим?"
+
+#: app/companion/ui/live/welcome.py:156
+msgid "All set! I'll tell you when we can talk."
+msgstr "Всё готово! Скажу, когда можно будет поговорить."
+
+#: app/companion/ui/live/qml/CaptionButtons.qml:38
+msgid "Minimize"
+msgstr "Свернуть"
+
+#: app/companion/ui/live/qml/CaptionButtons.qml:42
+msgid "Restore"
+msgstr "Восстановить"
+
+#: app/companion/ui/live/qml/CaptionButtons.qml:42
+msgid "Maximize"
+msgstr "Развернуть"
+
+#: app/companion/ui/live/qml/ClaudeCard.qml:41
+msgid ""
+"The button opens a window with the official installer and then your "
+"browser, to sign in. It runs this command, which you can also run "
+"yourself:"
+msgstr ""
+"Кнопка откроет окно с официальным установщиком, а затем браузер для "
+"входа. Она выполняет эту команду, её можно запустить и вручную:"
+
+#: app/companion/ui/live/qml/ClaudeCard.qml:42
+msgid ""
+"The button opens a window and then your browser. It runs this command, "
+"which you can also run yourself:"
+msgstr ""
+"Кнопка откроет окно, а затем браузер. Она выполняет эту команду, её можно"
+" запустить и вручную:"
+
+#: app/companion/ui/live/qml/ClaudeCard.qml:74
+msgid "You need a Pro, Max, Team or Enterprise plan, or a Claude Console account."
+msgstr ""
+"Нужен тариф Pro, Max, Team или Enterprise либо учётная запись Claude "
+"Console."
+
+#: app/companion/ui/live/qml/Dock.qml:27
+msgid "Write instead of talking"
+msgstr "Писать вместо разговора"
+
+#: app/companion/ui/live/qml/Dock.qml:35
+#: app/companion/ui/live/qml/Floating.qml:213
+msgid "Unmute the microphone"
+msgstr "Включить микрофон"
+
+#: app/companion/ui/live/qml/Dock.qml:35
+#: app/companion/ui/live/qml/Floating.qml:213
+msgid "Mute the microphone"
+msgstr "Выключить микрофон"
+
+#: app/companion/ui/live/qml/Dock.qml:48
+msgid "The conversation in writing"
+msgstr "Разговор в виде текста"
+
+#: app/companion/ui/live/qml/Dock.qml:56
+msgid "New subject: forget this conversation"
+msgstr "Новая тема: забыть этот разговор"
+
+#: app/companion/ui/live/qml/DownloadBar.qml:29
+#: app/companion/ui/live/qml/DownloadBar.qml:33
+msgid "Downloading my voice and my hearing"
+msgstr "Скачиваю свой голос и слух"
+
+#: app/companion/ui/live/qml/DownloadBar.qml:44
+msgid "Pause: what has arrived is kept"
+msgstr "Пауза: всё скачанное сохранится"
+
+#: app/companion/ui/live/qml/DownloadBar.qml:44
+#: app/companion/ui/live/qml/PhraseRecorder.qml:79
+msgid "Try again"
+msgstr "Повторить"
+
+#: app/companion/ui/live/qml/Floating.qml:221
+#: app/companion/ui/live/qml/TalkButton.qml:13
+msgid "End the conversation"
+msgstr "Закончить разговор"
+
+#: app/companion/ui/live/qml/Floating.qml:227
+msgid "Open the window"
+msgstr "Открыть окно"
+
+#: app/companion/ui/live/qml/Header.qml:81
+msgid "Only move the mouth"
+msgstr "Только двигать ртом"
+
+#: app/companion/ui/live/qml/Header.qml:81
+msgid "Speak aloud"
+msgstr "Говорить вслух"
+
+#: app/companion/ui/live/qml/Header.qml:87
+msgid "Skip"
+msgstr "Пропустить"
+
+#: app/companion/ui/live/qml/Header.qml:94
+msgid "Keep it small, over the other windows"
+msgstr "Уменьшить и держать поверх других окон"
+
+#: app/companion/ui/live/qml/Header.qml:101
+msgid "Leave full screen"
+msgstr "Выйти из полноэкранного режима"
+
+#: app/companion/ui/live/qml/Header.qml:101
+msgid "Full screen"
+msgstr "Во весь экран"
+
+#: app/companion/ui/live/qml/HotkeyField.qml:18
+#: app/companion/ui/live/qml/PaneConversation.qml:55
+#: app/companion/ui/live/qml/StepReady.qml:52
+msgid "Shortcut to talk"
+msgstr "Сочетание клавиш для разговора"
+
+#: app/companion/ui/live/qml/HotkeyField.qml:63
+msgid "Press the new shortcut"
+msgstr "Нажмите новое сочетание клавиш"
+
+#: app/companion/ui/live/qml/MicrophoneSettings.qml:24
+msgid "Say anything"
+msgstr "Скажите что-нибудь"
+
+#: app/companion/ui/live/qml/ModelList.qml:27
+#, python-brace-format
+msgid "License: {license}"
+msgstr "Лицензия: {license}"
+
+#: app/companion/ui/live/qml/NameSetting.qml:35
+msgid "Hear how I say it"
+msgstr "Послушать, как я это говорю"
+
+#: app/companion/ui/live/qml/NameSetting.qml:54
+msgid "If I say it wrong, write it the way it sounds:"
+msgstr "Если я говорю неправильно, напишите, как это звучит:"
+
+#: app/companion/ui/live/qml/NameSetting.qml:62
+msgid "How it sounds"
+msgstr "Как это звучит"
+
+#: app/companion/ui/live/qml/NoteCard.qml:60
+msgid "Remove this note"
+msgstr "Удалить заметку"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:8
+msgid "Our names"
+msgstr "Наши имена"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:10
+msgid "What you call me"
+msgstr "Как вы меня зовёте"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:19
+msgid "What I call you"
+msgstr "Как мне вас называть"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:29
+msgid "My voice"
+msgstr "Мой голос"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:33
+msgid "How we meet"
+msgstr "Как мы встречаемся"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:35
+msgid "Where I appear"
+msgstr "Где я появляюсь"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:36
+msgid "When you call me, or press the shortcut."
+msgstr "Когда вы зовёте меня или нажимаете сочетание клавиш."
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:45
+msgid "The language we speak"
+msgstr "Язык нашего разговора"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:57
+msgid "Write with your voice"
+msgstr "Пишите голосом"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:58
+msgid "You speak, and your words are ready to paste in any window."
+msgstr "Вы говорите, а текст готов для вставки в любое окно."
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:59
+#, python-brace-format
+msgid ""
+"In any window, press {shortcut}, speak, and press it again. Your words "
+"are ready to paste."
+msgstr ""
+"В любом окне нажмите {shortcut}, говорите и нажмите ещё раз. Текст будет "
+"готов для вставки."
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:60
+msgid "Last texts"
+msgstr "Последние тексты"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:63
+#: app/companion/ui/live/qml/StepReady.qml:59
+msgid "While you dictate"
+msgstr "Пока вы диктуете"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:64
+#: app/companion/ui/live/qml/StepReady.qml:60
+msgid "At the bottom of the screen, without getting in the way."
+msgstr "Внизу экрана, чтобы не мешать."
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:74
+msgid "The rest of VoiceMate"
+msgstr "Остальное в VoiceMate"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:76
+msgid "All the other settings"
+msgstr "Все остальные настройки"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:77
+msgid "Shortcuts, sounds and the engine of the dictation."
+msgstr "Сочетания клавиш, звуки и движок диктовки."
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:78
+msgid "Open"
+msgstr "Открыть"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:81
+msgid "The first steps"
+msgstr "Первые шаги"
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:82
+msgid "I introduce myself once more."
+msgstr "Познакомимся ещё раз."
+
+#: app/companion/ui/live/qml/PaneCompanion.qml:83
+msgid "Do them again"
+msgstr "Пройти снова"
+
+#: app/companion/ui/live/qml/PaneConversation.qml:8
+msgid "Who thinks"
+msgstr "Кто думает"
+
+#: app/companion/ui/live/qml/PaneConversation.qml:11
+msgid "Who talks to you"
+msgstr "Кто с вами разговаривает"
+
+#: app/companion/ui/live/qml/PaneConversation.qml:12
+msgid "It has to be quick: every answer begins here."
+msgstr "Здесь важна скорость: отсюда начинается каждый ответ."
+
+#: app/companion/ui/live/qml/PaneConversation.qml:21
+msgid "Who does what you ask"
+msgstr "Кто выполняет ваши просьбы"
+
+#: app/companion/ui/live/qml/PaneConversation.qml:22
+msgid "Works on the tasks while we go on talking."
+msgstr "Работает над задачами, пока мы продолжаем разговор."
+
+#: app/companion/ui/live/qml/PaneConversation.qml:31
+msgid "What it may do alone"
+msgstr "Что можно делать без спроса"
+
+#: app/companion/ui/live/qml/PaneConversation.qml:43
+msgid "Our conversation"
+msgstr "Наш разговор"
+
+#: app/companion/ui/live/qml/PaneConversation.qml:45
+msgid "How long I wait for you"
+msgstr "Сколько я вас жду"
+
+#: app/companion/ui/live/qml/PaneConversation.qml:56
+#: app/companion/ui/live/qml/StepReady.qml:53
+msgid "Works over any window."
+msgstr "Работает поверх любого окна."
+
+#: app/companion/ui/live/qml/PaneModels.qml:11
+msgid ""
+"I hear and speak with these models, on this computer and without a "
+"graphics card. Your voice never leaves it: only the text of what you say "
+"goes to Claude."
+msgstr ""
+"Я слышу и говорю с помощью этих моделей, прямо на этом компьютере и без "
+"видеокарты. Ваш голос никуда не отправляется: Claude получает только "
+"текст ваших слов."
+
+#: app/companion/ui/live/qml/PaneModels.qml:15
+msgid "How I understand you"
+msgstr "Как я вас понимаю"
+
+#: app/companion/ui/live/qml/PaneModels.qml:37
+#, python-brace-format
+msgid "Download {size}"
+msgstr "Скачать {size}"
+
+#: app/companion/ui/live/qml/PanePhrase.qml:11
+msgid "I come when you call"
+msgstr "Прихожу, когда вы зовёте"
+
+#: app/companion/ui/live/qml/PanePhrase.qml:12
+msgid ""
+"The microphone stays open, waiting for your phrase. Nothing is recorded, "
+"and nothing leaves this computer until you say it."
+msgstr ""
+"Микрофон остаётся включённым и ждёт вашу фразу. Пока вы её не скажете, "
+"ничего не записывается и ничего не покидает этот компьютер."
+
+#: app/companion/ui/live/qml/PanePhrase.qml:23
+msgid "How sure I have to be"
+msgstr "Насколько точно должна звучать фраза"
+
+#: app/companion/ui/live/qml/PanePhrase.qml:24
+msgid "Closer to easy, I come more often, also when it was not for me."
+msgstr "Чем легче меня позвать, тем чаще я прихожу, даже когда звали не меня."
+
+#: app/companion/ui/live/qml/PanePhrase.qml:27
+msgid "Strict"
+msgstr "Строго"
+
+#: app/companion/ui/live/qml/PanePhrase.qml:28
+msgid "Easy"
+msgstr "Легко"
+
+#: app/companion/ui/live/qml/PanePhrase.qml:37
+msgid "Your phrases"
+msgstr "Ваши фразы"
+
+#: app/companion/ui/live/qml/PanePhrase.qml:48
+msgid "Name of the phrase"
+msgstr "Название фразы"
+
+#: app/companion/ui/live/qml/PanePhrase.qml:56
+msgid "Forget this phrase"
+msgstr "Забыть эту фразу"
+
+#: app/companion/ui/live/qml/PanePhrase.qml:76
+#, python-brace-format
+msgid ""
+"Choose two or more words that you don't say all the time, like "
+"“{example}”. I compare the sound: it can be in any language, and it is "
+"your voice that calls me."
+msgstr ""
+"Выберите два слова или больше, которые вы не говорите постоянно, например"
+" «{example}». Я сравниваю звучание: язык может быть любым, а зовёт меня "
+"именно ваш голос."
+
+#: app/companion/ui/live/qml/PanePhrase.qml:76
+#: app/companion/ui/live/qml/StepCall.qml:12
+#, python-brace-format
+msgid "Hey {name}"
+msgstr "Эй, {name}"
+
+#: app/companion/ui/live/qml/PanePhrase.qml:81
+msgid "Record another phrase"
+msgstr "Записать другую фразу"
+
+#: app/companion/ui/live/qml/PanePhrase.qml:81
+#: app/companion/ui/live/qml/StepCall.qml:57
+#: app/companion/ui/live/qml/StepCall.qml:85
+msgid "Record my phrase"
+msgstr "Записать мою фразу"
+
+#: app/companion/ui/live/qml/PaneSound.qml:7
+msgid "What I hear"
+msgstr "Что слышу я"
+
+#: app/companion/ui/live/qml/PaneSound.qml:8
+msgid "What you hear"
+msgstr "Что слышите вы"
+
+#: app/companion/ui/live/qml/PaneSound.qml:10
+msgid "While I speak"
+msgstr "Пока я говорю"
+
+#: app/companion/ui/live/qml/PaneSound.qml:12
+msgid "You can interrupt me"
+msgstr "Меня можно перебить"
+
+#: app/companion/ui/live/qml/PaneSound.qml:13
+msgid "Just speak: I stop and listen."
+msgstr "Просто говорите: я замолчу и послушаю."
+
+#: app/companion/ui/live/qml/PaneSound.qml:18
+msgid "Ignore what the computer plays"
+msgstr "Не слушать звуки компьютера"
+
+#: app/companion/ui/live/qml/PaneSound.qml:19
+msgid ""
+"Music, videos and my own voice are not taken for you, even without "
+"headphones."
+msgstr "Я не путаю с вами музыку, видео и собственный голос, даже без наушников."
+
+#: app/companion/ui/live/qml/PhraseRecorder.qml:69
+msgid "Your phrase, in writing"
+msgstr "Ваша фраза текстом"
+
+#: app/companion/ui/live/qml/PhraseRecorder.qml:80
+msgid "Use this phrase"
+msgstr "Выбрать эту фразу"
+
+#: app/companion/ui/live/qml/SettingsSheet.qml:14
+msgid "Sound"
+msgstr "Звук"
+
+#: app/companion/ui/live/qml/SettingsSheet.qml:15
+msgid "Call phrase"
+msgstr "Фраза"
+
+#: app/companion/ui/live/qml/SettingsSheet.qml:16
+#: app/companion/ui/live/qml/SidePanel.qml:19
+msgid "Conversation"
+msgstr "Разговор"
+
+#: app/companion/ui/live/qml/SettingsSheet.qml:17
+msgid "Models"
+msgstr "Модели"
+
+#: app/companion/ui/live/qml/SettingsSheet.qml:91
+msgid "Back to the conversation"
+msgstr "Вернуться к разговору"
+
+#: app/companion/ui/live/qml/SidePanel.qml:19
+msgid "Now"
+msgstr "Сейчас"
+
+#: app/companion/ui/live/qml/SidePanel.qml:27
+msgid "Copy the notes"
+msgstr "Скопировать заметки"
+
+#: app/companion/ui/live/qml/SidePanel.qml:64
+msgid "What I understood"
+msgstr "Что удалось понять"
+
+#: app/companion/ui/live/qml/SidePanel.qml:71
+msgid "What I'm doing"
+msgstr "Что я делаю"
+
+#: app/companion/ui/live/qml/SidePanel.qml:82
+msgid ""
+"While you talk, I write here what I understood and what I am doing for "
+"you."
+msgstr ""
+"Пока вы говорите, я записываю здесь, что удалось понять и что я для вас "
+"делаю."
+
+#: app/companion/ui/live/qml/SidePanel.qml:113
+msgid "Nothing was said yet."
+msgstr "Пока ничего не сказано."
+
+#: app/companion/ui/live/qml/SpeakerSettings.qml:19
+msgid "Volume"
+msgstr "Громкость"
+
+#: app/companion/ui/live/qml/SpeakerSettings.qml:29
+msgid "How it sounds from here"
+msgstr "Как меня слышно"
+
+#: app/companion/ui/live/qml/SpeakerSettings.qml:30
+msgid "I say a sentence and check whether the microphone hears it."
+msgstr "Я скажу фразу и проверю, слышит ли её микрофон."
+
+#: app/companion/ui/live/qml/SpeakerSettings.qml:33
+msgid "Try it"
+msgstr "Проверить"
+
+#: app/companion/ui/live/qml/Step.qml:9
+#: app/companion/ui/live/qml/StepCall.qml:13
+#: app/companion/ui/live/qml/StepClaude.qml:6
+#: app/companion/ui/live/qml/StepHello.qml:6
+#: app/companion/ui/live/qml/StepMicrophone.qml:6
+msgid "Go on"
+msgstr "Дальше"
+
+#: app/companion/ui/live/qml/StepCall.qml:9
+msgid "It works!"
+msgstr "Работает!"
+
+#: app/companion/ui/live/qml/StepCall.qml:9
+msgid "Now call me"
+msgstr "Теперь позовите меня"
+
+#: app/companion/ui/live/qml/StepCall.qml:9
+msgid "Call me your way"
+msgstr "Зовите меня по-своему"
+
+#: app/companion/ui/live/qml/StepCall.qml:10
+#, python-brace-format
+msgid "Whenever you say “{phrase}”, I come."
+msgstr "Скажите «{phrase}», и я приду."
+
+#: app/companion/ui/live/qml/StepCall.qml:11
+#, python-brace-format
+msgid "Say “{phrase}”, the way you say it every day."
+msgstr "Скажите «{phrase}» так, как говорите каждый день."
+
+#: app/companion/ui/live/qml/StepCall.qml:12
+#, python-brace-format
+msgid ""
+"Choose two or more words that you don't say all the time, like "
+"“{example}”. You say them four times, and I learn the sound of your "
+"voice."
+msgstr ""
+"Выберите два слова или больше, которые вы не говорите постоянно, например"
+" «{example}». Скажите их четыре раза, и я запомню, как звучит ваш голос."
+
+#: app/companion/ui/live/qml/StepCall.qml:85
+msgid "One moment, my attention is arriving"
+msgstr "Минутку, моё внимание ещё в пути"
+
+#: app/companion/ui/live/qml/StepCall.qml:91
+msgid "Record it again"
+msgstr "Записать заново"
+
+#: app/companion/ui/live/qml/StepCall.qml:100
+msgid "Until you call, nothing is recorded"
+msgstr "Пока вы не позовёте, ничего не записывается"
+
+#: app/companion/ui/live/qml/StepCall.qml:101
+msgid ""
+"This computer only compares the sound with your phrase. Nothing is kept, "
+"and nothing leaves it."
+msgstr ""
+"Компьютер только сравнивает звук с вашей фразой. Ничего не сохраняется и "
+"никуда не отправляется."
+
+#: app/companion/ui/live/qml/StepClaude.qml:4
+msgid "I think with Claude"
+msgstr "Думать мне помогает Claude"
+
+#: app/companion/ui/live/qml/StepClaude.qml:5
+msgid ""
+"Claude Code is the program that gives me ideas and hands. It works with "
+"the account that you already have there."
+msgstr ""
+"Claude Code даёт мне идеи и руки. Эта программа работает с вашей учётной "
+"записью Claude."
+
+#: app/companion/ui/live/qml/StepClaude.qml:6
+msgid "Do it later"
+msgstr "Сделать позже"
+
+#: app/companion/ui/live/qml/StepClaude.qml:13
+msgid "About the plans"
+msgstr "О тарифах"
+
+#: app/companion/ui/live/qml/StepClaude.qml:18
+msgid "I do things, not only talk"
+msgstr "Я не только говорю, но и делаю"
+
+#: app/companion/ui/live/qml/StepClaude.qml:19
+msgid ""
+"Ask me to look something up, write a file or fix a program. I work on it "
+"while we go on talking."
+msgstr ""
+"Попросите меня что-нибудь найти, написать файл или починить программу. Я "
+"займусь этим, а разговор продолжится."
+
+#: app/companion/ui/live/qml/StepClaude.qml:23
+msgid "I ask before I change anything"
+msgstr "Я спрашиваю, прежде чем что-то менять"
+
+#: app/companion/ui/live/qml/StepClaude.qml:24
+msgid ""
+"I ask aloud, and you answer aloud. You decide in the settings what I may "
+"do alone."
+msgstr ""
+"Я спрашиваю вслух, и вы отвечаете вслух. В настройках вы решаете, что мне"
+" можно делать без спроса."
+
+#: app/companion/ui/live/qml/StepHello.qml:4
+msgid "Nice to meet you!"
+msgstr "Приятно познакомиться!"
+
+#: app/companion/ui/live/qml/StepHello.qml:5
+msgid ""
+"I listen, talk, write and do things on this computer with you. First, our"
+" names."
+msgstr ""
+"Я слушаю, разговариваю, пишу и помогаю вам с делами на этом компьютере. "
+"Но сначала познакомимся."
+
+#: app/companion/ui/live/qml/StepHello.qml:6
+msgid "Download and go on"
+msgstr "Скачать и продолжить"
+
+#: app/companion/ui/live/qml/StepHello.qml:10
+msgid "What do I call you?"
+msgstr "Как мне вас называть?"
+
+#: app/companion/ui/live/qml/StepHello.qml:19
+msgid "And what do you call me?"
+msgstr "А как вы будете звать меня?"
+
+#: app/companion/ui/live/qml/StepHello.qml:39
+msgid "Your voice stays here"
+msgstr "Ваш голос остаётся здесь"
+
+#: app/companion/ui/live/qml/StepHello.qml:40
+msgid ""
+"I hear and speak on this computer. Only the text of what you say goes to "
+"Claude, who thinks with me."
+msgstr ""
+"Я слышу и говорю на этом компьютере. Claude, который помогает мне думать,"
+" получает только текст ваших слов."
+
+#: app/companion/ui/live/qml/StepHello.qml:45
+#, python-brace-format
+msgid "{size} to download, only once"
+msgstr "Скачать {size}, всего один раз"
+
+#: app/companion/ui/live/qml/StepHello.qml:46
+msgid ""
+"They are the models of my voice and my hearing. They work without a "
+"graphics card, and we go on talking while they arrive."
+msgstr ""
+"Это модели моего голоса и слуха. Им не нужна видеокарта, а пока они "
+"скачиваются, мы продолжим знакомство."
+
+#: app/companion/ui/live/qml/StepMicrophone.qml:4
+msgid "Can I hear you?"
+msgstr "Слышу ли я вас?"
+
+#: app/companion/ui/live/qml/StepMicrophone.qml:5
+msgid "Say anything. The sound is only used to draw these waves."
+msgstr ""
+"Скажите что-нибудь. Звук нужен только для того, чтобы нарисовать эти "
+"волны."
+
+#: app/companion/ui/live/qml/StepMicrophone.qml:12
+msgid "You don't need headphones"
+msgstr "Наушники не нужны"
+
+#: app/companion/ui/live/qml/StepMicrophone.qml:13
+msgid "I take away what the computer plays: music, videos and my own voice."
+msgstr ""
+"Я убираю всё, что воспроизводит компьютер: музыку, видео и мой "
+"собственный голос."
+
+#: app/companion/ui/live/qml/StepMicrophone.qml:17
+msgid "Interrupt me whenever you want"
+msgstr "Перебивайте меня когда угодно"
+
+#: app/companion/ui/live/qml/StepMicrophone.qml:18
+msgid "Just speak: I stop, listen and change what I was going to say."
+msgstr "Просто говорите: я замолчу, послушаю и отвечу уже по-другому."
+
+#: app/companion/ui/live/qml/StepReady.qml:16
+msgid "All set!"
+msgstr "Всё готово!"
+
+#: app/companion/ui/live/qml/StepReady.qml:17
+msgid "My hearing is still arriving. I tell you as soon as we can talk."
+msgstr "Мой слух ещё в пути. Скажу сразу, как только можно будет поговорить."
+
+#: app/companion/ui/live/qml/StepReady.qml:18
+#, python-brace-format
+msgid "Say “{phrase}”, or click my icon near the clock."
+msgstr "Скажите «{phrase}» или щёлкните мой значок возле часов."
+
+#: app/companion/ui/live/qml/StepReady.qml:19
+#, python-brace-format
+msgid ""
+"Say “{phrase}”, press {shortcut} over any window, or click my icon near "
+"the clock."
+msgstr ""
+"Скажите «{phrase}», нажмите {shortcut} в любом окне или щёлкните мой "
+"значок возле часов."
+
+#: app/companion/ui/live/qml/StepReady.qml:20
+msgid "Click my icon near the clock, and I come."
+msgstr "Щёлкните мой значок возле часов, и я приду."
+
+#: app/companion/ui/live/qml/StepReady.qml:21
+#, python-brace-format
+msgid ""
+"Press {shortcut} over any window, or click my icon near the clock, and I "
+"come."
+msgstr ""
+"Нажмите {shortcut} в любом окне или щёлкните мой значок возле часов, и я "
+"приду."
+
+#: app/companion/ui/live/qml/StepReady.qml:22
+msgid "Start talking"
+msgstr "Начать разговор"
+
+#: app/companion/ui/live/qml/StepReady.qml:22
+msgid "Done"
+msgstr "Готово"
+
+#: app/companion/ui/live/qml/StepReady.qml:24
+msgid "Where do you want to see me?"
+msgstr "Где вы хотите меня видеть?"
+
+#: app/companion/ui/live/qml/StepReady.qml:46
+msgid "And I write for you, in any window"
+msgstr "А ещё я пишу за вас в любом окне"
+
+#: app/companion/ui/live/qml/StepReady.qml:47
+#, python-brace-format
+msgid ""
+"Press {shortcut}, speak, and press it again. Your words are ready to "
+"paste."
+msgstr ""
+"Нажмите {shortcut}, говорите и нажмите ещё раз. Текст будет готов для "
+"вставки."
+
+#: app/companion/ui/live/qml/StepReady.qml:69
+msgid "Start together with Windows"
+msgstr "Запускать вместе с Windows"
+
+#: app/companion/ui/live/qml/StepReady.qml:70
+msgid "Then I am always one call away. You can change this whenever you want."
+msgstr "Тогда меня всегда можно будет позвать. Это можно изменить в любой момент."
+
+#: app/companion/ui/live/qml/StepVoice.qml:4
+msgid "How do I sound?"
+msgstr "Как вам мой голос?"
+
+#: app/companion/ui/live/qml/StepVoice.qml:5
+msgid "Try the voices and choose the one that you like to hear."
+msgstr "Послушайте голоса и выберите тот, который вам приятен."
+
+#: app/companion/ui/live/qml/StepVoice.qml:6
+msgid "As soon as my voice arrives, you can choose it here."
+msgstr "Как только мой голос скачается, его можно будет выбрать здесь."
+
+#: app/companion/ui/live/qml/TaskCard.qml:66
+msgid "Stop this task"
+msgstr "Остановить задачу"
+
+#: app/companion/ui/live/qml/TaskCard.qml:134
+msgid "Allow"
+msgstr "Разрешить"
+
+#: app/companion/ui/live/qml/TaskCard.qml:135
+msgid "Don't allow"
+msgstr "Не разрешать"
+
+#: app/companion/ui/live/qml/TaskCard.qml:141
+msgid "Or just answer out loud."
+msgstr "Или просто ответьте вслух."
+
+#: app/companion/ui/live/qml/TaskCard.qml:172
+msgid "Show less"
+msgstr "Свернуть текст"
+
+#: app/companion/ui/live/qml/TaskCard.qml:172
+msgid "Show everything"
+msgstr "Показать всё"
+
+#: app/companion/ui/live/qml/TextBar.qml:23
+#, python-brace-format
+msgid "Write to {name}"
+msgstr "{name} ждёт вашего сообщения"
+
+#: app/companion/ui/live/qml/VoiceSettings.qml:15
+msgid "Pace"
+msgstr "Темп"
+
+#: app/companion/ui/live/qml/VoiceSettings.qml:18
+msgid "Calm"
+msgstr "Спокойно"
+
+#: app/companion/ui/live/qml/VoiceSettings.qml:19
+msgid "Fast"
+msgstr "Быстро"
+
+#: app/companion/ui/live/qml/VoiceSettings.qml:30
+msgid "Big"
+msgstr "Большой"
+
+#: app/companion/ui/live/qml/VoiceSettings.qml:31
+msgid "Tiny"
+msgstr "Крошечный"
+
+#: app/companion/ui/live/qml/Welcome.qml:75
+msgid "Back"
+msgstr "Назад"
 
 #: app/core/recorder.py:106
 msgid ""
@@ -3103,11 +4845,6 @@ msgstr ""
 "[VoiceMate] 🎙 ✗ Микрофон недоступен ({reason}). Убедитесь, что микрофон "
 "подключён и включён, затем снова нажмите горячую клавишу."
 
-#: app/core/recording_session.py:278
-#, python-brace-format
-msgid "Microphone unavailable: {reason}"
-msgstr "Микрофон недоступен: {reason}"
-
 #: app/core/recording_session.py:324
 #, python-brace-format
 msgid "[VoiceMate] ⚠ Recording will end in {remaining:.0f}s"
@@ -3126,10 +4863,6 @@ msgstr "[VoiceMate] ⏰ Достигнуто максимальное время
 msgid "[VoiceMate] No audio captured."
 msgstr "[VoiceMate] Звук не записан."
 
-#: app/core/recording_session.py:361
-msgid "No audio captured."
-msgstr "Звук не записан."
-
 #: app/core/recording_session.py:365
 #, python-brace-format
 msgid "[VoiceMate] ⏳ Transcribing {duration:.1f}s of audio..."
@@ -3139,18 +4872,9 @@ msgstr "[VoiceMate] ⏳ Расшифровка {duration:.1f} с аудио..."
 msgid "[VoiceMate] No speech detected."
 msgstr "[VoiceMate] Речь не обнаружена."
 
-#: app/core/recording_session.py:379
-msgid "No speech detected."
-msgstr "Речь не обнаружена."
-
 #: app/core/recording_session.py:384
 msgid "[VoiceMate] ❌ Error processing the recording:"
 msgstr "[VoiceMate] ❌ Ошибка при обработке записи:"
-
-#: app/core/recording_session.py:389
-#, python-brace-format
-msgid "Transcription failed: {detail}"
-msgstr "Ошибка расшифровки: {detail}"
 
 #: app/core/recording_session.py:420
 #, python-brace-format
@@ -3344,34 +5068,34 @@ msgstr "[VoiceMate] ⚠ Прогрев openai-whisper не удался (про�
 msgid "[VoiceMate] ⚠ VAD failed (using full audio): {exc}"
 msgstr "[VoiceMate] ⚠ Ошибка VAD (используется всё аудио): {exc}"
 
-#: app/features/stt_external/transcriber.py:129
+#: app/features/stt_external/transcriber.py:178
 #, python-brace-format
 msgid "[ExternalTranscriber] warmup skipped: {detail}"
 msgstr "[ExternalTranscriber] прогрев пропущен: {detail}"
 
-#: app/features/stt_external/transcriber.py:189
+#: app/features/stt_external/transcriber.py:242
 msgid "any language"
 msgstr "любой язык"
 
-#: app/features/stt_external/transcriber.py:191
+#: app/features/stt_external/transcriber.py:244
 #, python-brace-format
 msgid "[ExternalTranscriber] Connected to '{name}' ({languages})."
 msgstr "[ExternalTranscriber] Подключено к '{name}' ({languages})."
 
-#: app/features/stt_external/transcriber.py:202
+#: app/features/stt_external/transcriber.py:255
 msgid "[ExternalTranscriber] The provider is loading, waiting for it..."
 msgstr "[ExternalTranscriber] Провайдер загружается, ожидание..."
 
-#: app/features/stt_external/transcriber.py:209
+#: app/features/stt_external/transcriber.py:262
 msgid "[ExternalTranscriber] Loading the built-in transcription engine..."
 msgstr "[ExternalTranscriber] Загрузка встроенного движка распознавания..."
 
-#: app/features/stt_external/transcriber.py:235
+#: app/features/stt_external/transcriber.py:288
 #, python-brace-format
 msgid "[ExternalTranscriber] ⚠ {message}"
 msgstr "[ExternalTranscriber] ⚠ {message}"
 
-#: app/features/stt_external/transcriber.py:238
+#: app/features/stt_external/transcriber.py:291
 msgid ""
 "[ExternalTranscriber]   Using the built-in transcription engine until the"
 " settings change."
@@ -3379,7 +5103,7 @@ msgstr ""
 "[ExternalTranscriber]   Используется встроенный движок распознавания, "
 "пока не изменятся настройки."
 
-#: app/features/stt_external/transcriber.py:241
+#: app/features/stt_external/transcriber.py:294
 msgid ""
 "[ExternalTranscriber]   Using the built-in transcription engine "
 "meanwhile; the provider is tried again in a few seconds."
@@ -3387,7 +5111,7 @@ msgstr ""
 "[ExternalTranscriber]   Пока используется встроенный движок "
 "распознавания; провайдер будет опрошен снова через несколько секунд."
 
-#: app/features/stt_external/transcriber.py:245
+#: app/features/stt_external/transcriber.py:298
 msgid ""
 "[ExternalTranscriber]   Using the built-in transcription engine for this "
 "recording."
@@ -3395,12 +5119,12 @@ msgstr ""
 "[ExternalTranscriber]   Для этой записи используется встроенный движок "
 "распознавания."
 
-#: app/features/stt_external/transcriber.py:252
+#: app/features/stt_external/transcriber.py:305
 #, python-brace-format
 msgid "The STT provider at {url} is not reachable ({detail})."
 msgstr "Провайдер STT по адресу {url} недоступен ({detail})."
 
-#: app/features/stt_external/transcriber.py:254
+#: app/features/stt_external/transcriber.py:307
 msgid ""
 "The STT provider rejected the token. Set it in the saved config or in "
 "VOICEMATE_STT_TOKEN."
@@ -3408,27 +5132,27 @@ msgstr ""
 "Провайдер STT отклонил токен. Укажите его в сохранённой конфигурации или "
 "в VOICEMATE_STT_TOKEN."
 
-#: app/features/stt_external/transcriber.py:256
+#: app/features/stt_external/transcriber.py:309
 #, python-brace-format
 msgid "The service at {url} is not a compatible STT provider: {detail}"
 msgstr "Сервис по адресу {url} не является совместимым провайдером STT: {detail}"
 
-#: app/features/stt_external/transcriber.py:258
+#: app/features/stt_external/transcriber.py:311
 #, python-brace-format
 msgid "The STT provider at {url} is not ready yet ({detail})."
 msgstr "Провайдер STT по адресу {url} ещё не готов ({detail})."
 
-#: app/features/stt_external/transcriber.py:260
+#: app/features/stt_external/transcriber.py:313
 #, python-brace-format
 msgid "The STT provider at {url} is busy ({detail})."
 msgstr "Провайдер STT по адресу {url} занят ({detail})."
 
-#: app/features/stt_external/transcriber.py:262
+#: app/features/stt_external/transcriber.py:315
 #, python-brace-format
 msgid "The STT provider at {url} refused the recording: {detail}"
 msgstr "Провайдер STT по адресу {url} отклонил запись: {detail}"
 
-#: app/features/stt_external/transcriber.py:263
+#: app/features/stt_external/transcriber.py:316
 #, python-brace-format
 msgid "The STT provider at {url} failed: {detail}"
 msgstr "Сбой провайдера STT по адресу {url}: {detail}"
@@ -5079,84 +6803,4 @@ msgstr "[stt] ✓ Режим {mode} готов: {detail}"
 #, python-brace-format
 msgid "[stt] ⚠ {mode} mode still not ready: {detail}"
 msgstr "[stt] ⚠ Режим {mode} всё ещё не готов: {detail}"
-
-#: app/companion/ui/texts.py:167
-msgid "Claude sign-in expired: click to renew it"
-msgstr "Вход в Claude истёк: нажмите, чтобы обновить"
-
-#: app/companion/ui/login_dialog.py:58
-msgid "Copy the command"
-msgstr "Скопировать команду"
-
-#: app/companion/ui/login_dialog.py:48
-msgid "Follow the page that opens in your browser, then come back and talk to the assistant."
-msgstr "Следуйте инструкциям на странице, которая откроется в браузере, затем вернитесь и поговорите с ассистентом."
-
-#: app/companion/ui/assistant_window.py:120
-msgid "How to sign in"
-msgstr "Как войти"
-
-#: app/companion/ui/login_dialog.py:64
-msgid "Older versions of Claude Code have no such command: type \"claude\", press Enter, then type \"/login\"."
-msgstr "В старых версиях Claude Code такой команды нет: введите \"claude\", нажмите Enter, затем введите \"/login\"."
-
-#: app/companion/ui/login_dialog.py:46
-msgid "Open a terminal (Windows Terminal, PowerShell or Command Prompt)."
-msgstr "Откройте терминал (Windows Terminal, PowerShell или командную строку)."
-
-#: app/companion/ui/login_dialog.py:75
-msgid "Open the guide"
-msgstr "Открыть руководство"
-
-#: app/companion/ui/app.py:185
-msgid "Sign in to Claude again"
-msgstr "Войдите в Claude снова"
-
-#: app/companion/ui/tray.py:94
-msgid "Sign in to Claude again..."
-msgstr "Войти в Claude снова..."
-
-#: app/companion/ui/texts.py:278
-msgid "The Claude sign-in expired"
-msgstr "Вход в Claude истёк"
-
-#: app/companion/assistant/service.py:1898
-msgid "The Claude sign-in expired. Open the VoiceMate menu to see how to sign in again."
-msgstr "Вход в Claude истёк. Откройте меню VoiceMate, чтобы узнать, как войти снова."
-
-#: app/companion/assistant/service.py:220
-msgid "The assistant cannot answer because its Claude sign-in expired. Choose \"Sign in to Claude again...\" in the VoiceMate menu to see how to renew it."
-msgstr "Ассистент не может отвечать, потому что его вход в Claude истёк. Выберите \"Войти в Claude снова...\" в меню VoiceMate, чтобы узнать, как его обновить."
-
-#: app/companion/ui/app.py:186
-msgid "The assistant cannot answer until you renew its Claude sign-in. Click here to see how."
-msgstr "Ассистент не сможет отвечать, пока вы не обновите его вход в Claude. Нажмите здесь, чтобы узнать, как."
-
-#: app/companion/ui/login_dialog.py:37
-msgid "The assistant needs you to sign in to Claude again. Its sign-in expired, so it cannot answer until you renew it. This takes about a minute and nothing you said or wrote is lost."
-msgstr "Ассистенту нужно, чтобы вы снова вошли в Claude. Его вход истёк, поэтому он не сможет отвечать, пока вы его не обновите. Это займёт около минуты, и ничего из сказанного или написанного вами не потеряется."
-
-#: app/companion/ui/login_dialog.py:47
-msgid "Type the command below and press Enter."
-msgstr "Введите команду ниже и нажмите Enter."
-
-#: app/companion/ui/login_dialog.py:94
-msgid "VoiceMate did not find the Claude Code program on this computer. Install it first, or set VOICEMATE_CLAUDE_CLI to its path, then restart the assistant."
-msgstr "VoiceMate не нашёл программу Claude Code на этом компьютере. Сначала установите её или укажите путь к ней в VOICEMATE_CLAUDE_CLI, затем перезапустите ассистента."
-
-#: app/companion/ui/login_dialog.py:99
-msgid "VoiceMate uses this Claude Code program, so sign in with it:"
-msgstr "VoiceMate использует эту программу Claude Code, поэтому войдите через неё:"
-
-#~ msgid "Engine default"
-#~ msgstr "По умолчанию движка"
-
-#~ msgid "Asking the engine..."
-#~ msgstr "Запрос к движку..."
-
-#~ msgid ""
-#~ "Automatic: the engine's voice, or the"
-#~ " voices of Windows when the engine"
-#~ " has none"
-#~ msgstr "Автоматически: голос движка или голоса Windows, если у движка их нет"
 

@@ -496,7 +496,9 @@ class AssistantServiceImpl:
 
     def stop(self) -> None:
         """The central and the owned conversations stop at the same time, within about
-        `STOP_CAP_S` together (the quit has its own cap, and the engine stops after this)."""
+        `STOP_CAP_S` together (the quit has its own cap)."""
+        if self._stopped:
+            return  # nobody is left to answer
         began = time.monotonic()
         with self._lock:
             owned = self._owned
@@ -1132,7 +1134,8 @@ class AssistantServiceImpl:
                     # error of a dead turn arrives as a reply line too, so the reply's text proves nothing.
                     self._set_login_transcript(False)
         elif event.kind == "error":
-            log.warning("assistant: the session reported an error: %s", event.text[:300])
+            if not self._replaying:  # the errors of another day say nothing about now
+                log.warning("assistant: the session reported an error: %s", event.text[:300])
             if event.message_id:
                 self._error_reply = event.message_id  # the turn ends with this error, not with a reply
             if self._followed is None and is_login_failure(event.text):

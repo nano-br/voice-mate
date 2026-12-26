@@ -11,7 +11,7 @@ from dataclasses import replace
 from typing import Final, get_args
 
 from PySide6.QtCore import QCoreApplication, QObject, Qt, QTimer, Signal
-from PySide6.QtWidgets import QAbstractButton, QMessageBox, QSystemTrayIcon
+from PySide6.QtWidgets import QAbstractButton, QMessageBox, QSystemTrayIcon, QWidget
 
 from app.companion.assistant.contract import AssistantSnapshot
 from app.companion.assistant.own_session import find_cli
@@ -27,14 +27,18 @@ from app.companion.contract import (
 from app.companion.ui import texts
 from app.companion.ui.assistant_window import AssistantWindow
 from app.companion.ui.bridge import ControllerBridge
+from app.companion.ui.chords import display_chord
+from app.companion.ui.dictation_bar import DictationBar
 from app.companion.ui.icons import app_icon
+from app.companion.ui.live.host import LiveHost
 from app.companion.ui.login_dialog import LoginHelpDialog
 from app.companion.ui.notifications import NotificationPresenter
 from app.companion.ui.settings_window import SettingsDialog
 from app.companion.ui.status_window import StatusWindow
 from app.companion.ui.stt_install import SttInstallDialog, mode_title
 from app.companion.ui.tray import TrayIcon
-from app.i18n import _, active_language, catalog_for
+from app.companion.ui.view_model import chord_for, displayed_flows
+from app.i18n import _, catalog_for, set_language
 from app.protocol.models import SttCheckReport, SttDevice, SttMode
 
 log = logging.getLogger(__name__)
@@ -48,13 +52,13 @@ CLOCK_MS: Final = 1000
 # falling back to the window.
 TRAY_WAIT_S: Final = 15.0
 TRAY_POLL_MS: Final = 500
+SAVING_POLL_MS: Final = 100  # until the settings window has its answer
 COMMANDS: Final[tuple[CompanionCommand, ...]] = get_args(CompanionCommand)
 
 # Reads the applied settings to rebuild the taskbar jump list (main.py passes it on Windows).
 JumpListUpdater = Callable[[CompanionSettings], None]
-# Starts a new detached companion that takes over once this one quits (main.py passes
-# `app.companion.relaunch.relaunch_companion`); raises when it cannot start.
-Relauncher = Callable[[], None]
+# Puts the process in a language (main.py, `language_speaker`).
+Speak = Callable[[UiLanguage], None]
 # The catalog a language setting selects (`app.i18n.catalog_for`).
 LanguageCatalog = Callable[[UiLanguage], str]
 
@@ -73,9 +77,8 @@ class CompanionUi(QObject):
         tray_probe: Callable[[], bool] = QSystemTrayIcon.isSystemTrayAvailable,
         exit_app: Callable[[], None] = QCoreApplication.quit,
         update_jump_list: JumpListUpdater | None = None,
-        relaunch: Relauncher | None = None,
+        speak: Speak = set_language,
         language_catalog: LanguageCatalog = catalog_for,
-        running_catalog: str | None = None,
         parent: QObject | None = None,
     ) -> None:
         super().__init__(parent)
@@ -83,16 +86,14 @@ class CompanionUi(QObject):
         self._exit_app = exit_app
         self._tray_probe = tray_probe
         self._update_jump_list = update_jump_list
-        self._relaunch = relaunch
+        self._speak = speak
         self._language_catalog = language_catalog
-        # The catalog this UI was built with (main.py calls set_language before the UI).
-        self._running_catalog = running_catalog if running_catalog is not None else active_language()
+        self._language = controller.settings().language  # the one in use (main.py spoke it before the UI)
         self._bridge = ControllerBridge(controller, self)
         self._quitting = False
         self._quit_done = False
         self._wsl_box: QMessageBox | None = None
         self._restart_wsl_box: QMessageBox | None = None
-        self._language_box: QMessageBox | None = None
         self._clear_pending_box: QMessageBox | None = None
         self._stt_box: QMessageBox | None = None
         self._stt_dialog: SttInstallDialog | None = None
@@ -104,6 +105,9 @@ class CompanionUi(QObject):
         self.settings_dialog: SettingsDialog | None = None
         self.assistant_window: AssistantWindow | None = None
         self.login_dialog: LoginHelpDialog | None = None
+        live = controller.live()
+        self.live = LiveHost(self, live, self._present_notification, self) if live is not None else None
+        self.dictation_bar = DictationBar(live, lambda: self.settings().dictation_bar, self._chord_of, self)
         self.notifications = NotificationPresenter(
             None,
             self.status_window,
@@ -112,6 +116,7 @@ class CompanionUi(QObject):
                 "open_logs": controller.open_logs,
                 "open_settings": self.show_settings,
                 "show_login_help": self.show_login_help,
+                "show_live": self.show_live,
             },
             self,
         )
@@ -157,8 +162,19 @@ class CompanionUi(QObject):
         return self._controller.settings()
 
     def settings_changed(self) -> None:
+        self._follow_language()
         self._render(self._bridge.snapshot)
         self._refresh_jump_list()
+
+    def opens_live(self) -> bool:
+        settings = self.settings()
+        return self.live is not None and (settings.engine_mode == "light" or settings.live.welcomed)
+
+    def show_main(self) -> None:
+        if self._quitting:
+            return
+        if self.live is None or not self.opens_live() or not self.live.show():
+            self.show_status()
 
     def show_status(self) -> None:
         if not self._quitting:
@@ -195,6 +211,18 @@ class CompanionUi(QObject):
         if self.assistant_window is None:
             self.assistant_window = AssistantWindow(self)
         self.assistant_window.present()
+
+    def show_live(self) -> None:
+        if self.live is not None and not self._quitting:
+            self.live.show()
+
+    def talk_live(self) -> None:
+        if self.live is not None and not self._quitting:
+            self.live.talk()
+
+    def show_live_settings(self) -> None:
+        if self.live is not None and not self._quitting:
+            self.live.settings()
 
     def show_login_help(self) -> None:
         if self._quitting:
@@ -269,62 +297,6 @@ class CompanionUi(QObject):
     def copy_result(self, item: RecentItem) -> None:
         self._controller.copy_result(item.instance, item.record["result_seq"])
 
-    def language_needs_restart(self, language: UiLanguage) -> bool:
-        return self._language_catalog(language) != self._running_catalog
-
-    def offer_language_restart(self) -> None:
-        if self._quitting:
-            return
-        if self._language_box is not None:
-            self._language_box.raise_()
-            self._language_box.activateWindow()
-            return
-        box, restart = _question(
-            _("Restart VoiceMate?"),
-            _("VoiceMate needs to restart to change the language. Restart now?"),
-            _("Restart now"),
-            _("Later"),
-        )
-        box.setWindowModality(Qt.WindowModality.ApplicationModal)
-
-        def answered(_result: int) -> None:
-            current = self._language_box
-            if current is None or current is not box:
-                return  # closed by quit, not answered
-            self._language_box = None
-            current.deleteLater()
-            if current.clickedButton() is restart:
-                self.restart_app()
-
-        box.finished.connect(answered)
-        self._language_box = box
-        box.show()
-        box.raise_()
-        box.activateWindow()
-
-    def restart_app(self) -> None:
-        """Restart VoiceMate: start the new instance first, then quit like "Quit VoiceMate"
-        (the engine this instance started stops and starts again with the new one). When
-        the new instance cannot start, say so and keep running."""
-        if self._quitting:
-            return
-        try:
-            if self._relaunch is None:
-                raise OSError("restarting is not available here")
-            self._relaunch()
-        except Exception:
-            log.exception("could not start a new instance; not restarting")
-            self._present_notification(
-                Notification(
-                    "error",
-                    _("Could not restart VoiceMate"),
-                    _("Quit VoiceMate and start it again to change the language."),
-                )
-            )
-            return
-        log.info("restarting: the new instance takes over once this one has quit")
-        self.quit_app()
-
     def confirm_clear_pending(self) -> None:
         if self._quitting:
             return
@@ -378,7 +350,7 @@ class CompanionUi(QObject):
         """Before `settings` are applied: is their transcription mode installed? If not, ask
         and install it. `on_result(True)` = go ahead and apply. When the check cannot tell
         (WSL down, no engine folder), go ahead: the engine falls back to the CPU and says so."""
-        if settings.stt_mode == "auto" or settings.engine_mode == "external":
+        if settings.stt_mode == "auto" or settings.engine_mode in ("external", "light"):
             on_result(True)
             return
         if self._stt_busy:
@@ -488,7 +460,7 @@ class CompanionUi(QObject):
         if self.tray is not None:
             self.tray.show()
             if show_window:
-                self.status_window.present()
+                self.show_main()
             return
         if wait_for_tray and not show_window:
             self._tray_wait_deadline = time.monotonic() + TRAY_WAIT_S
@@ -527,7 +499,7 @@ class CompanionUi(QObject):
             return
         log.info("command from another launch: %s", command)
         if command == "show":
-            self.show_status()
+            self.show_main()
         elif command == "settings":
             self.show_settings()
         elif command == "quit":
@@ -550,7 +522,7 @@ class CompanionUi(QObject):
         if self.settings_dialog is not None:
             self.settings_dialog.hotkeys_page.cancel_capture()
             self.settings_dialog.hide()
-        for attribute in ("_wsl_box", "_restart_wsl_box", "_language_box", "_clear_pending_box", "_stt_box"):
+        for attribute in ("_wsl_box", "_restart_wsl_box", "_clear_pending_box", "_stt_box"):
             box = getattr(self, attribute)
             if box is not None:
                 setattr(self, attribute, None)
@@ -561,6 +533,9 @@ class CompanionUi(QObject):
         if self.tray is not None:
             self.tray.set_quitting()
         self._unsubscribe_assistant()
+        if self.live is not None:
+            self.live.stop()
+        self.dictation_bar.stop()
         if self.assistant_window is not None:
             self.assistant_window.set_quitting()
         self.status_window.set_quitting()
@@ -591,6 +566,9 @@ class CompanionUi(QObject):
             return
         self._quitting = True
         self.quit_started.emit()
+        if self.live is not None:
+            self.live.stop()
+        self.dictation_bar.stop()
         done = threading.Event()
         try:
             self._controller.quit(done.set)
@@ -600,6 +578,62 @@ class CompanionUi(QObject):
         if not done.wait(SESSION_END_WAIT_S):
             log.warning("controller did not finish quitting in %.0f s", SESSION_END_WAIT_S)
         self._bridge.detach()
+
+    # ------------------------------------------------------------------ another language
+
+    def _follow_language(self) -> None:
+        """The interface speaks the chosen language as soon as it is saved, whoever saved it."""
+        language, before = self.settings().language, self._language
+        if language == before or self._quitting:
+            return
+        self._language = language
+        if self._language_catalog(language) == self._language_catalog(before):
+            return
+        log.info("the interface speaks another language: %s", language)
+        self._speak(language)
+        if self.tray is not None:
+            self.tray.retranslate()
+        if self.live is not None:
+            self.live.retranslate()
+        self.dictation_bar.retranslate()
+        self._jump_list_mode = None
+        self._refresh_jump_list()
+        # Later: the window that asked for it may still be in the middle of saving.
+        QTimer.singleShot(0, self._build_windows_again)
+
+    def _build_windows_again(self) -> None:
+        """The older windows keep the words they were built with: new ones take their places."""
+        if self._quitting:
+            return
+        status, self.status_window = self.status_window, StatusWindow(self)
+        self.notifications.set_status_window(self.status_window)
+        _replace(status, self.status_window)
+        if (assistant := self.assistant_window) is not None:
+            self.assistant_window = AssistantWindow(self)
+            self.assistant_window.input.setPlainText(assistant.input.toPlainText())
+            _replace(assistant, self.assistant_window)
+            assistant.set_quitting()
+        if (login := self.login_dialog) is not None:
+            self.login_dialog = LoginHelpDialog(find_cli())
+            _replace(login, self.login_dialog)
+        self._build_settings_again()
+
+    def _build_settings_again(self) -> None:
+        dialog = self.settings_dialog
+        if dialog is None or self._quitting:
+            return
+        if dialog.saving:  # it still waits for the answer to what it saved
+            QTimer.singleShot(SAVING_POLL_MS, self._build_settings_again)
+        elif not dialog.isVisible():
+            self.settings_dialog = None  # the next `show_settings` builds it
+            dialog.deleteLater()
+        elif dialog.is_dirty():  # nothing that was typed there is lost: when it closes
+            dialog.finished.connect(self._build_settings_again, Qt.ConnectionType.SingleShotConnection)
+        else:
+            dialog.hotkeys_page.cancel_capture()
+            self.settings_dialog = SettingsDialog(self)
+            self.settings_dialog.tabs.setCurrentIndex(dialog.tabs.currentIndex())
+            _replace(dialog, self.settings_dialog)
 
     # ------------------------------------------------------------------ rendering
 
@@ -611,9 +645,11 @@ class CompanionUi(QObject):
     def _render(self, snapshot: CompanionSnapshot) -> None:
         if self._quitting:
             return
+        self._follow_language()  # it may have been changed without a window: by the assistant, when asked to
         if self.tray is not None:
             self.tray.show_snapshot(snapshot)
         self.status_window.show_snapshot(snapshot)
+        self.dictation_bar.show_snapshot(snapshot)
         if self.assistant_window is not None:
             self.assistant_window.show_companion(snapshot)
         if snapshot.tray_state == "recording" and snapshot.recording_since is not None:
@@ -625,6 +661,13 @@ class CompanionUi(QObject):
             box, self._wsl_box = self._wsl_box, None
             box.close()
             box.deleteLater()
+
+    def _chord_of(self, flow: str | None) -> str:
+        """The shortcut of a dictation, as people write it: pressed again, it ends it."""
+        snapshot, settings = self._bridge.snapshot, self.settings()
+        entry = next((entry for entry in displayed_flows(snapshot, settings) if entry.name == flow), None)
+        chord = chord_for(entry, snapshot, settings) if entry is not None else ""
+        return display_chord(chord) if chord else ""
 
     def _tick(self) -> None:
         if self.tray is not None:
@@ -645,6 +688,21 @@ class CompanionUi(QObject):
             self._update_jump_list(settings)
         except Exception:
             log.warning("could not update the jump list", exc_info=True)
+
+
+def _replace(old: QWidget, new: QWidget) -> None:
+    """`new` stands where `old` did, seen if it was seen. The old one is not closed: without a tray that quits."""
+    if old.windowHandle() is not None:  # it had a place on the screen
+        new.restoreGeometry(old.saveGeometry())
+    if old.isMinimized():
+        new.showMinimized()
+    elif old.isVisible():
+        new.show()
+        if old.isActiveWindow():
+            new.raise_()
+            new.activateWindow()
+    old.hide()
+    old.deleteLater()
 
 
 def _question(title: str, text: str, accept: str, reject: str) -> tuple[QMessageBox, QAbstractButton]:

@@ -26,6 +26,7 @@ import app.i18n as i18n_module
 from app.companion.contract import CompanionSettings, HotkeyBinding, HotkeyCheck
 from app.companion.controller import AssistantFactory, CompanionControllerImpl, Timings, default_assistant
 from app.companion.desktop import Desktop
+from app.companion.live.contract import LiveService
 from app.companion.pending_store import PendingStore
 from app.companion.settings_store import SettingsStore, dump_settings
 from app.companion.supervisor.backend import ExitCallback, ManagedProcess
@@ -828,6 +829,7 @@ class ControllerKit:
         port: int | None = None,
         platform: str = "win32",
         assistant_factory: AssistantFactory = default_assistant,
+        live: LiveService | None = None,
     ) -> tuple[CompanionControllerImpl, FakeDesktopParts, FakeBackend]:
         """`platform`: which OS the settings are validated for (wsl2 mode needs "win32"),
         so the same controller tests run on Windows and Linux."""
@@ -857,6 +859,7 @@ class ControllerKit:
             pending_store=PendingStore(self.pending_path),
             assistant_factory=assistant_factory,
             voice_output=lambda: None,  # the assistant's voice never plays in tests
+            live_factory=lambda _settings: live,
         )
         self.built.append(controller)
         return controller, desktop_parts, fake_backend

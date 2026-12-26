@@ -39,10 +39,16 @@ from app.companion.contract import (
     CuePreset,
     CueSettings,
     CueSource,
+    DictationBarLook,
     DictationLanguage,
     EngineMode,
     ExpressionsMode,
     HotkeyBinding,
+    LiveLanguage,
+    LiveLook,
+    LiveSettings,
+    LiveSpeech,
+    LiveVoice,
     NotifyLevel,
     PersonalitySource,
     SkillLanguage,
@@ -50,9 +56,11 @@ from app.companion.contract import (
     UiLanguage,
     WslRestartPolicy,
     all_hotkeys,
+    assistant_hotkeys,
 )
 from app.companion.cues import MAX_CUSTOM_SECONDS, check_cue_file, cue_label
 from app.i18n import _
+from app.protocol.live import Patience
 from app.protocol.models import SttMode, SttModel
 from app.protocol.tts_provider import url_is_valid, value_is_safe
 
@@ -65,12 +73,29 @@ ENGINE_DIR_FORBIDDEN: Final = frozenset('"$`\\\n\r')
 _DISTRO_RE: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _FLOW_RE: Final = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]{0,63}$")
 _CLIENT_KEY_RE: Final = re.compile(r"^[A-Za-z0-9_-]{8,128}$")
+_ENGINE_LINE: Final = re.compile(r'^\s*engine_mode\s*=\s*"(\w+)"', re.MULTILINE)
 PORT_MIN: Final = 1024
 PORT_MAX: Final = 65535
 BROKEN_SUFFIX: Final = ".broken"
 SKILL_FILE_NAME: Final = "SKILL.md"
 # `[assistant]` keys of older versions: `enabled = true` (and `mode = "on"`) meant own_session.
 _LEGACY_ASSISTANT_KEYS: Final = frozenset({"enabled"})
+# What the numbers of the `[live]` table may be.
+LIVE_RANGES: Final[Mapping[str, tuple[float, float]]] = {
+    "wake_sensitivity": (0.0, 1.0),
+    "voice_speed": (0.7, 1.5),
+    "voice_size": (0.8, 1.4),
+    "volume": (0.0, 1.0),
+}
+_LIVE_CHOICES: Final[Mapping[str, tuple[str, ...]]] = {
+    "language": get_args(LiveLanguage),
+    "look": get_args(LiveLook),
+    "speech": get_args(LiveSpeech),
+    "voice": get_args(LiveVoice),
+    "patience": get_args(Patience),
+    "model": get_args(AssistantModel),
+    "task_model": get_args(AssistantModel),
+}
 _ASSISTANT_HOTKEY_FIELDS: Final = ("talk_hotkey", "window_hotkey", "mode_hotkey", "back_hotkey", "digest_hotkey")
 
 _T = TypeVar("_T")
@@ -108,14 +133,39 @@ def wsl_distro_is_valid(value: str) -> bool:
 
 def platform_engine_mode(platform: str) -> EngineMode:
     """The default engine mode of a platform (`sys.platform` value)."""
-    return "wsl2" if platform == "win32" else "local"
+    return "light" if platform == "win32" else "local"
+
+
+def new_settings(platform: str) -> CompanionSettings:
+    """What a new installation starts with."""
+    settings = CompanionSettings(engine_mode=platform_engine_mode(platform))
+    if platform != "win32":  # there is no live conversation to call, and no window to free the shortcut
+        settings = replace(settings, live=replace(settings.live, talk_hotkey=""))
+    return settings
+
+
+def _earlier_settings(platform: str) -> CompanionSettings:
+    """What a file from before the live conversation leaves open: as it was, until they ask for it."""
+    engine: EngineMode = "wsl2" if platform == "win32" else "local"
+    return CompanionSettings(engine_mode=engine, dictation_bar="off", live=LiveSettings(talk_hotkey=""))
+
+
+def _settings_after(broken: str, platform: str) -> CompanionSettings:
+    """The defaults, once a file cannot be read, with the engine it names: maybe the only one they have."""
+    earlier = "engine_mode" in broken and "[live]" not in broken
+    defaults = _earlier_settings(platform) if earlier else new_settings(platform)
+    named = _ENGINE_LINE.search(broken)
+    for mode in get_args(EngineMode):
+        if named is not None and named[1] == mode and engine_mode_supported(mode, platform):
+            return replace(defaults, engine_mode=mode)
+    return defaults
 
 
 def engine_mode_supported(mode: str, platform: str) -> bool:
-    """wsl2 needs Windows, local needs a non-Windows host; external works everywhere."""
+    """light and wsl2 need Windows, local needs a non-Windows host; external works everywhere."""
     if mode == "external":
         return True
-    return mode == platform_engine_mode(platform)
+    return mode in ("light", "wsl2") if platform == "win32" else mode == "local"
 
 
 def field_label(field_name: str) -> str:
@@ -126,6 +176,7 @@ def field_label(field_name: str) -> str:
     labels = {
         "language": _("Language"),
         "dictation_language": _("Dictation language"),
+        "dictation_bar": _("While I dictate"),
         "engine_mode": _("Engine mode"),
         "wsl_restart_policy": _("WSL restart"),
         "notify_level": _("Notifications"),
@@ -146,6 +197,22 @@ def field_label(field_name: str) -> str:
         "assistant.speak_replies": _("Speak the replies"),
         "assistant.voice_source": _("Voice source"),
         "assistant.voice": _("Assistant voice"),
+        "live.name": _("Name of the companion"),
+        "live.name_said": _("How the companion's name sounds"),
+        "live.person_said": _("How your name sounds"),
+        "live.language": _("Language of the conversation"),
+        "live.look": _("How the conversation appears"),
+        "live.wake_sensitivity": _("How easily the phrase wakes it"),
+        "live.speech": _("Speech recognition of the conversation"),
+        "live.voice": _("Voice of the companion"),
+        "live.voice_speed": _("Speed of the voice"),
+        "live.voice_size": _("Size of the voice"),
+        "live.volume": _("Volume of the conversation"),
+        "live.input_device": _("Microphone"),
+        "live.output_device": _("Loudspeaker"),
+        "live.patience": _("How long it waits for you"),
+        "live.model": _("Model that talks"),
+        "live.task_model": _("Model that does the tasks"),
         "tts_engine": _("Voice engine"),
         "tts_url": _("Provider address"),
         "tts_voice": _("Voice"),
@@ -165,6 +232,7 @@ class LoadResult:
     problems: tuple[str, ...]  # English log lines (values that fell back to defaults)
     missing: bool = False  # no file yet
     broken: bool = False  # not readable as TOML at all: defaults, the file is kept aside
+    earlier: bool = False  # written before there was a live conversation
 
 
 class _Reader:
@@ -206,15 +274,20 @@ class _Reader:
         self.problem(f"{key}: expected a string, got {value!r}")
         return default
 
-    def unit_float(self, key: str, default: float, table: Mapping[str, object] | None = None) -> float:
+    def number(
+        self, key: str, default: float, low: float, high: float, table: Mapping[str, object] | None = None
+    ) -> float:
         source = self.data if table is None else table
         if key not in source:
             return default
         value = source[key]
-        if isinstance(value, int | float) and not isinstance(value, bool) and 0.0 <= float(value) <= 1.0:
+        if isinstance(value, int | float) and not isinstance(value, bool) and low <= value <= high:
             return float(value)
-        self.problem(f"{key}: expected a number from 0 to 1, got {value!r}")
+        self.problem(f"{key}: expected a number from {low:g} to {high:g}, got {value!r}")
         return default
+
+    def unit_float(self, key: str, default: float, table: Mapping[str, object] | None = None) -> float:
+        return self.number(key, default, 0.0, 1.0, table)
 
 
 def _read_hotkeys(reader: _Reader, default: tuple[HotkeyBinding, ...]) -> tuple[HotkeyBinding, ...]:
@@ -299,13 +372,13 @@ def _personality_source(
     return reader.literal("personality_source", get_args(PersonalitySource), default, raw)
 
 
-def _assistant_chord(reader: _Reader, raw: dict[str, object], key: str, default: str) -> str:
+def _chord(reader: _Reader, raw: dict[str, object], table: str, key: str, default: str) -> str:
     chord = reader.text(key, default, raw)
     if not chord:
         return ""
     normal = normalize_chord(chord)
     if normal is None:
-        reader.problem(f"assistant.{key}: invalid hotkey {chord!r}, using {default!r}")
+        reader.problem(f"{table}.{key}: invalid hotkey {chord!r}, using {default!r}")
         return default
     return normal
 
@@ -349,11 +422,11 @@ def _read_assistant(reader: _Reader) -> AssistantSettings:
         resume_permission_mode=reader.text("resume_permission_mode", defaults.resume_permission_mode, raw).strip(),
         skill_language=reader.literal("skill_language", get_args(SkillLanguage), defaults.skill_language, raw),
         custom_skill_dir=custom_skill_dir,
-        talk_hotkey=_assistant_chord(reader, raw, "talk_hotkey", defaults.talk_hotkey),
-        window_hotkey=_assistant_chord(reader, raw, "window_hotkey", defaults.window_hotkey),
-        mode_hotkey=_assistant_chord(reader, raw, "mode_hotkey", defaults.mode_hotkey),
-        back_hotkey=_assistant_chord(reader, raw, "back_hotkey", defaults.back_hotkey),
-        digest_hotkey=_assistant_chord(reader, raw, "digest_hotkey", defaults.digest_hotkey),
+        talk_hotkey=_chord(reader, raw, "assistant", "talk_hotkey", defaults.talk_hotkey),
+        window_hotkey=_chord(reader, raw, "assistant", "window_hotkey", defaults.window_hotkey),
+        mode_hotkey=_chord(reader, raw, "assistant", "mode_hotkey", defaults.mode_hotkey),
+        back_hotkey=_chord(reader, raw, "assistant", "back_hotkey", defaults.back_hotkey),
+        digest_hotkey=_chord(reader, raw, "assistant", "digest_hotkey", defaults.digest_hotkey),
         answer_delivery=reader.literal("answer_delivery", get_args(AnswerDelivery), defaults.answer_delivery, raw),
         speak_replies=reader.boolean("speak_replies", defaults.speak_replies, raw),
         voice_source=reader.literal("voice_source", get_args(AssistantVoiceSource), defaults.voice_source, raw),
@@ -371,13 +444,63 @@ def _read_assistant(reader: _Reader) -> AssistantSettings:
     )
 
 
+def _read_live(reader: _Reader, defaults: LiveSettings, taken: tuple[HotkeyBinding, ...]) -> LiveSettings:
+    """`taken` are the other hotkeys: one of them may be the default of the live conversation."""
+    raw = reader.data.get("live", {})
+    if not isinstance(raw, dict):
+        reader.problem(f"live: expected a table, got {raw!r}")
+        raw = {}
+    for key in raw:
+        if key not in {item.name for item in fields(LiveSettings)}:
+            reader.problem(f"live: ignoring unknown setting {key!r}")
+    if "talk_hotkey" not in raw and defaults.talk_hotkey in {binding.chord for binding in taken}:
+        defaults = replace(defaults, talk_hotkey="")
+
+    def number(key: str, default: float) -> float:
+        return reader.number(key, default, *LIVE_RANGES[key], raw)
+
+    return LiveSettings(
+        name=_live_text(reader, raw, "name", defaults.name),
+        name_said=_live_text(reader, raw, "name_said", defaults.name_said),
+        person_said=_live_text(reader, raw, "person_said", defaults.person_said),
+        language=reader.literal("language", get_args(LiveLanguage), defaults.language, raw),
+        look=reader.literal("look", get_args(LiveLook), defaults.look, raw),
+        talk_hotkey=_chord(reader, raw, "live", "talk_hotkey", defaults.talk_hotkey),
+        wait_for_phrase=reader.boolean("wait_for_phrase", defaults.wait_for_phrase, raw),
+        wake_sensitivity=number("wake_sensitivity", defaults.wake_sensitivity),
+        speech=reader.literal("speech", get_args(LiveSpeech), defaults.speech, raw),
+        voice=reader.literal("voice", get_args(LiveVoice), defaults.voice, raw),
+        voice_speed=number("voice_speed", defaults.voice_speed),
+        voice_size=number("voice_size", defaults.voice_size),
+        volume=number("volume", defaults.volume),
+        input_device=_live_text(reader, raw, "input_device", defaults.input_device),
+        output_device=_live_text(reader, raw, "output_device", defaults.output_device),
+        patience=reader.literal("patience", get_args(Patience), defaults.patience, raw),
+        interruptions=reader.boolean("interruptions", defaults.interruptions, raw),
+        remove_echo=reader.boolean("remove_echo", defaults.remove_echo, raw),
+        model=reader.literal("model", get_args(AssistantModel), defaults.model, raw),
+        task_model=reader.literal("task_model", get_args(AssistantModel), defaults.task_model, raw),
+        welcomed=reader.boolean("welcomed", defaults.welcomed, raw),
+    )
+
+
+def _live_text(reader: _Reader, raw: dict[str, object], key: str, default: str) -> str:
+    text = reader.text(key, default, raw)
+    if text.isprintable():
+        return text
+    reader.problem(f"live.{key}: control characters, using {default!r}")
+    return default
+
+
 def parse_settings(text: str, platform: str = sys.platform) -> LoadResult:
     """Parse companion.toml text. Never raises: broken values fall back to defaults."""
-    defaults = CompanionSettings(engine_mode=platform_engine_mode(platform))
     try:
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
-        return LoadResult(defaults, False, (f"companion.toml is not valid TOML ({exc}); using defaults",), broken=True)
+        problem = f"companion.toml is not valid TOML ({exc}); using defaults"
+        return LoadResult(_settings_after(text, platform), False, (problem,), broken=True)
+    earlier = "version" in data and "live" not in data
+    defaults = _earlier_settings(platform) if earlier else new_settings(platform)
     reader = _Reader(data)
     version = data.get("version", SETTINGS_VERSION)
     read_only = False
@@ -420,10 +543,12 @@ def parse_settings(text: str, platform: str = sys.platform) -> LoadResult:
     if not isinstance(port, int) or isinstance(port, bool) or not PORT_MIN <= port <= PORT_MAX:
         reader.problem(f"daemon_port: invalid value {port!r}")
         port = defaults.daemon_port
-    engine_mode = reader.literal("engine_mode", get_args(EngineMode), defaults.engine_mode)
+    # Where the mode cannot be read, whoever has the WSL engine keeps it.
+    fallback: EngineMode = "wsl2" if platform == "win32" and (engine_dir or wsl_distro) else defaults.engine_mode
+    engine_mode = reader.literal("engine_mode", get_args(EngineMode), fallback)
     if not engine_mode_supported(engine_mode, platform):
-        reader.problem(f"engine_mode: {engine_mode!r} is not available on {platform}, using {defaults.engine_mode!r}")
-        engine_mode = defaults.engine_mode
+        reader.problem(f"engine_mode: {engine_mode!r} is not available on {platform}, using {fallback!r}")
+        engine_mode = fallback
 
     settings = CompanionSettings(
         version=version,
@@ -432,6 +557,7 @@ def parse_settings(text: str, platform: str = sys.platform) -> LoadResult:
         dictation_language=reader.literal(
             "dictation_language", get_args(DictationLanguage), defaults.dictation_language
         ),
+        dictation_bar=reader.literal("dictation_bar", get_args(DictationBarLook), defaults.dictation_bar),
         engine_mode=engine_mode,
         wsl_distro=wsl_distro,
         engine_dir=engine_dir,
@@ -456,11 +582,13 @@ def parse_settings(text: str, platform: str = sys.platform) -> LoadResult:
         tts_token=tts_token,
         tts_start_command=tts_start_command,
     )
+    taken = settings.hotkeys + assistant_hotkeys(settings)
+    settings = replace(settings, live=_read_live(reader, defaults.live, taken))
     known = {field.name for field in fields(CompanionSettings)}
     for key in data:
         if key not in known:
             reader.problem(f"ignoring unknown setting {key!r}")
-    return LoadResult(settings, read_only, tuple(reader.problems))
+    return LoadResult(settings, read_only, tuple(reader.problems), earlier=earlier)
 
 
 # --- writing -------------------------------------------------------------------------
@@ -506,6 +634,7 @@ def dump_settings(settings: CompanionSettings) -> str:
         f"client_key = {_toml_value(settings.client_key)}",
         f"language = {_toml_value(settings.language)}",
         f"dictation_language = {_toml_value(settings.dictation_language)}",
+        f"dictation_bar = {_toml_value(settings.dictation_bar)}",
         f"engine_mode = {_toml_value(settings.engine_mode)}",
         f"wsl_distro = {_toml_value(settings.wsl_distro)}",
         f"engine_dir = {_toml_value(settings.engine_dir)}",
@@ -568,6 +697,8 @@ def dump_settings(settings: CompanionSettings) -> str:
         f"desktop_profile_override = {_toml_value(assistant.desktop_profile_override)}",
     ]
     lines += [f"{key} = {_toml_value(getattr(assistant, key))}" for key in _ASSISTANT_HOTKEY_FIELDS]
+    lines += ["", "[live]"]
+    lines += [f"{item.name} = {_toml_value(getattr(settings.live, item.name))}" for item in fields(LiveSettings)]
     return "\n".join(lines) + "\n"
 
 
@@ -586,6 +717,7 @@ def validate_settings(
     for field_name, value, options in (
         ("language", settings.language, get_args(UiLanguage)),
         ("dictation_language", settings.dictation_language, get_args(DictationLanguage)),
+        ("dictation_bar", settings.dictation_bar, get_args(DictationBarLook)),
         ("engine_mode", settings.engine_mode, get_args(EngineMode)),
         ("wsl_restart_policy", settings.wsl_restart_policy, get_args(WslRestartPolicy)),
         ("notify_level", settings.notify_level, get_args(NotifyLevel)),
@@ -684,6 +816,12 @@ def validate_settings(
         errors.append(_("The personality file must be an existing Markdown (.md) file."))
     if check_files and not custom_skill_dir_is_valid(assistant.custom_skill_dir):
         errors.append(_("The custom skill folder must contain a SKILL.md file."))
+    live = settings.live
+    wrong = [key for key, options in _LIVE_CHOICES.items() if getattr(live, key) not in options]
+    wrong += [key for key, (low, high) in LIVE_RANGES.items() if not low <= getattr(live, key) <= high]
+    texts = ("name", "name_said", "person_said", "input_device", "output_device")
+    wrong += [key for key in texts if not getattr(live, key).isprintable()]
+    errors += [_("Invalid value for {setting}.").format(setting=field_label(f"live.{key}")) for key in wrong]
     # One message per distinct problem (the volume check may repeat per cue).
     return list(dict.fromkeys(errors))
 
@@ -716,6 +854,11 @@ def normalized(settings: CompanionSettings) -> CompanionSettings:
             desktop_profile_override=settings.assistant.desktop_profile_override.strip(),
             voice=settings.assistant.voice.strip(),
         ),
+        live=replace(
+            settings.live,
+            name=" ".join(settings.live.name.split()),
+            talk_hotkey=normalize_chord(settings.live.talk_hotkey) or settings.live.talk_hotkey,
+        ),
         tts_url=settings.tts_url.strip() or DEFAULT_TTS_URL,
         tts_voice=settings.tts_voice.strip(),
         tts_token=settings.tts_token.strip(),
@@ -740,6 +883,8 @@ class SettingsStore:
         result = self._load()
         # No settings file existed yet: this is the first run (first-run tips).
         self.first_run = result.missing
+        # Now it is rewritten, so this is only true once (what is new is offered, never turned on).
+        self.upgraded = result.earlier and not result.read_only
         self._settings = result.settings
         self._read_only = result.read_only
 
@@ -757,14 +902,16 @@ class SettingsStore:
         return self._settings
 
     def _load(self) -> LoadResult:
-        defaults = CompanionSettings(engine_mode=platform_engine_mode(self.platform))
+        defaults = new_settings(self.platform)
         writable = True
         try:
-            text = self._path.read_text(encoding="utf-8")
+            text = self._path.read_bytes().decode("utf-8")
         except FileNotFoundError:
             result = LoadResult(defaults, False, (), missing=True)
         except UnicodeDecodeError as exc:
-            result = LoadResult(defaults, False, (f"not UTF-8 text ({exc}); using defaults",), broken=True)
+            legible = exc.object.decode("utf-8", errors="replace")
+            problem = f"not UTF-8 text ({exc}); using defaults"
+            result = LoadResult(_settings_after(legible, self.platform), False, (problem,), broken=True)
         except OSError as exc:
             # Cannot even read it (permissions?): use the defaults, but never write over it.
             result = LoadResult(defaults, False, (f"unreadable ({exc}); using defaults",))
@@ -776,13 +923,15 @@ class SettingsStore:
         if result.broken:
             writable = self._move_aside()
         settings = normalized(result.settings)
+        unwritten = result.earlier
         if not settings.client_key:
             settings = replace(settings, client_key=new_client_key())
-            if not result.read_only and writable:
-                try:
-                    self._write(settings)
-                except OSError as exc:
-                    log.warning("settings: cannot write %s (%s)", self._path, exc)
+            unwritten = True
+        if unwritten and not result.read_only and writable:
+            try:
+                self._write(settings)
+            except OSError as exc:
+                log.warning("settings: cannot write %s (%s)", self._path, exc)
         return replace(result, settings=settings)
 
     def _move_aside(self) -> bool:

@@ -21,7 +21,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Protocol
 
-from app.companion.client import DaemonClient, DaemonError
+from app.companion.client import DaemonError, EngineApi
 from app.companion.dictation import EngineLanguage
 from app.companion.paths import home_dir
 from app.protocol.models import ShutdownReason
@@ -225,7 +225,7 @@ class ManagedProcess:
                 pass
 
 
-def stop_gracefully(process: ManagedProcess | None, client: DaemonClient | None, reason: ShutdownReason) -> None:
+def stop_gracefully(process: ManagedProcess | None, client: EngineApi | None, reason: ShutdownReason) -> None:
     """POST /shutdown, wait up to 8 s, close stdin (EOF), wait 2 s, then kill."""
     asked = False
     if client is not None:
@@ -258,7 +258,7 @@ class EngineBackend(Protocol):
 
     def owned(self) -> ManagedProcess | None: ...
 
-    def stop(self, client: DaemonClient | None, reason: ShutdownReason) -> None:
+    def stop(self, client: EngineApi | None, reason: ShutdownReason) -> None:
         """Gracefully stop the engine this app started (no-op when none runs)."""
 
     def read_token(self) -> str | None: ...
@@ -309,7 +309,7 @@ class ExternalBackend:
     def owned(self) -> ManagedProcess | None:
         return None
 
-    def stop(self, client: DaemonClient | None, reason: ShutdownReason) -> None:
+    def stop(self, client: EngineApi | None, reason: ShutdownReason) -> None:
         return None
 
     def read_token(self) -> str | None:

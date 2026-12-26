@@ -141,8 +141,8 @@ STT 提供方的令牌绝不是命令行参数：它从 `VOICEMATE_STT_TOKEN` �
 | `wsl_distro` | `""`（默认的 WSL 发行版） | 发行版名称 | 常规 > “WSL 发行版：” |
 | `engine_dir` | `""`（自动检测） | 相对于 `$HOME` 的路径，或绝对路径；`"`、`$`、反引号、反斜杠和换行会被拒绝 | 常规 > “引擎文件夹：” |
 | `daemon_port` | `47821` | 1024 到 65535 | 仅在文件中 |
-| `cues_enabled` | `true` | `true`、`false` | 声音 > “播放提示音”；托盘菜单 > “静音提示音” |
-| `master_volume` | `0.8` | 0.0 到 1.0 | 声音 > “音量：” |
+| `cues_enabled` | `true` | `true`、`false` | 提示音 > “播放提示音”；托盘菜单 > “静音提示音” |
+| `master_volume` | `0.8` | 0.0 到 1.0 | 提示音 > “音量：” |
 | `wsl_restart_policy` | `auto` | `auto`、`ask`、`never` | 常规 > “音频出故障时重启 WSL：”（“自动”“先询问”“从不”） |
 | `notify_level` | `warnings` | `all`、`warnings`、`errors`、`none` | 常规 > “通知：”（“全部”“警告和错误”“仅错误”“无”） |
 | `start_at_login` | `false` | `true`、`false` | 常规 > “登录时启动 VoiceMate” |
@@ -157,9 +157,9 @@ STT 提供方的令牌绝不是命令行参数：它从 `VOICEMATE_STT_TOKEN` �
 | `tts_start_command` | `""`（VoiceMate 不启动提供方） | 单独一行，按输入的原样通过 shell 运行。在这个文件里是明文 | 声音 > “启动命令：” |
 | `[assistant]` 表 | 见[助手设置](#助手设置) | | “助手”选项卡 |
 | 带有 `flow` 和 `chord` 的 `[[hotkeys]]` | `clipboard` = `ctrl+alt+v`，`claude_chat` = `ctrl+alt+a` | Ctrl、Alt、Shift 或 Win 加一个键，或单独一个功能键；F12 被 Windows 保留 | “快捷键”选项卡 |
-| `start`、`transcribing`、`ready`、`ai_ready`、`warning`、`error`、`answer`（有另一个对话的回答在等待）对应的 `[cues.<name>]` | `enabled = true`，`source = "preset"`，`preset = "classic"`，`file = ""`，`volume = 1.0` | `source`：`preset`、`file`；`preset`：`classic`、`soft`、`click`；`file`：PCM WAV（8 或 16 位） | “声音”选项卡 |
+| `start`、`transcribing`、`ready`、`ai_ready`、`warning`、`error`、`answer`（有另一个对话的回答在等待）对应的 `[cues.<name>]` | `enabled = true`，`source = "preset"`，`preset = "classic"`，`file = ""`，`volume = 1.0` | `source`：`preset`、`file`；`preset`：`classic`、`soft`、`click`；`file`：PCM WAV（8 或 16 位） | “提示音”选项卡 |
 
-更改语言时会询问“重启 VoiceMate？”（“立即重启”或“稍后”）；在重启之前，“常规”选项卡会显示“VoiceMate 重启后生效。”。
+语言会立即更改，所有窗口和托盘菜单都会随之更新，无需重启。如果“设置”窗口里还有未保存的更改，它会保持原来的语言，直到你关闭它。
 
 ### 听写语言
 

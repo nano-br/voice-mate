@@ -62,6 +62,7 @@ def test_round_trip_keeps_every_field(tmp_path: Path) -> None:
         notify_level="errors",
         start_at_login=True,
         tray_icon_visible=False,
+        dictation_bar="words",
         stt_mode="gpu",
         stt_cpu_model="medium",
         stt_gpu_model="small",
@@ -83,6 +84,14 @@ def test_layout_matches_the_documented_file() -> None:
     assert "[cues.start]" in lines and "[cues.ai_ready]" in lines
     assert lines.index("[[hotkeys]]") > lines.index("start_at_login = false")
     assert lines.index("tray_icon_visible = true") == lines.index("start_at_login = false") + 1
+
+
+def test_the_strip_of_the_dictation_defaults_to_the_fox_and_is_parsed_tolerantly() -> None:
+    assert CompanionSettings().dictation_bar == "fox"
+    assert parse_settings('dictation_bar = "off"').settings.dictation_bar == "off"
+    result = parse_settings('dictation_bar = "cat"')
+    assert result.settings.dictation_bar == "fox"
+    assert any("dictation_bar" in problem for problem in result.problems)
 
 
 def test_tray_icon_visible_defaults_to_true_and_is_parsed_tolerantly() -> None:
@@ -138,13 +147,13 @@ def test_invalid_values_fall_back_to_defaults_with_log_lines() -> None:
             "enabled = false",
         ]
     )
-    result = parse_settings(text)
+    result = parse_settings(text, "win32")
     defaults = CompanionSettings()
     settings = result.settings
     assert settings.client_key == ""
     assert settings.language == defaults.language
     assert settings.dictation_language == "interface"
-    assert settings.engine_mode == defaults.engine_mode
+    assert settings.engine_mode == "wsl2"  # what everybody had when there was no live conversation
     assert settings.engine_dir == ""
     assert settings.wsl_distro == ""
     assert settings.daemon_port == defaults.daemon_port
@@ -159,8 +168,8 @@ def test_invalid_values_fall_back_to_defaults_with_log_lines() -> None:
 
 
 def test_broken_toml_gives_defaults() -> None:
-    result = parse_settings("this is = = not toml")
-    assert result.settings == CompanionSettings()
+    result = parse_settings("this is = = not toml", "win32")
+    assert result.settings == CompanionSettings(engine_mode="light")
     assert result.problems and result.broken
 
 
@@ -199,7 +208,10 @@ def test_a_valid_file_is_not_moved(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("stored", "platform", "expected"),
     [
-        ("local", "win32", "wsl2"),
+        ("local", "win32", "light"),
+        ("light", "win32", "light"),
+        ("light", "linux", "local"),
+        ("wsl2", "win32", "wsl2"),
         ("wsl2", "linux", "local"),
         ("external", "win32", "external"),
         ("external", "linux", "external"),
@@ -366,3 +378,80 @@ def test_the_assistant_shortcuts_only_conflict_while_the_assistant_is_on() -> No
     assert validate_settings(CompanionSettings(hotkeys=old_file)) == []
     on = CompanionSettings(hotkeys=old_file, assistant=AssistantSettings(mode="own_session"))
     assert "Ctrl+Alt+S is assigned to more than one action." in validate_settings(on)
+
+
+def test_a_new_install_on_windows_dictates_with_the_light_engine() -> None:
+    assert parse_settings("", "win32").settings.engine_mode == "light"
+    assert parse_settings("", "linux").settings.engine_mode == "local"
+    assert parse_settings('engine_mode = "wsl2"\n', "win32").settings.engine_mode == "wsl2"
+
+
+# --- who already used VoiceMate -----------------------------------------------------------------------------
+
+EARLIER = 'version = 1\nclient_key = "test-client-key-0001"\nengine_mode = "wsl2"\nengine_dir = "ai-lab/voice-mate"\n'
+
+
+def test_who_already_used_it_gets_nothing_new_without_asking(tmp_path: Path) -> None:
+    path = tmp_path / "companion.toml"
+    path.write_text(EARLIER, encoding="utf-8")
+    store = SettingsStore(path, platform="win32")
+
+    settings = store.get()
+    assert store.upgraded and not store.first_run
+    assert (settings.engine_mode, settings.dictation_bar, settings.live.talk_hotkey) == ("wsl2", "off", "")
+    assert not settings.live.welcomed
+
+    again = SettingsStore(path, platform="win32")  # it was written down: what is new is offered once
+    assert again.get() == settings and not again.upgraded
+
+
+def test_a_new_installation_gets_everything(tmp_path: Path) -> None:
+    store = SettingsStore(tmp_path / "companion.toml", platform="win32")
+    settings = store.get()
+    assert store.first_run and not store.upgraded
+    assert (settings.engine_mode, settings.dictation_bar, settings.live.talk_hotkey) == ("light", "fox", "ctrl+alt+m")
+
+
+def test_a_file_of_a_newer_version_is_not_an_earlier_one(tmp_path: Path) -> None:
+    path = tmp_path / "companion.toml"
+    path.write_text(EARLIER.replace("version = 1", "version = 99"), encoding="utf-8")
+    store = SettingsStore(path, platform="win32")
+    assert store.read_only and not store.upgraded
+    assert "version = 99" in path.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("text", "mode"),
+    [
+        ("", "light"),
+        ("version = 1\n[live]\n", "light"),
+        ('version = 1\nengine_mode = "wls2"\n[live]\n', "light"),
+        ('version = 1\nengine_mode = "wls2"\n', "wsl2"),
+        ('version = 1\nengine_mode = "wls2"\nengine_dir = "ai-lab/voice-mate"\n[live]\n', "wsl2"),
+        ('version = 1\nwsl_distro = "ai-lab"\n[live]\n', "wsl2"),
+        ("= = [", "light"),  # nothing in it can be read
+        ('engine_mode = "wsl2"\n= = [', "wsl2"),
+        ('engine_mode = "wls2"\n= = [', "wsl2"),
+        ('engine_mode = "external"\n[live]\n= = [', "external"),
+        ('engine_mode = "light"\n[live]\n= = [', "light"),
+        ('engine_mode = "local"\n[live]\n= = [', "light"),  # not on Windows
+    ],
+)
+def test_a_file_with_a_mistake_does_not_change_the_engine_of_anybody(text: str, mode: str) -> None:
+    assert parse_settings(text, "win32").settings.engine_mode == mode
+
+
+def test_a_file_that_is_not_text_keeps_the_engine_too(tmp_path: Path) -> None:
+    path = tmp_path / "companion.toml"
+    path.write_bytes(b'engine_mode = "wsl2"\nlanguage = "\xff\xfe"\n')
+    store = SettingsStore(path, platform="win32")
+    assert store.get().engine_mode == "wsl2"
+    assert store.broken_backup is not None
+
+
+def test_outside_windows_no_shortcut_is_held_for_a_conversation_that_is_not_there(tmp_path: Path) -> None:
+    fresh = SettingsStore(tmp_path / "companion.toml", platform="linux").get()
+    for settings in (fresh, parse_settings("", "linux").settings, parse_settings("version = 1", "linux").settings):
+        assert settings.live.talk_hotkey == ""
+        flow = replace(settings, hotkeys=(HotkeyBinding("clipboard", "ctrl+alt+m"),))
+        assert validate_settings(flow, platform="linux") == []

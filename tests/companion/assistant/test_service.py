@@ -373,6 +373,23 @@ def test_port_state_and_session_url_reach_the_snapshot(rig: Rig) -> None:
     assert rig.wait(lambda s: s.state == "error").error == "cli_missing"
 
 
+def test_only_an_error_that_happens_now_goes_to_the_log(rig: Rig, caplog: pytest.LogCaptureFixture) -> None:
+    """The transcript of a resumed conversation still has the errors of other days."""
+
+    def logged() -> list[str]:
+        return [r.getMessage() for r in caplog.records if "reported an error" in r.getMessage()]
+
+    rig.service.start()
+    rig.wait(lambda s: s.state == "starting")
+    _append(rig.transcript("s1"), _user("hello", "u1"), _api_error("API Error: 500 of yesterday", "a1", "e1"))
+    rig.port.set(PortStatus(state="ready", session_id="s1"))
+    rig.wait(lambda s: len(s.messages) == 2)
+    assert logged() == []
+    _append(rig.transcript("s1"), _user("again", "u2"), _api_error("API Error: 529 of now", "a2", "e2"))
+    rig.wait(lambda s: len(s.messages) == 4)
+    assert len(logged()) == 1 and "of now" in logged()[0]
+
+
 def test_messages_come_from_the_transcript_including_replies_typed_elsewhere(rig: Rig) -> None:
     rig.service.start()
     rig.wait(lambda s: s.state == "starting")

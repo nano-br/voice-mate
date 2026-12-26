@@ -52,7 +52,7 @@ _KINDS: Final = frozenset(get_args(ResultKind))
 _STATUSES: Final = frozenset(get_args(DeliveryStatus))
 
 
-def _retry_while_shared(action: Callable[[], None]) -> None:
+def retry_while_shared(action: Callable[[], None]) -> None:
     """Run a file operation, retrying while Windows reports the file as in use."""
     for attempt in range(1, REPLACE_ATTEMPTS + 1):
         try:
@@ -235,8 +235,8 @@ class PendingStore:
                     self._write(dump_pending(kept))
                 else:
                     # The cleared texts must not come back at the next start: retry like _write.
-                    _retry_while_shared(lambda: self._path.unlink(missing_ok=True))
-                    _retry_while_shared(lambda: self._tmp.unlink(missing_ok=True))  # no text may stay behind
+                    retry_while_shared(lambda: self._path.unlink(missing_ok=True))
+                    retry_while_shared(lambda: self._tmp.unlink(missing_ok=True))  # no text may stay behind
             except OSError as exc:
                 if not self._failing:
                     log.warning("pending list: cannot write %s (%s); keeping it in memory only", self._path, exc)
@@ -263,7 +263,7 @@ class PendingStore:
                 handle.write(text)
                 handle.flush()
                 os.fsync(handle.fileno())
-            _retry_while_shared(lambda: os.replace(tmp, self._path))
+            retry_while_shared(lambda: os.replace(tmp, self._path))
         except OSError:
             with contextlib.suppress(OSError):
                 tmp.unlink(missing_ok=True)

@@ -42,7 +42,7 @@ make companion-lint companion-test     # companion
 - **mypy** runs in strict mode (`disallow_untyped_defs`, `disallow_any_generics`, `warn_return_any`, and more in `pyproject.toml`). Every function has type annotations.
 - Discrete options are `Literal` types (or enums), never free strings.
 - **Tests** come with every behavior change. UI tests run headless (`QT_QPA_PLATFORM=offscreen`, set by `tests/companion/ui/conftest.py`) and nothing may appear on screen. Companion tests skip without PySide6.
-- `tests/test_import_boundary.py` keeps the companion free of the engine stack (no numpy, torch, `app.core`, `app.features`, `app.cli`, `app.setup` or `app.daemon` imports), and keeps Windows-only and Linux-only code in their packages.
+- `tests/test_import_boundary.py` keeps the companion free of the engine stack (no torch, `app.core`, `app.features`, `app.cli`, `app.setup` or `app.daemon` imports, and numpy only for the fur of the fox), and keeps Windows-only and Linux-only code in their packages.
 - Code, comments, identifiers and log messages are in English. Files use LF line endings (`.gitattributes` enforces it).
 
 ## Translations (i18n)
@@ -75,3 +75,9 @@ The Windows installer messages live in `packaging/windows/voicemate-companion.is
 - The commit body explains the context: what changed and why.
 - Keep commits small and logical. A pull request describes the change, how it was tested, and any upgrade note.
 - Releases: see [docs/releasing.md](docs/releasing.md) and [CHANGELOG.md](CHANGELOG.md).
+
+## The fox
+
+- The code is under the [MIT license](LICENSE). The fox is not: its character, files, pictures and animations are under the [VoiceMate Fox License](app/companion/assets/fox/LICENSE.md), which keeps it in VoiceMate.
+- You may study it, build VoiceMate with it and propose changes to it. A change to the fox that you send here becomes part of it, under that license.
+- For a project of your own, take the code and bring your own character: leave `app/companion/assets/fox/` out. The app works without it, only with no fox.

@@ -145,9 +145,10 @@ def test_the_external_engine_mode_disables_the_tab(ui: CompanionUi, fake: FakeCo
     general = dialog.general_page
     allowed = [general.engine_mode.itemData(i) for i in range(general.engine_mode.count())]
     assert "external" in allowed
+    before = general.engine_mode.currentIndex()
     general.engine_mode.setCurrentIndex(general.engine_mode.findData("external"))
     assert not dialog.voice_page._box.isEnabled()  # that engine is not started by this app
-    general.engine_mode.setCurrentIndex(0)
+    general.engine_mode.setCurrentIndex(before)
     assert dialog.voice_page._box.isEnabled()
 
 

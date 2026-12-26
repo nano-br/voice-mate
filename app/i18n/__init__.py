@@ -12,11 +12,12 @@ from its own setting, or from the OS UI language, never from VOICEMATE_LANG.
 
 from __future__ import annotations
 
+import functools
 import gettext as _gettext
 import locale
 import os
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -84,7 +85,7 @@ def set_language(lang: UiLanguage) -> None:
 
     Unlike `setup_locale`, VOICEMATE_LANG is ignored (it configures the engine, and
     the companion has its own `language` setting). A language without a catalog
-    gets English, the msgids. Called once at startup: the UI never flips mid session.
+    gets English, the msgids. Called at startup and when the person chooses another one.
     """
     _load_first([catalog_for(lang)])
 
@@ -93,9 +94,8 @@ def catalog_for(lang: UiLanguage) -> str:
     """The catalog `set_language(lang)` loads ("pt_BR", "es", "ru", "zh_CN", "en"), without loading it.
 
     "auto" follows the OS UI language; a language without a compiled catalog means
-    English. The companion compares it with `active_language()` to tell whether a new
-    `language` setting needs a restart ("auto" and an explicit choice can select the
-    same catalog).
+    English. It tells the companion whether a new `language` setting changes any word
+    ("auto" and an explicit choice can select the same catalog).
     """
     if lang == "auto":
         os_language = _os_ui_language() or ""
@@ -104,6 +104,17 @@ def catalog_for(lang: UiLanguage) -> str:
         catalog = _UI_LANGUAGE_CATALOGS.get(lang, "en")
     found = _gettext.find(_DOMAIN, localedir=str(_LOCALES_DIR), languages=[catalog])
     return Path(found).parents[1].name if found else "en"
+
+
+@functools.lru_cache
+def translator(lang: str) -> Callable[[str], str]:
+    """The texts of one language, whatever the interface speaks: for what is said out loud.
+    `lang` is a language name ("pt", "pt-BR"); without a catalog the texts are the English msgids."""
+    found = _gettext.find(_DOMAIN, localedir=str(_LOCALES_DIR), languages=[_catalog_name(lang)])
+    if found is None:
+        return _gettext.NullTranslations().gettext
+    with open(found, "rb") as mo_file:
+        return _gettext.GNUTranslations(mo_file).gettext
 
 
 def _os_ui_language() -> str | None:

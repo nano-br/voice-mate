@@ -3,6 +3,7 @@
 #   py -3 -m venv .venv-companion
 #   .venv-companion\Scripts\python -m pip install -r requirements/companion-dev.txt -c requirements/companion-constraints.txt
 -r companion.txt
+-r light.txt
 types-pywin32; sys_platform == "win32"
 babel
 pytest

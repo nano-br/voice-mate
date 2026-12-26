@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gc
+import sys
 from collections.abc import Callable
 from dataclasses import replace
 
@@ -49,6 +50,19 @@ def test_tray_lists_both_modes_and_checks_the_current_one(
     assert tray.stt_menu.menuAction().isVisible()
     assert tray.stt_actions["cpu"].isChecked()
     assert not tray.stt_actions["gpu"].isChecked()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the light engine is for Windows")
+def test_the_light_engine_has_nothing_to_choose_or_install(
+    ui: CompanionUi, cpu_user: FakeController, process_events: Callable[..., bool]
+) -> None:
+    light = replace(cpu_user.settings(), engine_mode="light", stt_mode="gpu")
+    cpu_user.set_settings(light)
+    ui.settings_changed()
+    assert not _tray(ui).stt_menu.menuAction().isVisible()
+    said: list[bool] = []
+    ui.ensure_stt_ready(light, said.append)
+    assert said == [True] and ui._stt_box is None
 
 
 def test_switching_to_an_installed_mode_applies_at_once(

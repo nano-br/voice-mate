@@ -23,6 +23,7 @@ DEFAULT_PROTOCOL_VERSION: Final = "2025-06-18"
 METHOD_NOT_FOUND: Final = -32601
 INVALID_PARAMS: Final = -32602
 INVALID_REQUEST: Final = -32600
+INTERNAL_ERROR: Final = -32603
 
 JsonObject = dict[str, Any]
 ToolHandler = Callable[[JsonObject], str]
@@ -137,6 +138,33 @@ class McpServer:
         if failed:
             result["isError"] = True
         return _result(msg_id, result)
+
+
+def answer_request(servers: Mapping[str, McpServer], request_id: str, request: Mapping[str, Any]) -> JsonObject:
+    """The `control_response` to an `mcp_message` control request of the CLI: the server it names answers."""
+    name, message = request.get("server_name"), request.get("message")
+    if not isinstance(message, dict):
+        return refuse_request(request_id, "missing message for the MCP request")
+    server = servers.get(name) if isinstance(name, str) else None
+    reply: JsonObject | None
+    if server is None:
+        reply = _error(message.get("id"), METHOD_NOT_FOUND, f"no server {name!r}")
+    else:
+        try:
+            reply = server.handle(message)
+        except Exception as exc:  # noqa: BLE001 - always answer, the CLI waits for it
+            log.exception("assistant: MCP server %s failed", name)
+            reply = _error(message.get("id"), INTERNAL_ERROR, str(exc))
+    # A notification gets no JSON-RPC reply, but the control request still needs an answer.
+    response = {"mcp_response": reply if reply is not None else {"jsonrpc": "2.0", "result": {}}}
+    return {
+        "type": "control_response",
+        "response": {"subtype": "success", "request_id": request_id, "response": response},
+    }
+
+
+def refuse_request(request_id: str, error: str) -> JsonObject:
+    return {"type": "control_response", "response": {"subtype": "error", "request_id": request_id, "error": error}}
 
 
 def _result(msg_id: object, result: JsonObject) -> JsonObject:

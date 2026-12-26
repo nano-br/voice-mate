@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Protocol
 
-from app.companion.contract import CompanionController, CompanionSettings, RecentItem, UiLanguage
+from app.companion.contract import CompanionController, CompanionSettings, RecentItem
 from app.companion.ui.bridge import ControllerBridge
 from app.protocol.models import SttMode
 
@@ -32,11 +32,27 @@ class Shell(Protocol):
     def settings_changed(self) -> None:
         """Settings were applied: re-render what depends on them."""
 
+    def opens_live(self) -> bool:
+        """VoiceMate opens with the companion, and not with the status window: with the light engine,
+        and, for whoever used VoiceMate before, once they have met."""
+
+    def show_main(self) -> None:
+        """What "Open VoiceMate" opens: the live conversation or the status window."""
+
     def show_status(self) -> None: ...
 
     def show_settings(self) -> None: ...
 
     def show_assistant(self) -> None: ...
+
+    def show_live(self) -> None:
+        """The live conversation, without opening the microphone."""
+
+    def talk_live(self) -> None:
+        """The live conversation comes to the front and listens."""
+
+    def show_live_settings(self) -> None:
+        """The settings of the live conversation, beside it."""
 
     def show_login_help(self) -> None:
         """Explain how to sign in to Claude again (the assistant's login expired)."""
@@ -55,12 +71,6 @@ class Shell(Protocol):
         """Ask before emptying the Not copied list: its texts cannot be copied afterwards."""
 
     def quit_app(self) -> None: ...
-
-    def language_needs_restart(self, language: UiLanguage) -> bool:
-        """True when `language` selects another catalog than the running UI uses."""
-
-    def offer_language_restart(self) -> None:
-        """The saved language needs a restart: ask whether to restart VoiceMate now."""
 
     def switch_stt_mode(self, mode: SttMode) -> None:
         """Switch where the engine transcribes, installing the mode first when needed (asks)."""

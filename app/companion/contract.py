@@ -33,6 +33,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Final, Literal, Protocol, get_args
 
+from app.protocol.live import Patience
 from app.protocol.models import (
     DEFAULT_STT_MODEL,
     AudioHealth,
@@ -49,6 +50,7 @@ from app.protocol.tts_provider import Voice
 
 if TYPE_CHECKING:
     from app.companion.assistant.contract import AssistantService
+    from app.companion.live.contract import LiveService
 
 # Shared identity: the Inno Setup shortcut, the jump list and the process must all
 # use the same AUMID, or Windows shows a second taskbar button next to the pin.
@@ -81,16 +83,20 @@ TrayState = Literal[
 ]
 SupervisorState = Literal["stopped", "starting", "healthy", "degraded", "restarting", "backoff", "failed"]
 
+# light: the small engine that comes with the app, on the processor (Windows).
 # wsl2: spawn/attach the engine inside a WSL distro (Windows).
 # local: spawn/attach the engine on this machine (Linux native).
 # external: never spawn; only attach to whatever answers on the port.
-EngineMode = Literal["wsl2", "local", "external"]
+EngineMode = Literal["light", "wsl2", "local", "external"]
 WslRestartPolicy = Literal["auto", "ask", "never"]
 UiLanguage = Literal["auto", "pt-BR", "en", "es", "ru", "zh-CN"]
 # What the engine transcribes: "interface" follows the companion's UI language, "auto" lets
 # Whisper detect the language of each utterance, the rest pin one language (a subset of the
 # engine's `TranscriptionLanguage`). Resolved to engine flags by `app.companion.dictation`.
 DictationLanguage = Literal["interface", "auto", "pt", "en", "es", "ru", "zh", "fr", "de", "it", "ja"]
+# While something is dictated, at the bottom of the screen: the words, with the fox looking over
+# them, only the words, or nothing.
+DictationBarLook = Literal["fox", "words", "off"]
 NotifyLevel = Literal["all", "warnings", "errors", "none"]
 # Where the engine this app starts gets its spoken answers: "default" leaves the engine's own
 # choice (its saved setup); "external" is a provider that follows docs/tts-provider-protocol.md.
@@ -126,6 +132,20 @@ AssistantHotkeyAction = Literal[
 ]
 ASSISTANT_HOTKEY_ACTIONS: tuple[AssistantHotkeyAction, ...] = get_args(AssistantHotkeyAction)
 
+# The live conversation (docs/research/live-conversation-design.md), in the light engine (app/light).
+LiveLanguage = Literal["interface", "pt", "en", "es", "ru", "zh"]
+# Which model of app.modelstore.catalog recognizes the speech; "auto" = the best one for the language.
+LiveSpeech = Literal["auto", "stt-quality", "stt-eu-light", "stt-pt-light", "stt-zh"]
+# Who speaks (app.companion.live.voices): the ones with a name are Brazilian, the others go from the highest to the
+# deepest and speak every language. "auto" = the usual one of the language.
+LiveVoice = Literal[
+    "auto", "beatriz", "beatriz-calm", "beatriz-lively",
+    "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
+]  # fmt: skip
+LiveLook = Literal["floating", "window", "full"]
+LiveHotkeyAction = Literal["live_talk"]
+LIVE_HOTKEY_ACTION: Final[LiveHotkeyAction] = "live_talk"
+
 # "answer": another conversation answered and the answer waits in the assistant's inbox.
 CueName = Literal["start", "transcribing", "ready", "ai_ready", "warning", "error", "answer"]
 CueSource = Literal["preset", "file"]
@@ -136,7 +156,10 @@ HotkeyCheck = Literal["ok", "in_use", "duplicate", "invalid", "engine_owned"]
 CompanionCommand = Literal["show", "quit", "restart-engine", "restart-wsl", "settings"]
 NotificationLevel = Literal["info", "warning", "error"]
 # What clicking the notification does (tray balloons have no buttons; one click target).
-NotificationAction = Literal["none", "show_status", "open_logs", "open_settings", "show_login_help"]
+NotificationAction = Literal["none", "show_status", "open_logs", "open_settings", "show_login_help", "show_live"]
+# What became of the last dictation for the clipboard. "" = there is nothing to tell: none yet, it
+# was cancelled, a notification told why it failed, or its text went somewhere else.
+DictationOutcome = Literal["", "copying", "copied", "not_copied", "nothing"]
 
 SETTINGS_VERSION: Final = 1
 
@@ -218,12 +241,40 @@ class AssistantSettings:
         )
 
 
+@dataclass(frozen=True)
+class LiveSettings:
+    """The `[live]` table. The microphone is closed until the person starts a conversation or
+    chooses to be able to call with a phrase of their own."""
+
+    name: str = ""  # of the companion; "" = the one of the language
+    name_said: str = ""  # written the way it sounds; "" = as the voice reads it
+    person_said: str = ""  # the same, for the name of the person (`assistant.user_name`)
+    language: LiveLanguage = "interface"
+    look: LiveLook = "window"
+    talk_hotkey: str = "ctrl+alt+m"  # "" = none
+    wait_for_phrase: bool = False
+    wake_sensitivity: float = 0.5  # 0 strict .. 1 loose
+    speech: LiveSpeech = "auto"
+    voice: LiveVoice = "auto"  # one that does not speak the language gives way to the usual one
+    voice_speed: float = 1.0
+    voice_size: float = 1.0  # above 1 the voice is smaller and higher
+    volume: float = 1.0
+    input_device: str = ""  # a device name; "" = the system's default
+    output_device: str = ""
+    patience: Patience = "balanced"
+    interruptions: bool = True  # speaking over the companion stops it
+    remove_echo: bool = True
+    model: AssistantModel = "haiku"  # who talks: it has to be quick
+    task_model: AssistantModel = "sonnet"  # who does what was asked; `assistant.permission_mode` applies
+    welcomed: bool = False  # the first meeting took place, or the person skipped it
+
+
 def _default_cues() -> dict[CueName, CueSettings]:
     return {name: CueSettings() for name in CUE_NAMES}
 
 
 def default_engine_mode() -> EngineMode:
-    return "wsl2" if sys.platform == "win32" else "local"
+    return "light" if sys.platform == "win32" else "local"
 
 
 @dataclass(frozen=True)
@@ -262,6 +313,8 @@ class CompanionSettings:
     # Language of the dictation (and of Claude's spoken answers): passed to the engine it
     # starts (`--transcription-language` and `--output-lang`), so changing it restarts it.
     dictation_language: DictationLanguage = "interface"
+    # What appears at the bottom of the screen while something is dictated.
+    dictation_bar: DictationBarLook = "fox"
     engine_mode: EngineMode = field(default_factory=default_engine_mode)
     wsl_distro: str = ""  # "" = WSL default distro
     engine_dir: str = ""  # relative to $HOME (or absolute); "" = detect/ask on first run
@@ -296,6 +349,7 @@ class CompanionSettings:
     tts_token: str = field(default="", repr=False)
     tts_start_command: str = field(default="", repr=False)  # "" = VoiceMate never starts the provider
     assistant: AssistantSettings = field(default_factory=AssistantSettings)
+    live: LiveSettings = field(default_factory=LiveSettings)
 
 
 def assistant_hotkeys(settings: CompanionSettings) -> tuple[HotkeyBinding, ...]:
@@ -309,12 +363,16 @@ def assistant_hotkeys(settings: CompanionSettings) -> tuple[HotkeyBinding, ...]:
 
 
 def all_hotkeys(settings: CompanionSettings) -> tuple[HotkeyBinding, ...]:
-    """The flow bindings and the assistant's: what the conflict checks look at. The assistant's
-    only count while it is on: they are not held otherwise, so an old shortcut that uses the
-    same keys must not block saving an unrelated setting."""
-    if settings.assistant.mode == "off":
-        return settings.hotkeys
-    return settings.hotkeys + assistant_hotkeys(settings)
+    """The flow bindings, the live conversation's and the assistant's: what the conflict checks look
+    at. The assistant's only count while it is on: they are not held otherwise, so an old shortcut
+    that uses the same keys must not block saving an unrelated setting."""
+    hotkeys = settings.hotkeys + live_hotkeys(settings)
+    return hotkeys if settings.assistant.mode == "off" else hotkeys + assistant_hotkeys(settings)
+
+
+def live_hotkeys(settings: CompanionSettings) -> tuple[HotkeyBinding, ...]:
+    chord = settings.live.talk_hotkey
+    return (HotkeyBinding(LIVE_HOTKEY_ACTION, chord),) if chord else ()
 
 
 @dataclass(frozen=True)
@@ -352,6 +410,8 @@ class CompanionSnapshot:
     pending_wsl_restart: bool = False  # policy "ask": waiting for the user's answer
     hotkeys_suspended: bool = False
     stt: SttInfo | None = None  # the transcription engine running (from /health), None until known
+    outcome: DictationOutcome = ""
+    language: str = ""  # of the settings: a change of nothing else has to reach the interface too
 
 
 @dataclass(frozen=True)
@@ -472,4 +532,8 @@ class CompanionController(Protocol):
 
     def assistant(self) -> AssistantService:
         """The voice assistant's service (always there; with the mode "off" it does nothing).
+        It publishes its own snapshots, from its own worker thread."""
+
+    def live(self) -> LiveService | None:
+        """The live conversation, or None where its engine does not run (only Windows, for now).
         It publishes its own snapshots, from its own worker thread."""

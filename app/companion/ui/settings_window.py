@@ -67,6 +67,7 @@ from app.companion.contract import (
     CuePreset,
     CueSettings,
     CueSource,
+    DictationBarLook,
     DictationLanguage,
     EngineMode,
     ExpressionsMode,
@@ -1232,14 +1233,8 @@ class GeneralPage(QWidget):
 
         app_form = QFormLayout()
         app_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
-        self._app_form = app_form
         self.language = _option_combo(texts.language_labels())
         app_form.addRow(_("Language:"), self.language)
-        # Shown by the dialog while the selected language differs from the running one.
-        self.language_hint = _secondary(QLabel(_("Takes effect after VoiceMate restarts.")))
-        self.language_hint.setWordWrap(False)  # one short line; wrapping in a form row misplaces it
-        app_form.addRow("", self.language_hint)
-        app_form.setRowVisible(self.language_hint, False)
         self.dictation_language = _option_combo(texts.dictation_language_labels())
         app_form.addRow(_("Dictation language:"), self.dictation_language)
         # Short lines only: a wrapped label in a form row inside a tab page is clipped (the
@@ -1248,6 +1243,9 @@ class GeneralPage(QWidget):
         self.dictation_hint = _secondary(QLabel())
         self.dictation_hint.setWordWrap(False)
         app_form.addRow("", self.dictation_hint)
+        self.dictation_bar = _option_combo(texts.dictation_bar_labels())
+        self.dictation_bar.setToolTip(_("At the bottom of the screen, without taking the keyboard from any window"))
+        app_form.addRow(_("While I dictate:"), self.dictation_bar)
         self.notify_level = _option_combo(texts.notify_level_labels())
         app_form.addRow(_("Notifications:"), self.notify_level)
         self.start_at_login = QCheckBox(_("Start VoiceMate when I sign in"))
@@ -1271,10 +1269,16 @@ class GeneralPage(QWidget):
         engine_form = QFormLayout(engine_box)
         engine_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
         allowed_modes: tuple[EngineMode, ...] = (
-            ("wsl2", "external") if sys.platform == "win32" else ("local", "external")
+            ("light", "wsl2", "external") if sys.platform == "win32" else ("local", "external")
         )
         self.engine_mode = _option_combo(texts.engine_mode_labels(), allowed_modes)
         engine_form.addRow(_("Mode:"), self.engine_mode)
+        self.engine_hint = _secondary(
+            QLabel(_("Writes what you say on the processor, inside VoiceMate.\nNothing else to install."))
+        )
+        self.engine_hint.setWordWrap(False)
+        engine_form.addRow("", self.engine_hint)
+        self._engine_form = engine_form
         self.wsl_distro = QLineEdit()
         self.wsl_distro.setPlaceholderText(_("Default distro"))
         engine_form.addRow(_("WSL distro:"), self.wsl_distro)
@@ -1313,6 +1317,7 @@ class GeneralPage(QWidget):
         for combo in (
             self.language,
             self.dictation_language,
+            self.dictation_bar,
             self.notify_level,
             self.engine_mode,
             self.wsl_restart_policy,
@@ -1329,6 +1334,7 @@ class GeneralPage(QWidget):
         for widget, name in (
             (self.language, _("Language")),
             (self.dictation_language, _("Dictation language")),
+            (self.dictation_bar, _("While I dictate")),
             (self.notify_level, _("Notifications")),
             (self.engine_mode, _("Mode")),
             (self.wsl_distro, _("WSL distro")),
@@ -1344,6 +1350,7 @@ class GeneralPage(QWidget):
         with QSignalBlocker(self):
             _select(self.language, settings.language, texts.language_labels())
             _select(self.dictation_language, settings.dictation_language, texts.dictation_language_labels())
+            _select(self.dictation_bar, settings.dictation_bar, texts.dictation_bar_labels())
             _select(self.notify_level, settings.notify_level, texts.notify_level_labels())
             self.start_at_login.setChecked(settings.start_at_login)
             if self.tray_icon_visible is not None:
@@ -1357,16 +1364,10 @@ class GeneralPage(QWidget):
             _select(self.stt_gpu_model, settings.stt_gpu_model, texts.stt_model_labels())
         self._sync_mode()
 
-    def selected_language(self) -> UiLanguage:
-        language: UiLanguage = self.language.currentData()
-        return language
-
-    def show_language_hint(self, visible: bool) -> None:
-        self._app_form.setRowVisible(self.language_hint, visible)
-
     def apply_to(self, settings: CompanionSettings) -> CompanionSettings:
         language: UiLanguage = self.language.currentData()
         dictation_language: DictationLanguage = self.dictation_language.currentData()
+        dictation_bar: DictationBarLook = self.dictation_bar.currentData()
         notify_level: NotifyLevel = self.notify_level.currentData()
         engine_mode: EngineMode = self.engine_mode.currentData()
         policy: WslRestartPolicy = self.wsl_restart_policy.currentData()
@@ -1380,6 +1381,7 @@ class GeneralPage(QWidget):
             settings,
             language=language,
             dictation_language=dictation_language,
+            dictation_bar=dictation_bar,
             notify_level=notify_level,
             start_at_login=self.start_at_login.isChecked(),
             tray_icon_visible=tray_icon_visible,
@@ -1394,10 +1396,15 @@ class GeneralPage(QWidget):
 
     def _sync_mode(self) -> None:
         mode = self.engine_mode.currentData()
+        light = mode == "light"  # nothing of the large engine: neither its folder nor its models
+        self._engine_form.setRowVisible(self.engine_hint, light)
         for widget in self._wsl_rows:
             widget.setEnabled(mode == "wsl2")
+            self._engine_form.setRowVisible(widget, not light)
         self.engine_dir.setEnabled(mode != "external")
+        self._engine_form.setRowVisible(self.engine_dir, not light)
         self._stt_box.setEnabled(mode != "external")  # the engine is not ours to start
+        self._stt_box.setVisible(not light)
         self._sync_dictation_hint()
 
     def _sync_dictation_hint(self) -> None:
@@ -1409,6 +1416,11 @@ class GeneralPage(QWidget):
         if external:
             tooltip = ""
             hint = _("Connect only: set by the engine's own\n--transcription-language and --output-lang flags.")
+        elif self.engine_mode.currentData() == "light":
+            tooltip = _("The language you speak when dictating. VoiceMate downloads the model it needs.")
+            hint = _("Also sets the language of Claude's spoken answers.")
+            if self.dictation_language.currentData() == "auto":
+                hint = _("Claude still answers in the interface language.")
         elif self.dictation_language.currentData() == "auto":
             tooltip = _(
                 "Whisper detects the language of each recording. Claude still answers in the interface language. "
@@ -1556,8 +1568,8 @@ class VoicePage(QWidget):
     # --- state ----------------------------------------------------------------------------------------
 
     def set_engine_managed(self, managed: bool) -> None:
-        """False in the external engine mode: that engine is not ours to start, so these flags
-        would never reach it."""
+        """False when these flags would never reach an engine: in the external mode it is not ours
+        to start, and the light one does not speak."""
         self._managed = managed
         self._sync()
 
@@ -1647,6 +1659,9 @@ class SettingsDialog(QDialog):
         self.ok_button = self.buttons.addButton(_("OK"), QDialogButtonBox.ButtonRole.AcceptRole)
         self.cancel_button = self.buttons.addButton(_("Cancel"), QDialogButtonBox.ButtonRole.RejectRole)
         self.apply_button = self.buttons.addButton(_("Apply"), QDialogButtonBox.ButtonRole.ApplyRole)
+        if shell.controller.live() is not None:  # they are beside the companion: what changes is seen at once
+            live_button = self.buttons.addButton(_("Live conversation..."), QDialogButtonBox.ButtonRole.HelpRole)
+            live_button.clicked.connect(shell.show_live_settings)
         self.ok_button.setDefault(True)
         self.buttons.clicked.connect(self._on_button)
         layout.addWidget(self.buttons)
@@ -1657,7 +1672,6 @@ class SettingsDialog(QDialog):
         self.voice_page.voices_requested.connect(lambda: self._ask_provider(test=False))
         self.voice_page.test_requested.connect(lambda: self._ask_provider(test=True))
         self.general_page.engine_mode.currentIndexChanged.connect(lambda _index: self._sync_voice_page())
-        self.general_page.language.currentIndexChanged.connect(lambda _index: self._sync_language_hint())
         self._message_timer = QTimer(self)
         self._message_timer.setSingleShot(True)
         self._message_timer.timeout.connect(self.message.hide)
@@ -1681,10 +1695,10 @@ class SettingsDialog(QDialog):
         self._sync_voice_page()
         self.message.hide()
         self._update_buttons()
-        self._sync_language_hint()
 
     def _sync_voice_page(self) -> None:
-        self.voice_page.set_engine_managed(self.general_page.engine_mode.currentData() != "external")
+        mode = self.general_page.engine_mode.currentData()
+        self.voice_page.set_engine_managed(mode not in ("external", "light"))
 
     def _ask_provider(self, *, test: bool) -> None:
         """Voice page buttons: talk to the provider as typed (not yet applied), off the GUI thread."""
@@ -1708,10 +1722,6 @@ class SettingsDialog(QDialog):
 
         self._shell.bridge.run_async(work, done, failed)
 
-    def _sync_language_hint(self) -> None:
-        selected = self.general_page.selected_language()
-        self.general_page.show_language_hint(self._shell.language_needs_restart(selected))
-
     def collect(self) -> CompanionSettings:
         """The baseline with every edit of this window applied."""
         cues_enabled, master_volume, cues = self.sounds_page.collect()
@@ -1724,6 +1734,10 @@ class SettingsDialog(QDialog):
             assistant=self.assistant_page.collect().with_hotkeys(self.hotkeys_page.assistant_chords()),
         )
         return self.voice_page.apply_to(self.general_page.apply_to(edited))
+
+    @property
+    def saving(self) -> bool:
+        return self._busy
 
     def is_dirty(self) -> bool:
         return self.collect() != self._baseline or self.assistant_page.custom_personality_dirty()
@@ -1746,7 +1760,7 @@ class SettingsDialog(QDialog):
             self.apply(close_after=True)
         elif button is self.apply_button:
             self.apply(close_after=False)
-        else:
+        elif button is self.cancel_button:
             self.reject()
 
     def apply(self, close_after: bool) -> None:
@@ -1790,7 +1804,6 @@ class SettingsDialog(QDialog):
     def _save(self, edited: CompanionSettings, baseline: CompanionSettings, close_after: bool) -> None:
         self._show_message(_("Saving..."), None)
         controller = self._shell.controller
-        new_language = edited.language if edited.language != baseline.language else None
 
         def work() -> list[str]:
             # Only the user's edits, on top of the LIVE settings: the core may have changed
@@ -1799,11 +1812,11 @@ class SettingsDialog(QDialog):
 
         self._shell.bridge.run_async(
             work,
-            lambda errors: self._applied(errors, close_after, new_language),
+            lambda errors: self._applied(errors, close_after),
             lambda exc: self._applied([_("Unexpected error: {error}").format(error=exc)], False),
         )
 
-    def _applied(self, errors: list[str], close_after: bool, new_language: UiLanguage | None = None) -> None:
+    def _applied(self, errors: list[str], close_after: bool) -> None:
         self._busy = False
         if errors:
             items = "".join(f"<li>{_escape(error)}</li>" for error in errors)
@@ -1821,9 +1834,6 @@ class SettingsDialog(QDialog):
             self.load()  # the core normalizes what it saves (chords, "~/" in the folder...)
             self._show_message(_escape(_("Settings saved.")), True)
             self._message_timer.start(SAVED_MESSAGE_MS)
-        # Saved: a language that selects another catalog only shows after a restart.
-        if new_language is not None and self._shell.language_needs_restart(new_language):
-            self._shell.offer_language_restart()
 
     def _show_message(self, html: str, ok: bool | None) -> None:
         self._message_timer.stop()

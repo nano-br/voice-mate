@@ -3,6 +3,8 @@
 # Single source of the companion dependencies: the poetry extra `ui` in
 # pyproject.toml lists the same packages (tests/test_companion_packaging.py).
 pyside6-essentials>=6.8
+# The fur of the fox (app/companion/ui/live/fox). The engine needs it too, so it is not in the extra.
+numpy>=2.1
 pywin32>=306; sys_platform == "win32"
 # Claude Desktop window control for the assistant's desktop mode (UI Automation).
 uiautomation>=2.0.29; sys_platform == "win32"

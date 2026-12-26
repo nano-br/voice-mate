@@ -1,0 +1,9 @@
+# The light engine (app/light): live conversation and dictation on the processor only, no
+# graphics card and no WSL. It runs in its own process (VoiceMateEngine.exe); the companion
+# itself never imports these (tests/test_import_boundary.py).
+numpy>=2.2
+onnxruntime>=1.22
+sherpa-onnx>=2.0.4
+pywebrtc-audio>=0.2.0
+PyAudioWPatch>=0.2.12.7; sys_platform == "win32"
+sounddevice>=0.5; sys_platform != "win32"

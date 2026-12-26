@@ -16,6 +16,8 @@ from app.companion.assistant.contract import PortStatus
 from app.companion.assistant.mcp_server import McpServer, Tool
 from app.companion.assistant.own_session import (
     FIRST_PROMPT,
+    IDLE_STOP_WAIT_S,
+    STOP_WAIT_S,
     OwnSessionPort,
     SessionRecord,
     SessionStateStore,
@@ -37,6 +39,8 @@ class FakeChild:
         self.stdin_closed = threading.Event()
         self.killed = False
         self.exits_on_close = True
+        self.dies_quietly = False  # killed, but its output stays open
+        self.waits: list[float] = []  # how long each wait for its end would have been
         self.broken = False
 
     def write_line(self, line: str) -> None:
@@ -53,11 +57,14 @@ class FakeChild:
             self.out.put(None)
 
     def wait(self, timeout: float) -> int | None:
+        if threading.current_thread().name != "assistant-reader":
+            self.waits.append(timeout)
         return 0 if self.exits_on_close or self.killed else None
 
     def kill(self) -> None:
         self.killed = True
-        self.out.put(None)
+        if not self.dies_quietly:
+            self.out.put(None)
 
     def emit(self, **event: object) -> None:
         self.out.put(json.dumps(event) + "\n")
@@ -295,6 +302,57 @@ def test_stop_kills_a_process_that_does_not_end(rig: Rig, monkeypatch: pytest.Mo
     rig.port.stop()
     assert child.killed
     assert rig.port.status().state == "stopped"
+
+
+def test_only_a_conversation_at_work_gets_the_time_to_finish_when_it_stops(rig: Rig) -> None:
+    child = rig.start()
+    rig.port.stop()  # its first turn is under way
+    assert child.waits == [STOP_WAIT_S]
+
+    child = rig.start()
+    child.emit(type="result", is_error=False, result="hi")
+    rig.wait_for(lambda s: s.state == "ready")
+    rig.port.send("one more thing")
+    rig.port.stop()
+    assert child.waits == [STOP_WAIT_S]
+
+    child = rig.start()
+    child.emit(type="result", is_error=False, result="hi")
+    rig.wait_for(lambda s: s.state == "ready")
+    rig.port.stop()
+    assert child.waits == [IDLE_STOP_WAIT_S] and IDLE_STOP_WAIT_S <= 1.0 < STOP_WAIT_S
+
+
+@pytest.mark.parametrize(("answered", "wait"), [(False, STOP_WAIT_S), (True, IDLE_STOP_WAIT_S)])
+def test_a_turn_asked_for_from_the_phone_gets_the_time_to_finish_too(rig: Rig, answered: bool, wait: float) -> None:
+    child = rig.start()
+    child.emit(type="result", is_error=False, result="hi")
+    rig.wait_for(lambda s: s.state == "ready")
+    child.emit(type="assistant", message={"content": []})
+    if answered:
+        child.emit(type="result", is_error=False, result="done")
+    child.emit(type="system", subtype="init", session_id="read")  # by then the ones before it were read
+    rig.wait_for(lambda s: s.session_id == "read")
+    rig.port.stop()
+    assert child.waits == [wait]
+
+
+def test_what_a_stopped_process_still_says_never_reaches_the_next_one(
+    rig: Rig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.companion.assistant.own_session.READER_WAIT_S", 0.01)
+    first = rig.start()
+    first.exits_on_close = False
+    first.dies_quietly = True  # a server it started keeps its output open
+    monkeypatch.setattr("app.companion.assistant.own_session.STOP_WAIT_S", 0.01)
+    rig.port.stop()
+    assert first.killed
+    second = rig.start()
+    first.emit(type="result", is_error=True, result="an old story")
+    first.out.put(None)
+    second.emit(type="result", is_error=False, result="hi")
+    rig.wait_for(lambda s: s.state == "ready")
+    assert rig.port.status().detail == ""
 
 
 def test_a_broken_pipe_refuses_the_prompt(rig: Rig) -> None:

@@ -1,7 +1,8 @@
 """The status window: what the tray shows, plus actions and the result lists.
 
-Left click on the tray opens it; without a system tray (e.g. GNOME without the
-AppIndicator extension) it is the main window, and closing it quits VoiceMate.
+The tray menu opens it, and a left click does too where there is no live conversation;
+without a system tray (e.g. GNOME without the AppIndicator extension) it is the main
+window, and closing it quits VoiceMate.
 """
 
 from __future__ import annotations
@@ -145,6 +146,11 @@ class StatusWindow(QWidget):
         self.cancel_button.clicked.connect(self._shell.controller.cancel)
         self.actions_row.addWidget(self.cancel_button)
         self.actions_row.addStretch(1)
+        self.talk_button: QPushButton | None = None
+        if self._shell.controller.live() is not None:
+            self.talk_button = QPushButton()
+            self.talk_button.clicked.connect(self._shell.talk_live)
+            self.actions_row.addWidget(self.talk_button)
         # Always shown, so people find the assistant; when it is off its window says how to turn it on.
         self.assistant_button = QPushButton(_("Assistant"))
         self.assistant_button.clicked.connect(self._shell.show_assistant)
@@ -232,6 +238,10 @@ class StatusWindow(QWidget):
         self._render_flow_buttons(snapshot, flows)
         self.cancel_button.setEnabled(state in CANCELLABLE_STATES)
         self.assistant_button.setToolTip(texts.assistant_button_tip(settings.assistant.window_hotkey))
+        live = self._shell.controller.live()
+        if live is not None and self.talk_button is not None:
+            self.talk_button.setText(texts.talk_title(live.snapshot().name).replace("&", "&&"))
+            self.talk_button.setToolTip(display_chord(settings.live.talk_hotkey) if settings.live.talk_hotkey else "")
 
         self.engine_value.setText(texts.supervisor_labels()[snapshot.supervisor])
         self.audio_value.setText(texts.audio_labels()[snapshot.audio])

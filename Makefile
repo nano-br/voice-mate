@@ -162,12 +162,14 @@ COMPANION_PY ?= $(if $(wildcard $(COMPANION_VENV_PY)),"$(COMPANION_VENV_PY)",$(C
 companion_py = $(or $(COMPANION_PY),$(error No companion environment: run "make companion-venv" first))
 windows_only = $(if $(filter Windows_NT,$(OS)),,$(error "make $@" runs on Windows only: run it on Windows))
 # The release helper too: the release workflow runs it on Windows.
-COMPANION_TESTS := $(wildcard tests/companion) tests/test_import_boundary.py tests/test_companion_packaging.py \
+COMPANION_TESTS := $(wildcard tests/companion) tests/light tests/test_modelstore.py \
+                   tests/test_import_boundary.py tests/test_companion_packaging.py \
                    tests/test_release_check.py tests/test_tts_provider_client.py tests/test_stt_provider_client.py
-COMPANION_SOURCES := app/companion app/protocol $(COMPANION_TESTS) \
-                     tools/gen_icon.py tools/build_installer.py tools/release_check.py tools/render_screenshots.py \
+COMPANION_SOURCES := app/companion app/protocol app/light app/modelstore $(COMPANION_TESTS) \
+                     tools/gen_icon.py tools/build_shaders.py tools/build_installer.py tools/release_check.py \
+                     tools/render_screenshots.py \
                      tools/tts_provider_check.py tools/stt_provider_check.py tools/examples \
-                     packaging/windows/voicemate_launcher.py
+                     packaging/windows/voicemate_launcher.py packaging/windows/voicemate_engine_launcher.py
 
 # Pinned (requirements/companion-constraints.txt), so builds are reproducible.
 companion-venv:

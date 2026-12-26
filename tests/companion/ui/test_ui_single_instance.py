@@ -9,6 +9,7 @@ import pytest
 
 pytest.importorskip("PySide6")
 
+from PySide6.QtCore import QCoreApplication, QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from app.companion.ui import single_instance  # noqa: E402
@@ -22,6 +23,9 @@ from app.companion.ui.single_instance import (  # noqa: E402
 
 @pytest.fixture
 def server(qapp: QApplication) -> Iterator[tuple[CommandServer, list[str]]]:
+    # What other tests left to be deleted goes in the first loop that runs. That would be the client's,
+    # which only waits a moment for its answer.
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     command_server = CommandServer(server_name(f"-test-{uuid.uuid4().hex[:8]}"))
     received: list[str] = []
     command_server.set_handler(received.append)

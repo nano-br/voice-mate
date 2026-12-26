@@ -37,7 +37,7 @@ VoiceMate 是一个运行在你电脑上的个人语音助手，在 Claude Code 
 
 **助手是一个中央对话**，负责统筹你的其他 Claude 对话：列出它们、阅读它们、向它们提问，并在它们回答时用语音告诉你。它有两种运行方式：自己的会话（Claude Desktop 关闭时），或在 Claude Desktop 里，使用其原生工具。名字、个性（一个 Markdown 文件，可以放在你的 Obsidian 笔记库里）以及它可以阅读的笔记库，都由你来选。想快速问一件事，还可以直接与 Claude 语音对话（默认 `Ctrl+Alt+A`）：语音输入，回答朗读出来。
 
-VoiceMate 是开源的，采用 MIT 许可证。如果你试用了，请告诉我感觉如何。
+VoiceMate 的代码是开源的，采用 MIT 许可证。如果你试用了，请告诉我感觉如何。
 
 ## 演示
 
@@ -86,11 +86,11 @@ VoiceMate 是开源的，采用 MIT 许可证。如果你试用了，请告诉�
 
 ## 截图
 
-| 托盘菜单 | “重启 WSL？”和“重启 VoiceMate？” |
+| 托盘菜单 | “重启 WSL？” |
 |:---:|:---:|
-| <img src="docs/assets/screenshots/zh-CN/tray-menu.png" width="261" alt="托盘菜单"> | <img src="docs/assets/screenshots/zh-CN/dialog-restart-wsl.png" width="516" alt="“重启 WSL？”的询问"><br><img src="docs/assets/screenshots/zh-CN/dialog-language.png" width="372" alt="“重启 VoiceMate？”的询问"> |
+| <img src="docs/assets/screenshots/zh-CN/tray-menu.png" width="261" alt="托盘菜单"> | <img src="docs/assets/screenshots/zh-CN/dialog-restart-wsl.png" width="516" alt="“重启 WSL？”的询问"> |
 
-<p align="center"><img src="docs/assets/screenshots/zh-CN/settings-general.png" width="724" alt="“VoiceMate 设置”的“常规”选项卡"><br><sub>“VoiceMate 设置”，“常规”选项卡。另见：<a href="docs/assets/screenshots/zh-CN/settings-hotkeys.png">“快捷键”</a>和<a href="docs/assets/screenshots/zh-CN/settings-sounds.png">“声音”</a>选项卡。</sub></p>
+<p align="center"><img src="docs/assets/screenshots/zh-CN/settings-general.png" width="724" alt="“VoiceMate 设置”的“常规”选项卡"><br><sub>“VoiceMate 设置”，“常规”选项卡。另见：<a href="docs/assets/screenshots/zh-CN/settings-hotkeys.png">“快捷键”</a>和<a href="docs/assets/screenshots/zh-CN/settings-sounds.png">“提示音”</a>选项卡。</sub></p>
 
 <p align="center"><img src="docs/assets/screenshots/zh-CN/settings-voice.png" width="724" alt="“VoiceMate 设置”的“声音”选项卡，含语音引擎和自定义提供方字段"><br><sub>“VoiceMate 设置”，“声音”选项卡：朗读回答的语音引擎，包括“自定义提供方（HTTP）”。</sub></p>
 
@@ -540,4 +540,6 @@ VoiceMate 建立在许多项目的成果之上：OpenAI 的 [Whisper](https://gi
 
 ## 许可证
 
-[MIT](LICENSE) © Álli Terhorst。[NanoBR](https://github.com/nano-br) 旗下项目：服务于日常效率的开源工具。
+代码：[MIT](LICENSE) © Álli Terhorst。[NanoBR](https://github.com/nano-br) 旗下项目：服务于日常效率的开源工具。
+
+**小狐狸不是开源内容。** 这个角色以及它的文件、图片和动画采用[单独的许可证](app/companion/assets/fox/LICENSE.md)（英文）。你可以查看它的制作方式、从中学习，并和它一起使用 VoiceMate；也可以用这些代码让你自己的角色动起来。小狐狸本身只属于 VoiceMate：不得用于其他程序、网站或任何其他地方。

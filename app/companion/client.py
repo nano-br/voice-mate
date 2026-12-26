@@ -21,7 +21,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Final, Literal, cast
+from typing import Final, Literal, Protocol, cast
 from urllib.parse import urlencode
 
 from app.companion.version import companion_version
@@ -87,6 +87,42 @@ def _require(payload: Mapping[str, object], *keys: str) -> None:
     missing = [key for key in keys if key not in payload]
     if missing:
         raise DaemonError("protocol", detail=f"missing fields: {', '.join(missing)}")
+
+
+class EngineApi(Protocol):
+    """What the controller, `EventPoller` and the backends use of an engine: the large one over
+    HTTP (`DaemonClient`) or the light one inside this process (`LightDaemon`). Every failure is
+    a `DaemonError`."""
+
+    host: str
+    port: int
+    auth_required: bool
+
+    def token(self) -> str | None: ...
+
+    def invalidate_token(self) -> bool: ...
+
+    def probe(self, timeout: float = ...) -> bool: ...
+
+    def health(self, timeout: float = ...) -> HealthPayload: ...
+
+    def register(self, body: RegisterRequest) -> RegisterResponse: ...
+
+    def unregister(self, client_id: str, timeout: float = ...) -> None: ...
+
+    def events(self, client_id: str, instance: str, since: int, wait: int = ...) -> EventsResponse: ...
+
+    def trigger(self, body: TriggerRequest) -> TriggerResponse: ...
+
+    def cancel(self, body: CancelRequest) -> CancelResponse: ...
+
+    def shutdown(self, reason: ShutdownReason, timeout: float = ...) -> None: ...
+
+    def ack(self, body: AckRequest) -> AckResponse: ...
+
+    def results(self, state: ResultsQuery, limit: int = ...) -> ResultsResponse: ...
+
+    def close(self) -> None: ...
 
 
 class DaemonClient:
@@ -253,6 +289,9 @@ class DaemonClient:
         _require(payload, "instance", "results")
         return cast(ResultsResponse, payload)
 
+    def close(self) -> None:
+        """Nothing is held open between requests."""
+
 
 # --- long poll ---------------------------------------------------------------------------------------
 
@@ -277,7 +316,7 @@ class EventPoller:
 
     def __init__(
         self,
-        client: DaemonClient,
+        client: EngineApi,
         *,
         registration: Callable[[], RegisterRequest],
         on_registered: Callable[[RegisterResponse], None],

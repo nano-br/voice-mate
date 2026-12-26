@@ -37,7 +37,7 @@ Criei o VoiceMate porque acredito numa coisa simples: quanto mais rápido e fác
 
 **O assistente é uma conversa central** que conduz as suas outras conversas do Claude: lista, lê, pergunta e avisa, por voz, quando elas respondem. Ele roda em dois modos: uma sessão própria (com o Claude Desktop fechado) ou dentro do Claude Desktop, com as ferramentas nativas dele. Você escolhe o nome, a personalidade (um arquivo Markdown, que pode ficar no seu cofre do Obsidian) e um cofre de notas que ele pode ler. Para uma pergunta rápida, há também uma conversa por voz direta com o Claude (`Ctrl+Alt+A` por padrão): fala entra, a resposta é lida em voz alta.
 
-O VoiceMate é de código aberto, sob a licença MIT. Se testar, me conta como foi.
+O código do VoiceMate é aberto, sob a licença MIT. Se testar, me conta como foi.
 
 ## Demo
 
@@ -86,9 +86,9 @@ Uma demonstração e teste ao vivo do agente pessoal de IA, por enquanto em port
 
 ## Capturas de tela
 
-| O menu da bandeja | "Reiniciar o WSL?" e "Reiniciar o VoiceMate?" |
+| O menu da bandeja | "Reiniciar o WSL?" |
 |:---:|:---:|
-| <img src="docs/assets/screenshots/pt-BR/tray-menu.png" width="279" alt="O menu da bandeja"> | <img src="docs/assets/screenshots/pt-BR/dialog-restart-wsl.png" width="516" alt="A pergunta Reiniciar o WSL?"><br><img src="docs/assets/screenshots/pt-BR/dialog-language.png" width="479" alt="A pergunta Reiniciar o VoiceMate?"> |
+| <img src="docs/assets/screenshots/pt-BR/tray-menu.png" width="279" alt="O menu da bandeja"> | <img src="docs/assets/screenshots/pt-BR/dialog-restart-wsl.png" width="516" alt="A pergunta Reiniciar o WSL?"> |
 
 <p align="center"><img src="docs/assets/screenshots/pt-BR/settings-general.png" width="770" alt="A aba Geral de Configurações do VoiceMate"><br><sub>"Configurações do VoiceMate", aba "Geral". Veja também as abas <a href="docs/assets/screenshots/pt-BR/settings-hotkeys.png">"Atalhos"</a> e <a href="docs/assets/screenshots/pt-BR/settings-sounds.png">"Sons"</a>.</sub></p>
 
@@ -538,4 +538,6 @@ O VoiceMate se apoia no trabalho de muitos projetos: [Whisper](https://github.co
 
 ## Licença
 
-[MIT](LICENSE) © Álli Terhorst. Parte da [NanoBR](https://github.com/nano-br): utilitários de código aberto para a produtividade do dia a dia.
+O código é [MIT](LICENSE) © Álli Terhorst. Parte da [NanoBR](https://github.com/nano-br): utilitários de código aberto para a produtividade do dia a dia.
+
+**A raposa não é de código aberto.** A personagem, os arquivos, as imagens e as animações dela têm [uma licença própria](app/companion/assets/fox/LICENSE.md) (em inglês). Veja como ela foi feita, aprenda com ela e use o VoiceMate com ela, e pegue o código para dar vida a uma personagem sua. A raposa em si fica no VoiceMate: não pode ser usada em outros programas, em sites nem em nenhum outro lugar.

@@ -32,6 +32,10 @@ ASSISTANT_PERSONALITY_NAME = "assistant-personality.md"
 ASSISTANT_PENDING_NAME = "assistant-waiting.json"
 ASSISTANT_INSTRUCTIONS_NAME = "assistant-instructions.json"
 DESKTOP_PROFILE_DIR_NAME = "desktop-profile"
+MODELS_DIR_NAME = "models"
+LIVE_DIR_NAME = "live"
+LIVE_PHRASES_NAME = "wake-phrases.json"
+LIGHT_ENGINE_LOG_NAME = "light-engine.log"
 
 
 class DataDirError(RuntimeError):
@@ -149,3 +153,22 @@ def assistant_personality_path() -> Path:
 def desktop_profile_dir() -> Path:
     """The downloaded and imported Claude Desktop profiles: see app/companion/win/desktop_profile.py."""
     return state_dir() / DESKTOP_PROFILE_DIR_NAME
+
+
+def models_dir() -> Path:
+    """The downloaded speech and voice models of the light engine: see app/modelstore."""
+    return state_dir() / MODELS_DIR_NAME
+
+
+def live_dir() -> Path:
+    """The working directory of the Claude Code processes of a live conversation: see app/companion/live."""
+    return state_dir() / LIVE_DIR_NAME
+
+
+def live_phrases_path() -> Path:
+    """The phrases that call the companion, recorded by the person: see app/companion/live/wakewords.py."""
+    return state_dir() / LIVE_PHRASES_NAME
+
+
+def light_engine_log_path() -> Path:
+    return logs_dir() / LIGHT_ENGINE_LOG_NAME

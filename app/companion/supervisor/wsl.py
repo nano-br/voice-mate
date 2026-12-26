@@ -22,7 +22,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Final
 
-from app.companion.client import DaemonClient
+from app.companion.client import EngineApi
 from app.companion.dictation import EngineLanguage
 from app.companion.stt import EngineStt
 from app.companion.supervisor.backend import (
@@ -210,7 +210,7 @@ class WslBackend:
             process = self._process
         return process if process is not None and process.running() else None
 
-    def stop(self, client: DaemonClient | None, reason: ShutdownReason) -> None:
+    def stop(self, client: EngineApi | None, reason: ShutdownReason) -> None:
         process = self.owned()
         if process is None:
             return

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import gettext
 import os
+import sys
 import time
 from collections.abc import Callable, Iterator
 from typing import TYPE_CHECKING
@@ -54,6 +55,15 @@ def private_folders(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytes
         monkeypatch.setenv(name, str(folder))
 
 
+@pytest.fixture(autouse=True)
+def nothing_waits_to_be_deleted() -> Iterator[None]:
+    """Outside of an event loop Qt keeps all that was asked to go later: a whole run of the tests, gigabytes of it."""
+    yield
+    core = sys.modules.get("PySide6.QtCore")
+    if core is not None and core.QCoreApplication.instance() is not None:
+        core.QCoreApplication.sendPostedEvents(None, core.QEvent.Type.DeferredDelete)
+
+
 @pytest.fixture
 def process_events(qapp: QApplication) -> Callable[..., bool]:
     """process_events(predicate=None, timeout=2.0): run the Qt loop until `predicate()` holds."""
@@ -86,9 +96,26 @@ def exits() -> list[int]:
 
 
 @pytest.fixture
-def relaunches() -> list[int]:
-    """One entry per new instance the UI asked for (a restart); never a real process."""
+def spoken() -> list[str]:
+    """The languages the UI put the process in: only written down, the tests read English."""
     return []
+
+
+class Marked(gettext.NullTranslations):
+    """A language in which every text is the English one between brackets."""
+
+    def gettext(self, message: str) -> str:
+        return f"[{message}]"
+
+
+@pytest.fixture
+def speak_marked() -> Callable[..., None]:
+    """Puts the process in a language that shows which words were read again."""
+
+    def speak(_language: str = "") -> None:
+        i18n_module._translation, i18n_module._active_language = Marked(), "xx"  # until `english_texts` ends
+
+    return speak
 
 
 # A deterministic `catalog_for`: "auto" reads as an English Windows, every catalog exists.
@@ -107,29 +134,29 @@ def ui(
     qapp: QApplication,
     fake: FakeController,
     exits: list[int],
-    relaunches: list[int],
+    spoken: list[str],
     process_events: Callable[..., bool],
 ) -> Iterator[CompanionUi]:
-    """A CompanionUi with a tray (not shown), attached and started, rendered. Its UI runs
-    in English; a restart only records itself in `relaunches`."""
+    """A CompanionUi with a tray (not shown), attached and started, rendered. It goes on in
+    English; another language is only written down in `spoken`."""
     from app.companion.ui.app import CompanionUi
 
     companion = CompanionUi(
         fake,
         tray_available=True,
         exit_app=lambda: exits.append(0),
-        relaunch=lambda: relaunches.append(0),
+        speak=spoken.append,
         language_catalog=TEST_CATALOGS.__getitem__,
-        running_catalog="en",
     )
     companion.bridge.attach()
     fake.start()
     process_events()
     yield companion
     companion.bridge.detach()
+    companion.dictation_bar.stop()
     if companion.settings_dialog is not None:
         companion.settings_dialog.hide()
-    for attribute in ("_wsl_box", "_restart_wsl_box", "_language_box", "_clear_pending_box", "_stt_box"):
+    for attribute in ("_wsl_box", "_restart_wsl_box", "_clear_pending_box", "_stt_box"):
         box = getattr(companion, attribute)
         if box is not None:
             setattr(companion, attribute, None)

@@ -36,6 +36,16 @@ from app.companion.contract import (
     TtsProbe,
     Unsubscribe,
 )
+from app.companion.live.contract import (
+    DictationListener,
+    DictationNews,
+    LiveListener,
+    LiveService,
+    LiveSnapshot,
+    LiveSound,
+    NameOf,
+    SoundListener,
+)
 from app.companion.ui.chords import normalize_chord
 from app.i18n import _
 from app.protocol.models import ResultKind, ResultRecord, SttCheckReport, SttDevice, SttModeStatus
@@ -189,6 +199,153 @@ class FakeAssistantService:
         self._call("use_default_profile")
 
 
+class FakeLiveService:
+    """A `LiveService` without engine or microphone: records every command in `calls`; tests steer
+    it with `publish`, `show`, `sound` and `dictation`."""
+
+    def __init__(self, snapshot: LiveSnapshot | None = None) -> None:
+        self._lock = threading.Lock()
+        self._snapshot = snapshot or LiveSnapshot(name="Ruby")
+        self._listeners: list[LiveListener] = []
+        self._sound_listeners: list[SoundListener] = []
+        self._dictation_listeners: list[DictationListener] = []
+        self._dictations = 0
+        self.calls: list[tuple[str, tuple[object, ...]]] = []
+
+    def publish(self, **changes: object) -> LiveSnapshot:
+        with self._lock:
+            self._snapshot = replace(self._snapshot, **changes)  # type: ignore[arg-type]
+            snapshot = self._snapshot
+            listeners = list(self._listeners)
+        for listener in listeners:
+            listener(snapshot)
+        return snapshot
+
+    def show(self, **changes: object) -> LiveSnapshot:
+        """Publish with `changes` in the view."""
+        return self.publish(view=replace(self.snapshot().view, **changes))  # type: ignore[arg-type]
+
+    def sound(self, event: LiveSound) -> None:
+        for listener in list(self._sound_listeners):
+            listener(event)
+
+    def dictation(self, news: DictationNews) -> None:
+        for listener in list(self._dictation_listeners):
+            listener(news)
+
+    def _call(self, name: str, *args: object) -> None:
+        with self._lock:
+            self.calls.append((name, args))
+
+    def called(self, name: str) -> list[tuple[object, ...]]:
+        with self._lock:
+            return [args for call, args in self.calls if call == name]
+
+    def snapshot(self) -> LiveSnapshot:
+        with self._lock:
+            return self._snapshot
+
+    def subscribe(self, listener: LiveListener) -> Unsubscribe:
+        self._listeners.append(listener)
+        listener(self.snapshot())
+        return lambda: self._listeners.remove(listener)
+
+    def subscribe_sound(self, listener: SoundListener) -> Unsubscribe:
+        self._sound_listeners.append(listener)
+        return lambda: self._sound_listeners.remove(listener)
+
+    def start(self) -> None:
+        self._call("start")
+
+    def stop(self) -> None:
+        self._call("stop")
+
+    def apply_settings(self) -> None:
+        self._call("apply_settings")
+
+    def talk(self) -> None:
+        self._call("talk")
+
+    def rest(self) -> None:
+        self._call("rest")
+
+    def hush(self) -> None:
+        self._call("hush")
+
+    def mute(self, muted: bool) -> None:
+        self._call("mute", muted)
+
+    def hold(self, held: bool) -> None:
+        self._call("hold", held)
+
+    def write(self, text: str) -> None:
+        self._call("write", text)
+
+    def clear(self) -> None:
+        self._call("clear")
+
+    def remove_note(self, note: int) -> None:
+        self._call("remove_note", note)
+
+    def decide(self, task: int, allowed: bool) -> None:
+        self._call("decide", task, allowed)
+
+    def cancel_task(self, task: int) -> None:
+        self._call("cancel_task", task)
+
+    def dictate(self) -> int:
+        self._call("dictate")
+        with self._lock:
+            self._dictations += 1
+            return self._dictations
+
+    def finish_dictation(self, dictation: int) -> None:
+        self._call("finish_dictation", dictation)
+
+    def cancel_dictation(self, dictation: int) -> None:
+        self._call("cancel_dictation", dictation)
+
+    def subscribe_dictation(self, listener: DictationListener) -> Unsubscribe:
+        self._dictation_listeners.append(listener)
+        return lambda: self._dictation_listeners.remove(listener)
+
+    def install_models(self) -> None:
+        self._call("install_models")
+
+    def cancel_install(self) -> None:
+        self._call("cancel_install")
+
+    def find_devices(self) -> None:
+        self._call("find_devices")
+
+    def try_microphone(self, on: bool) -> None:
+        self._call("try_microphone", on)
+
+    def try_voice(self, whose: NameOf = "companion") -> None:
+        self._call("try_voice", whose)
+
+    def say(self, text: str) -> None:
+        self._call("say", text)
+
+    def record_phrase(self) -> None:
+        self._call("record_phrase")
+
+    def next_take(self) -> None:
+        self._call("next_take")
+
+    def save_phrase(self, name: str) -> None:
+        self._call("save_phrase", name)
+
+    def cancel_recording(self) -> None:
+        self._call("cancel_recording")
+
+    def rename_phrase(self, phrase: str, name: str) -> None:
+        self._call("rename_phrase", phrase, name)
+
+    def remove_phrase(self, phrase: str) -> None:
+        self._call("remove_phrase", phrase)
+
+
 class FakeController:
     """Records every command in `calls`; tests steer it with `publish`, `notify`,
     `apply_errors` and `hotkey_results`. `autoplay=True` cycles through every tray
@@ -201,9 +358,11 @@ class FakeController:
         flows: tuple[FlowEntry, ...] = DEMO_FLOWS,
         autoplay: bool = False,
         step_scale: float = 1.0,
+        live: LiveService | None = None,
     ) -> None:
         self._lock = threading.Lock()
         self._settings = settings or CompanionSettings(
+            engine_mode="wsl2",  # the demo shows the large engine, with everything it has
             client_key="demo",
             wsl_distro="ai-lab",
             engine_dir="ai-lab/voice-mate",
@@ -222,6 +381,7 @@ class FakeController:
         self._step_scale = step_scale
         self._stop = threading.Event()
         self.assistant_service = FakeAssistantService(reply=autoplay)
+        self.live_service = live
         self.calls: list[tuple[str, tuple[object, ...]]] = []
         self.apply_errors: list[str] = []
         self.hotkey_results: dict[str, HotkeyCheck] = {}
@@ -447,6 +607,9 @@ class FakeController:
             count = len(self._pending)
         self.publish(pending_unacked=count)
 
+    def live(self) -> LiveService | None:
+        return self.live_service
+
     def assistant(self) -> FakeAssistantService:
         return self.assistant_service
 
@@ -499,7 +662,7 @@ class FakeController:
             self._recent.insert(0, RecentItem(DEMO_INSTANCE, _record(self._next_seq, text, kind)))
             del self._recent[10:]
             self._next_seq += 1
-        self.publish(tray_state="ready", last_text_snippet=text, flow=None)
+        self.publish(tray_state="ready", last_text_snippet=text, flow=None, outcome="copied")
         self._later(3.0, self._back_to_idle)
 
     def _back_to_idle(self) -> None:
@@ -510,11 +673,14 @@ class FakeController:
         return [
             _Step(0.0, {"tray_state": "starting", "supervisor": "starting"}),
             _Step(2.5, {"tray_state": "idle", "supervisor": "healthy", "engine_ready": True, "audio": "ok"}),
-            _Step(3.0, {"tray_state": "recording", "flow": "clipboard", "recording_since": 0.0}),
+            _Step(3.0, {"tray_state": "recording", "flow": "clipboard", "recording_since": 0.0, "outcome": ""}),
             _Step(4.0, {"tray_state": "transcribing", "recording_since": None}),
-            _Step(2.0, {"tray_state": "ready", "last_text_snippet": _SAMPLE_TEXTS[0], "flow": None}),
+            _Step(
+                2.0,
+                {"tray_state": "ready", "last_text_snippet": _SAMPLE_TEXTS[0], "flow": None, "outcome": "copied"},
+            ),
             _Step(3.0, {"tray_state": "idle"}),
-            _Step(2.0, {"tray_state": "recording", "flow": claude, "recording_since": 0.0}),
+            _Step(2.0, {"tray_state": "recording", "flow": claude, "recording_since": 0.0, "outcome": ""}),
             _Step(3.0, {"tray_state": "transcribing", "recording_since": None}),
             _Step(1.5, {"tray_state": "thinking"}),
             _Step(2.5, {"tray_state": "speaking"}),

@@ -7,8 +7,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Live conversation.** Talk with VoiceMate like with a person: no key to hold and no turn to wait
+  for. Speak over it and it lowers its voice at once, then stops. It takes notes while you are still
+  talking, and rewrites a note when you change your mind in the middle of a sentence. It runs on your
+  own Claude Code plan, and the hearing and the voice run on your processor: no graphics card, and
+  no sound leaves the computer. Open it with `Ctrl+Alt+M`, from the tray menu, or with your phrase.
+- **A companion with a face.** A small plush red fox, with real fur, that leans in to listen to you,
+  thinks, writes its notes and speaks with its jaw, cheeks and paws in time with the words. What it
+  says shows on its face: it can be happy, curious, surprised, proud, calm or sorry. It turns its head
+  to a note, a task or a question that appears beside it, and back to you. It is a whole little animal,
+  not a picture: drag it to see it from the side or from behind. It lives in a window of any size, up
+  to the full screen, and in a small floating version that stays over your work. On a computer without
+  a graphics card it draws less by itself.
+- **A phrase that wakes it up.** Record any phrase, in any language, three to five times with your own
+  microphone. VoiceMate compares what it hears with those recordings, on this computer: there is
+  nothing to train and nothing is sent anywhere.
+- **No headset needed.** What the computer plays (the companion, a video, a call) is taken out of the
+  microphone before anything listens to it, so it is not transcribed and does not interrupt.
+- **Work in the background.** Ask for something that takes time (find a file, read a project, look
+  something up) and the conversation goes on while Claude Code does it. When a step needs your
+  permission, the companion asks you out loud.
+- **Dictation without a graphics card and without WSL.** New installations on Windows dictate with
+  the light engine that comes with the app. The first run downloads the speech models it needs, with
+  a progress bar and a check of each file. Who already uses the engine in WSL keeps it.
+- **Your words while you dictate.** A strip at the bottom of the screen shows what is being
+  understood while you speak, with the fox looking over its edge. It never takes the focus, and can
+  show only the words or be turned off.
+- **The voice speaks Brazilian Portuguese as in Brazil**, and says English names in the middle of a
+  Portuguese sentence ("GitHub", "Claude", "pull request") the way people say them. When it says your
+  name wrong, write it the way it sounds, beside the name in the settings, and hear it again.
+- **A first meeting** that leads you one step at a time: the downloads, Claude, the microphone, the
+  voice and the phrase. You can leave at any step and come back to it.
+- **Nothing changes by itself for who already uses VoiceMate.** The engine, the shortcuts and the
+  window that opens from the tray stay as they were. One notice, shown once, says that you can now
+  talk with VoiceMate, and the first meeting offers the new shortcut and the strip.
+
 ### Changed
 
+- **The fox has a license of its own.** The code of VoiceMate stays open source, under the MIT license. The
+  fox, with its files, pictures and animations, is published to be seen and studied, and stays in VoiceMate:
+  see [its license](app/companion/assets/fox/LICENSE.md).
+- **The language of the interface changes at once.** Pick another one in the settings and every open
+  window, the tray menu and the notices are in it, with no restart.
+- **VoiceMate closes in a second or two.** The engine, the assistant and the conversations stop at the
+  same time, and an idle conversation no longer holds the program open while it says goodbye to your
+  MCP servers. One that is still working gets the time to write down what it did, as before.
 - The documentation now presents VoiceMate as what it is today: a personal voice assistant for
   Claude Code and Claude Desktop that finds, reads, sends to, watches and starts your conversations
   and answers out loud, with local dictation as its simplest use. The README opening, the "Why

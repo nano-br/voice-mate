@@ -1,0 +1,86 @@
+import QtQuick
+
+// Who the companion is.
+Column {
+    spacing: 18
+
+    Group {
+        title: _("Our names")
+        NameSetting {
+            title: _("What you call me")
+            whose: "companion"
+            hint: setup.name
+            name: setup.values.name
+            said: setup.values.name_said
+            onNamed: function(text) { setup.values.name = text }
+            onTaught: function(text) { setup.values.name_said = text }
+        }
+        NameSetting {
+            title: _("What I call you")
+            whose: "person"
+            hint: _("Your name")
+            name: setup.values.person
+            said: setup.values.person_said
+            onNamed: function(text) { setup.values.person = text }
+            onTaught: function(text) { setup.values.person_said = text }
+        }
+    }
+    Group {
+        title: _("My voice")
+        VoiceSettings { }
+    }
+    Group {
+        title: _("How we meet")
+        Setting {
+            title: _("Where I appear")
+            about: _("When you call me, or press the shortcut.")
+            Choice {
+                label: parent.parent.title
+                options: setup.looks
+                chosen: setup.values.look
+                onPicked: function(value) { setup.values.look = value }
+            }
+        }
+        Setting {
+            title: _("The language we speak")
+            Choice {
+                label: parent.parent.title
+                options: setup.languages
+                chosen: setup.values.language
+                onPicked: function(value) { setup.values.language = value }
+            }
+        }
+    }
+    Group {
+        title: _("Dictation")
+        Setting {
+            title: _("Write with your voice")
+            about: setup.dictationShortcut === "" ? _("You speak, and your words are ready to paste in any window.")
+                : _("In any window, press {shortcut}, speak, and press it again. Your words are ready to paste.").replace("{shortcut}", setup.dictationShortcut)
+            PillButton { text: _("Last texts"); onClicked: setup.openDictation() }
+        }
+        Setting {
+            title: _("While you dictate")
+            about: _("At the bottom of the screen, without getting in the way.")
+            Choice {
+                label: parent.parent.title
+                options: setup.dictationBars
+                chosen: setup.values.dictation_bar
+                onPicked: function(value) { setup.values.dictation_bar = value }
+            }
+        }
+    }
+    Group {
+        title: _("The rest of VoiceMate")
+        Setting {
+            title: _("All the other settings")
+            about: _("Shortcuts, sounds and the engine of the dictation.")
+            PillButton { text: _("Open"); Accessible.name: parent.parent.title; onClicked: setup.openSettings() }
+        }
+        Setting {
+            title: _("The first steps")
+            about: _("I introduce myself once more.")
+            PillButton { text: _("Do them again"); onClicked: welcome.begin() }
+        }
+    }
+}

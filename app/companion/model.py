@@ -28,6 +28,7 @@ from app.companion.contract import (
     CompanionSettings,
     CompanionSnapshot,
     CueName,
+    DictationOutcome,
     EngineMode,
     FlowEntry,
     HotkeyBinding,
@@ -85,6 +86,7 @@ NoticeCode = Literal[
     "no_speech",
     "no_audio",
     "slow_backend",
+    "cut_short",
     "mic_unavailable",
     "transcription_failed",
     "chat_failed",
@@ -94,6 +96,7 @@ NoticeCode = Literal[
     "copy_failed",
     "hotkey_in_use",
     "pin_taskbar",
+    "meet_companion",
 ]
 # Why the tray shows `warning` while the supervisor is healthy.
 WarningReason = Literal["no_mic", "audio_down", "mic_unavailable", "mic_blocked"]
@@ -102,12 +105,13 @@ _LEVEL_RANK: Final[dict[NotificationLevel, int]] = {"info": 0, "warning": 1, "er
 _MIN_RANK: Final[dict[NotifyLevel, int]] = {"all": 0, "warnings": 1, "errors": 2, "none": 3}
 # One-time tips: info level, yet shown unless notifications are off ("warnings", the
 # default, would otherwise hide them on the very first run).
-_TIPS: Final[frozenset[NoticeCode]] = frozenset({"pin_taskbar"})
+_TIPS: Final[frozenset[NoticeCode]] = frozenset({"pin_taskbar", "meet_companion"})
 _ENTER_CUE: Final[dict[TrayState, CueName]] = {"transcribing": "transcribing", "warning": "warning", "error": "error"}
 _WARNING_NOTICES: Final[dict[WarningCode, NoticeCode]] = {
     "no_speech": "no_speech",
     "no_audio": "no_audio",
     "slow_backend": "slow_backend",
+    "cut_short": "cut_short",
 }
 _FLOW_KINDS: Final[tuple[FlowKind, ...]] = ("clipboard", "claude_chat")
 # Tray states of an operation: leaving one back into the same warning is not a new warning.
@@ -163,6 +167,9 @@ class CoreState:
     not_copied_since: float | None = None
     not_copied_count: int = 0
     slow_backend_notified: bool = False
+    dictation: int = 0  # `op_seq` of the last recording
+    outcome: DictationOutcome = ""  # what became of it
+    language: str = ""  # of the settings
 
 
 # --- inputs ---------------------------------------------------------------------------------
@@ -217,6 +224,13 @@ class ResultSeen:
 
 
 @dataclass(frozen=True)
+class ResultComing:
+    """A final text the companion is about to copy: it comes before the engine tells it is idle."""
+
+    op_seq: int
+
+
+@dataclass(frozen=True)
 class DeliveryOutcome:
     job: DeliveryJob
     ok: bool
@@ -262,6 +276,7 @@ ModelInput = (
     | SnapshotSeen
     | EventSeen
     | ResultSeen
+    | ResultComing
     | DeliveryOutcome
     | NotCopiedSeen
     | MicCountSeen
@@ -350,6 +365,7 @@ def _apply(step: _Step, message: ModelInput, now: Now) -> None:
             notify_level=settings.notify_level,
             hotkeys=settings.hotkeys,
             hotkeys_owned_by_engine=message.hotkeys_owned_by_engine,
+            language=settings.language,
         )
     elif isinstance(message, SupervisorUpdate):
         _supervisor(step, message)
@@ -357,6 +373,8 @@ def _apply(step: _Step, message: ModelInput, now: Now) -> None:
         _health(step, message.payload)
     elif isinstance(message, SnapshotSeen):
         step.cue_allowed = False
+        if message.instance != s.instance:  # another engine counts its operations from the beginning
+            step.set(dictation=0, outcome="")
         _engine_state(step, message.data["state"], now)
         _audio(step, message.data["audio"])
         step.set(instance=message.instance)
@@ -369,6 +387,11 @@ def _apply(step: _Step, message: ModelInput, now: Now) -> None:
         if data["final"]:
             step.set(ready_until=now.mono + READY_S, last_text_snippet=snippet(data["text"]))
             step.cue = _ready_cue(data["kind"] == "ai_response", data["spoken"])
+            if data["op_seq"] == s.dictation:
+                step.set(outcome="copied")  # the engine itself wrote it
+    elif isinstance(message, ResultComing):
+        if message.op_seq == s.dictation:
+            step.set(outcome="copying")
     elif isinstance(message, DeliveryOutcome):
         _delivery(step, message, now)
     elif isinstance(message, NotCopiedSeen):
@@ -402,6 +425,7 @@ def _supervisor(step: _Step, update: SupervisorUpdate) -> None:
     if update.state not in ("healthy", "degraded"):
         # The engine is gone or loading: whatever it was doing is over.
         changes.update(engine_ready=False, engine=EngineView(), recording_since=None, ready_until=None, stt=None)
+        changes.update(outcome="")
     step.set(**changes)
 
 
@@ -481,6 +505,8 @@ def _engine_state(step: _Step, data: StateData, now: Now) -> EngineView:
     if state == "recording":
         if previous.state != "recording" or recording_since is None:
             recording_since = now.wall
+        if previous.state != "recording" or view.op_seq != step.state.dictation:
+            step.set(dictation=view.op_seq, outcome="")
     else:
         recording_since = None
     step.set(engine=view, recording_since=recording_since)
@@ -521,6 +547,8 @@ def _event(step: _Step, event: Event, now: Now) -> None:
         notice = _WARNING_NOTICES.get(code)
         if notice is not None:
             step.note(notice)
+        if code in ("no_speech", "no_audio") and warning["op_seq"] == step.state.dictation:
+            step.set(outcome="nothing")
     elif event["type"] == "health":
         _audio(step, event["data"]["audio"])
     elif event["type"] == "snapshot":
@@ -534,6 +562,10 @@ def _event(step: _Step, event: Event, now: Now) -> None:
 def _delivery(step: _Step, outcome: DeliveryOutcome, now: Now) -> None:
     job = outcome.job
     step.cue = None
+    s = step.state
+    ours = job.final and (job.instance, job.op_seq) == (s.instance, s.dictation)
+    if ours and s.outcome in ("", "copying"):  # nobody said it was coming when its event comes later
+        step.set(outcome="copied" if outcome.ok else "not_copied")
     if outcome.ok:
         step.set(last_text_snippet=snippet(job.text))
         if job.manual:
@@ -707,6 +739,8 @@ def to_snapshot(state: CoreState, rev: int, now: Now) -> CompanionSnapshot:
         pending_unacked=state.pending_unacked,
         pending_wsl_restart=state.pending_wsl_restart,
         hotkeys_suspended=state.hotkeys_suspended,
+        outcome=state.outcome,
+        language=state.language,
     )
 
 
@@ -885,6 +919,13 @@ def _build(state: CoreState, note: _Note) -> tuple[NotificationLevel, str, str, 
             _("Transcription is running slower than usual. The engine log has the details."),
             "open_logs",
         )
+    if code == "cut_short":
+        return (
+            "warning",
+            _("Part of the dictation was lost"),
+            _("It stopped before the end. You have the text of what was understood until then."),
+            "open_logs",
+        )
     if code == "mic_unavailable":
         return "warning", _("Microphone unavailable"), _mic_message(state), "show_status"
     if code == "transcription_failed":
@@ -933,6 +974,16 @@ def _build(state: CoreState, note: _Note) -> tuple[NotificationLevel, str, str, 
             _("Pin VoiceMate to the taskbar"),
             _("Open Start, search for VoiceMate, right-click it and choose Pin to taskbar."),
             "none",
+        )
+    if code == "meet_companion":
+        return (
+            "info",
+            _("Now you can talk with VoiceMate"),
+            _(
+                "{name} listens, answers out loud and does what you ask, and you can interrupt at any time. "
+                "Click here to say hello. Your dictation stays the way it is."
+            ).format(name=note.names[0]),
+            "show_live",
         )
     # hotkey_in_use
     return (

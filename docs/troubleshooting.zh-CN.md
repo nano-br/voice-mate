@@ -121,7 +121,6 @@
 | 转写比预期慢 10 到 50 倍 | 后端回退到了 CPU | `make doctor`（带 GPU 的 PyTorch）；在 AMD 上，`rocminfo` 必须列出 GPU |
 | CTranslate2-ROCm 构建失败 | ROCm 开发包不完整，或者（ROCm 7）构建选用了 gcc：“language hip not recognized” | `make doctor`；安装 ROCm HIP SDK；`git pull` 和 `make configure` 会再试一次，这次使用 ROCm 的 clang。见 [wsl2.md](wsl2.md#ctranslate2-rocm-faster-whisper-on-the-gpu-optional-best-quality) |
 | 引擎日志中出现“Conv1D on GPU currently requires the cuDNN library”，并且在 AMD GPU 上的转写失败 | 在 ROCm 7 上，一个没有 MIOpen（AMD 对应 cuDNN 的组件）的 CTranslate2-ROCm 构建 | `git pull`，然后 `make configure` 并再次接受 CTranslate2-ROCm 构建：现在的构建包含 MIOpen。在此之前，引擎会回退到 openai-whisper（`ct2_rocm_ok = false`） |
-| 界面语言不是你选的那个 | 语言要在重启之后才会更改 | 在“重启 VoiceMate？”中回答“立即重启” |
 
 ## 旧的快捷键脚本（不使用配套应用）
 

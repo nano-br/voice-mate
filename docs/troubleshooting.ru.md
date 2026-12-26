@@ -121,7 +121,6 @@
 | Расшифровка в 10-50 раз медленнее ожидаемого | Бэкенд перешёл на CPU | `make doctor` (PyTorch с GPU); на AMD `rocminfo` должен показывать GPU |
 | Не удалась сборка CTranslate2-ROCm | Неполные пакеты разработки ROCm или (ROCm 7) сборка, выбравшая gcc: «language hip not recognized» | `make doctor`; установите ROCm HIP SDK; `git pull` и `make configure` пробуют снова, теперь с clang из ROCm. См. [wsl2.md](wsl2.md#ctranslate2-rocm-faster-whisper-on-the-gpu-optional-best-quality) |
 | «Conv1D on GPU currently requires the cuDNN library» в журнале движка, а расшифровка на GPU AMD не удаётся | CTranslate2-ROCm, собранный без MIOpen (аналога cuDNN у AMD), на ROCm 7 | `git pull`, затем `make configure` и снова согласитесь на сборку CTranslate2-ROCm: теперь сборка включает MIOpen. До тех пор движок переходит на openai-whisper (`ct2_rocm_ok = false`) |
-| Язык интерфейса не тот, который вы выбрали | Язык меняется после перезапуска | Ответьте «Перезапустить сейчас» на вопрос «Перезапустить VoiceMate?» |
 
 ## Старые скрипты горячих клавиш (без компаньона)
 

@@ -4,13 +4,11 @@ Startup order (app/companion/contract.py, docs/companion-app.md):
 1. AUMID, before any window exists (taskbar grouping with the pinned shortcut).
 2. QApplication, then the single-instance lock. A second launch forwards its command
    (retrying while the first one starts up) and exits; if the first one is quitting,
-   a plain launch waits for it to end and then starts. `--after-restart` (the new
-   process of a restart, `app/companion/relaunch.py`) never forwards: it waits for the
-   lock the quitting instance releases, bounded by `RESTART_WAIT_S`.
+   a plain launch waits for it to end and then starts.
 3. The command channel listens at once; commands wait until the UI exists.
 4. The controller (lazy import, so a forwarded command never loads the core;
-   `--demo` uses the fake controller) -> `settings()` -> `app.i18n.set_language`
-   (plus Qt's own qtbase translations and, for Chinese, a Han font) -> build the UI ->
+   `--demo` uses the fake controller) -> `settings()` -> its language (`language_speaker`,
+   that the UI calls again when the person chooses another one) -> build the UI ->
    `controller.start()`.
 A `--command` never starts VoiceMate: with nothing running it exits 0.
 """
@@ -26,11 +24,11 @@ from collections.abc import Callable, Sequence
 from typing import Final, get_args
 
 from PySide6.QtCore import QLibraryInfo, QLocale, QTimer, QTranslator
+from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from app.companion.contract import CompanionCommand, CompanionController, CompanionSettings
+from app.companion.contract import CompanionCommand, CompanionController, CompanionSettings, UiLanguage
 from app.companion.paths import DataDirError
-from app.companion.relaunch import AFTER_RESTART_FLAG, relaunch_companion
 from app.companion.ui.icons import app_icon
 from app.companion.ui.single_instance import (
     CommandServer,
@@ -50,9 +48,6 @@ FORWARD_TIMEOUT_S: Final = 10.0
 # It answered "quitting": wait this long for it to end (its controller has a 15 s cap).
 QUIT_WAIT_S: Final = 25.0
 RETRY_INTERVAL_S: Final = 0.25
-# A restart: the old instance quits within its UI's 20 s safety net (the controller's own
-# cap is 15 s), then releases the lock. Past this, start like a plain launch would.
-RESTART_WAIT_S: Final = 40.0
 # Qt's own strings (context menus, file dialogs) come from these catalogs.
 _QT_CATALOGS: Final = ("pt_BR", "es", "ru", "zh_CN")
 # Fonts tried after the UI font (Segoe UI on Windows has no Han glyphs) for catalogs in a
@@ -64,6 +59,15 @@ _SCRIPT_FONTS: Final[dict[str, tuple[str, ...]]] = {
     "zh_CN": ("Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei"),
 }
 
+# The live conversation and the dictation strip ask for these by name, whatever the application
+# font is (Theme.qml, dictation_bar.py).
+_NAMED_FONTS: Final = (
+    "Segoe UI Variable Display",
+    "Segoe UI Variable Text",
+    "Segoe UI Variable Small",
+    "Segoe UI",
+)
+
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="voicemate-companion", description="VoiceMate tray companion.")
@@ -74,8 +78,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--autostart", action="store_true", help="Started at sign-in: stay in the tray.")
     parser.add_argument("--demo", action="store_true", help="Fake engine that cycles through every state.")
-    # Internal: added by a restart (app/companion/relaunch.py), never typed by users.
-    parser.add_argument(AFTER_RESTART_FLAG, dest="after_restart", action="store_true", help=argparse.SUPPRESS)
     return parser.parse_args(argv)
 
 
@@ -101,19 +103,6 @@ def _create_controller(demo: bool) -> CompanionController:
 
     controller: CompanionController = create_controller()
     return controller
-
-
-def _wait_for_restart(lock: InstanceLock) -> bool:
-    """`--after-restart`: the instance that started us is quitting; take the lock once it
-    has exited. False when it is still held after `RESTART_WAIT_S`."""
-    deadline = time.monotonic() + RESTART_WAIT_S
-    while True:
-        if lock.acquire():
-            return True
-        if time.monotonic() >= deadline:
-            log.warning("the previous VoiceMate did not exit within %.0f s", RESTART_WAIT_S)
-            return False
-        time.sleep(RETRY_INTERVAL_S)
 
 
 def _report_missing_data_dir(app: QApplication, error: DataDirError) -> None:
@@ -218,8 +207,9 @@ def install_qt_translations(app: QApplication) -> QTranslator | None:
 
 
 def install_script_fonts(app: QApplication) -> None:
-    """Add the UI language's own fonts after the application font's families, so its
-    script renders with the right glyphs while Latin text keeps the platform UI font."""
+    """Add the UI language's own fonts after the application font's families, and after the
+    ones asked for by name, so its script renders with the right glyphs while Latin text
+    keeps the platform UI font."""
     fallbacks = _SCRIPT_FONTS.get(active_language())
     if not fallbacks:
         return
@@ -227,6 +217,25 @@ def install_script_fonts(app: QApplication) -> None:
     families = font.families() or [font.family()]
     font.setFamilies([*families, *(family for family in fallbacks if family not in families)])
     app.setFont(font)
+    for family in _NAMED_FONTS:
+        QFont.insertSubstitutions(family, list(fallbacks))
+
+
+def language_speaker(app: QApplication) -> Callable[[UiLanguage], None]:
+    """Puts the whole process in a language: the catalog, Qt's own words and the fonts."""
+    installed: list[QTranslator] = []
+
+    def speak(language: UiLanguage) -> None:
+        set_language(language)
+        while installed:
+            before = installed.pop()
+            app.removeTranslator(before)
+            before.deleteLater()
+        if (translator := install_qt_translations(app)) is not None:
+            installed.append(translator)
+        install_script_fonts(app)
+
+    return speak
 
 
 def _has_console() -> bool:
@@ -245,12 +254,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     suffix = _DEMO_SUFFIX if args.demo else ""
     lock = create_instance_lock(suffix)
     if not lock.acquire():
-        # A restart never forwards "show" to the instance that is quitting: it waits for it.
-        # If that one is still there after the wait, behave like any second launch.
-        if not (args.after_restart and args.command is None and _wait_for_restart(lock)):
-            code = _forward(lock, args, suffix)
-            if code is not None:
-                return code
+        code = _forward(lock, args, suffix)
+        if code is not None:
+            return code
     try:
         if args.command is not None:
             # Nothing runs: a command never starts VoiceMate (the uninstaller sends quit,
@@ -282,15 +288,9 @@ def _run(app: QApplication, args: argparse.Namespace, suffix: str) -> int:
         _report_missing_data_dir(app, exc)
         server.close()
         return 1
-    set_language(controller.settings().language)
-    qt_translator = install_qt_translations(app)
-    install_script_fonts(app)
-    launch_args = sys.argv[1:]
-    ui = CompanionUi(
-        controller,
-        update_jump_list=None if args.demo else jump_list_updater(),
-        relaunch=lambda: relaunch_companion(launch_args),
-    )
+    speak = language_speaker(app)
+    speak(controller.settings().language)
+    ui = CompanionUi(controller, update_jump_list=None if args.demo else jump_list_updater(), speak=speak)
     app.aboutToQuit.connect(ui.on_about_to_quit)
     ui.quit_started.connect(server.set_quitting)
 
@@ -309,7 +309,6 @@ def _run(app: QApplication, args: argparse.Namespace, suffix: str) -> int:
     server.set_handler(ui.handle_command)
     code = int(app.exec())
     server.close()
-    del qt_translator
     return code
 
 

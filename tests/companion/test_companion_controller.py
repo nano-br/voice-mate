@@ -25,6 +25,7 @@ from app.companion.contract import (
 from app.companion.controller import CompanionControllerImpl, create_controller
 from app.companion.dictation import engine_language
 from app.companion.settings_store import SettingsStore, dump_settings
+from app.protocol.models import ShutdownReason
 from app.protocol.tts_provider import ProviderError, ProviderInfo, Voice
 
 
@@ -180,6 +181,30 @@ def test_stale_unacked_results_are_dismissed_and_kept_for_manual_copy(
     assert parts.clipboard.texts[-1] == "dictated while the app was closed"
     assert wait_until(lambda: recorder.last.pending_unacked == 0)
     assert controller.pending_results() == []
+
+
+def test_a_result_that_came_before_its_event_is_not_waited_for(
+    make_controller: ControllerKit, daemon: FakeDaemon
+) -> None:
+    """The results are also asked for every few seconds, and that answer may be the first one."""
+    controller, _parts, _backend = make_controller(daemon)
+    recorder = Recorder(controller)
+    controller.start()
+    assert wait_until(lambda: _connected(controller, daemon))
+    controller.toggle("clipboard")
+    assert wait_until(lambda: recorder.last.tray_state == "recording")
+    controller.toggle("clipboard")
+    assert wait_until(lambda: recorder.last.tray_state == "transcribing")
+    seq = daemon.add_old_unacked("just now", age_s=0)
+    assert wait_until(lambda: daemon.ack_status(seq) == "delivered")
+
+    with daemon.cond:
+        [record] = [result.record for result in daemon.results]
+        daemon._append("result", record, clipboard=True)
+    daemon.set_state("idle")  # it is only seen after what came before it
+    assert wait_until(lambda: recorder.last.tray_state in ("ready", "idle"))
+    assert recorder.last.outcome == "copied"
+    assert "copying" not in [snapshot.outcome for snapshot in recorder.snapshots]
 
 
 def _stored_texts(path: Path) -> list[str] | None:
@@ -902,7 +927,7 @@ def test_no_tray_icon_setting_on_the_os_is_a_no_op(make_controller: ControllerKi
 
 def _first_run_controller(tmp_path: Path, daemon: FakeDaemon, parts: FakeDesktopParts) -> CompanionControllerImpl:
     store = SettingsStore(tmp_path / "companion.toml", platform="win32")
-    store.save(replace(store.get(), daemon_port=daemon.port))  # never the real daemon's port
+    store.save(replace(store.get(), engine_mode="wsl2", daemon_port=daemon.port))  # never the real daemon's port
     backend = FakeBackend(daemon=daemon)
     return CompanionControllerImpl(
         store,
@@ -1003,6 +1028,30 @@ def test_quit_unregisters_stops_and_calls_back(make_controller: ControllerKit, d
     controller.quit(again)  # already done: still called back from a controller thread
     assert second.wait(1)
     assert callers and callers[0] != threading.current_thread().name
+
+
+def test_quitting_waits_for_the_slowest_one_and_not_for_each_in_turn(
+    make_controller: ControllerKit, daemon: FakeDaemon, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class SlowBackend(FakeBackend):
+        def stop(self, client: object, reason: ShutdownReason) -> None:
+            time.sleep(0.5)
+            super().stop(client, reason)
+
+    def slow() -> None:
+        time.sleep(0.5)
+        raise RuntimeError("it fell on its way out")
+
+    controller, _parts, backend = make_controller(daemon, backend=SlowBackend(daemon=daemon))
+    controller.start()
+    assert wait_until(lambda: _connected(controller, daemon))
+    monkeypatch.setattr(controller._assistant, "stop", slow)
+    done = threading.Event()
+    began = time.monotonic()
+    controller.quit(done.set)
+    assert done.wait(5)
+    assert time.monotonic() - began < 0.9
+    assert backend.stops == ["user_quit"] and backend.closed  # nobody's fall keeps another from stopping
 
 
 def test_quit_is_capped(make_controller: ControllerKit, daemon: FakeDaemon) -> None:

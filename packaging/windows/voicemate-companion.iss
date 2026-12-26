@@ -1,5 +1,6 @@
 ; Inno Setup script of the VoiceMate companion: a per-user installer (no admin rights)
-; for the PyInstaller build in dist\VoiceMate (voicemate-companion.spec).
+; for the PyInstaller build in dist\VoiceMate (voicemate-companion.spec): the app and, beside it,
+; VoiceMateEngine.exe, which hears and speaks without a graphics card or WSL.
 ;
 ; Build it with `make companion-installer`, which runs `make companion-build` first and
 ; then ISCC (Inno Setup 6.3 or newer: `winget install JRSoftware.InnoSetup`).
@@ -87,11 +88,11 @@ russian.FinishedLabel=Программа установки завершила �
 chinesesimplified.FinishedLabel=安装程序已在您的电脑中安装了 [name]。%n%n若要将其固定到任务栏：打开“开始”菜单，搜索 VoiceMate，右键单击它，然后选择“固定到任务栏”。
 
 [CustomMessages]
-english.AppComment=Voice to clipboard with local Whisper
-brazilianportuguese.AppComment=Voz para a área de transferência com Whisper local
-spanish.AppComment=Voz al portapapeles con Whisper local
-russian.AppComment=Голос в буфер обмена с локальным Whisper
-chinesesimplified.AppComment=使用本地 Whisper 将语音转写到剪贴板
+english.AppComment=Talk to your computer and dictate anywhere
+brazilianportuguese.AppComment=Converse com o computador e dite em qualquer lugar
+spanish.AppComment=Hable con su equipo y dicte en cualquier lugar
+russian.AppComment=Разговаривайте с компьютером и диктуйте где угодно
+chinesesimplified.AppComment=与电脑对话，随处听写
 english.QuitBeforeSetup=VoiceMate is running. Setup will close it, and the engine it started, before installing.%n%nContinue?
 brazilianportuguese.QuitBeforeSetup=O VoiceMate está em execução. O instalador vai fechá-lo, junto com o motor que ele iniciou, antes de instalar.%n%nContinuar?
 spanish.QuitBeforeSetup=VoiceMate se está ejecutando. El instalador lo cerrará, junto con el motor que inició, antes de instalar.%n%n¿Continuar?
@@ -126,11 +127,15 @@ Root: HKCU; Subkey: "{#RunKey}"; ValueType: string; ValueName: "{#RunValueName}"
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
-; Caches the companion regenerates, and the Not copied list (pending.json, plus its
-; .tmp and .broken-* copies), which holds transcription text: nothing of it may stay
-; in the profile. The settings in %APPDATA%\VoiceMate are kept.
+; Caches the companion regenerates, the models it downloaded (hundreds of megabytes) and what
+; holds something the person said: the Not copied list (pending.json, plus its .tmp and
+; .broken-* copies) and the recordings of the phrase that calls the companion. Nothing of it may
+; stay in the profile. The settings in %APPDATA%\VoiceMate are kept.
 Type: filesandordirs; Name: "{localappdata}\{#AppName}\cues"
 Type: filesandordirs; Name: "{localappdata}\{#AppName}\logs"
+Type: filesandordirs; Name: "{localappdata}\{#AppName}\models"
+Type: filesandordirs; Name: "{localappdata}\{#AppName}\live"
+Type: files; Name: "{localappdata}\{#AppName}\wake-phrases.json*"
 Type: files; Name: "{localappdata}\{#AppName}\pending.json*"
 Type: dirifempty; Name: "{localappdata}\{#AppName}"
 

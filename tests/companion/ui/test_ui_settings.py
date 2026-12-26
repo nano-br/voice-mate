@@ -24,6 +24,7 @@ from app.companion.ui.demo_controller import FakeController  # noqa: E402
 from app.companion.ui.settings_window import GeneralPage, SettingsDialog  # noqa: E402
 
 Mod = Qt.KeyboardModifier
+MANAGED = "wsl2" if sys.platform == "win32" else "local"  # the large engine, started by the companion
 
 
 def _open(ui: CompanionUi) -> SettingsDialog:
@@ -71,6 +72,7 @@ def test_round_trip_sends_every_edit_to_apply_settings(
     _select_data(general.language, "es")
     _select_data(general.dictation_language, "ru")
     _select_data(general.notify_level, "errors")
+    _select_data(general.dictation_bar, "words")
     general.start_at_login.setChecked(True)
     general.engine_dir.setText("  custom/voice-mate ")
     _select_data(general.wsl_restart_policy, "ask")
@@ -91,6 +93,7 @@ def test_round_trip_sends_every_edit_to_apply_settings(
         language="es",
         dictation_language="ru",
         notify_level="errors",
+        dictation_bar="words",
         start_at_login=True,
         engine_dir="custom/voice-mate",
         wsl_restart_policy="ask",
@@ -266,6 +269,37 @@ def test_sound_rows_follow_their_toggles(ui: CompanionUi) -> None:
     assert other.volume.isEnabled() and not row.volume.isEnabled()
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="the light engine is for Windows")
+def test_the_light_engine_shows_nothing_of_the_large_one(ui: CompanionUi) -> None:
+    dialog = _open(ui)
+    general = dialog.general_page
+    large = (general.wsl_distro, general.engine_dir, general.wsl_restart_policy, general.stt_cpu_model)
+    assert all(widget.isVisibleTo(general) for widget in large) and not general.engine_hint.isVisibleTo(general)
+    _select_data(general.engine_mode, "light")
+    assert not any(widget.isVisibleTo(general) for widget in large)
+    assert general.engine_hint.isVisibleTo(general)
+    assert general.dictation_language.isEnabled()  # it chooses the model
+    assert "restarts" not in general.dictation_language.toolTip()
+    assert not dialog.voice_page.tts_engine.isEnabled()
+    _select_data(general.engine_mode, "wsl2")
+    assert all(widget.isVisibleTo(general) for widget in large)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the light engine is for Windows")
+def test_the_light_engine_stays_chosen_when_something_else_changes(
+    ui: CompanionUi, fake: FakeController, process_events: Callable[..., bool]
+) -> None:
+    fake.set_settings(replace(fake.settings(), engine_mode="light"))
+    process_events()
+    dialog = _open(ui)
+    assert dialog.general_page.engine_mode.currentData() == "light"
+    assert not dialog.apply_button.isEnabled()  # opening it changed nothing
+    _select_data(dialog.general_page.dictation_language, "es")
+    dialog.apply_button.click()
+    assert process_events(lambda: fake.settings().dictation_language == "es")
+    assert fake.settings().engine_mode == "light"
+
+
 def test_wsl_fields_follow_the_engine_mode(ui: CompanionUi) -> None:
     dialog = _open(ui)
     general = dialog.general_page
@@ -306,7 +340,7 @@ def test_dictation_language_is_loaded_and_saved(
 
 def test_dictation_hint_says_it_sets_claudes_language_and_gives_way_in_external_mode(ui: CompanionUi) -> None:
     general = _open(ui).general_page
-    _select_data(general.engine_mode, general.engine_mode.itemData(0))  # the mode that starts the engine
+    _select_data(general.engine_mode, MANAGED)
     assert general.dictation_language.isEnabled()
     assert "Claude's spoken answers" in general.dictation_hint.text()
     assert "restarts the engine" in general.dictation_language.toolTip()
@@ -316,14 +350,14 @@ def test_dictation_hint_says_it_sets_claudes_language_and_gives_way_in_external_
     assert "--transcription-language" in general.dictation_hint.text()
     assert "--output-lang" in general.dictation_hint.text()
     assert general.dictation_language.toolTip() == ""
-    _select_data(general.engine_mode, general.engine_mode.itemData(0))
+    _select_data(general.engine_mode, MANAGED)
     assert general.dictation_language.isEnabled()
     assert "Claude's spoken answers" in general.dictation_hint.text()
 
 
 def test_dictation_hint_does_not_claim_claudes_language_for_detect_automatically(ui: CompanionUi) -> None:
     general = _open(ui).general_page
-    _select_data(general.engine_mode, general.engine_mode.itemData(0))
+    _select_data(general.engine_mode, MANAGED)
     _select_data(general.dictation_language, "auto")
     assert "Claude's spoken answers" not in general.dictation_hint.text()
     assert "Claude's spoken answers" not in general.dictation_language.toolTip()
@@ -477,7 +511,7 @@ def test_a_failed_save_unlocks_the_pages_with_the_edits_kept(
 def test_volumes_off_the_slider_grid_are_not_edits(qapp: QApplication, process_events: Callable[..., bool]) -> None:
     cues = dict(CompanionSettings().cues)
     cues["start"] = CueSettings(volume=0.333)
-    fake = FakeController(settings=CompanionSettings(master_volume=0.555, cues=cues))
+    fake = FakeController(settings=CompanionSettings(engine_mode="wsl2", master_volume=0.555, cues=cues))
     companion = CompanionUi(fake, tray_available=False, exit_app=lambda: None)
     companion.bridge.attach()
     dialog = _open(companion)

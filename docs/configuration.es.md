@@ -159,7 +159,7 @@ Ubicación: en Windows `%APPDATA%\VoiceMate\companion.toml`; en Linux `${XDG_CON
 | `[[hotkeys]]` con `flow` y `chord` | `clipboard` = `ctrl+alt+v`, `claude_chat` = `ctrl+alt+a` | Ctrl, Alt, Mayús o Win con una tecla, o una tecla de función sola; F12 está reservada por Windows | Pestaña Atajos |
 | `[cues.<name>]` para `start`, `transcribing`, `ready`, `ai_ready`, `warning`, `error`, `answer` (hay una respuesta de otra conversación esperando) | `enabled = true`, `source = "preset"`, `preset = "classic"`, `file = ""`, `volume = 1.0` | `source`: `preset`, `file`; `preset`: `classic`, `soft`, `click`; `file`: un WAV PCM (de 8 o 16 bits) | Pestaña Sonidos |
 
-El cambio de idioma pregunta "¿Reiniciar VoiceMate?" ("Reiniciar ahora" o "Más tarde"); hasta el reinicio, la pestaña General muestra "Se aplica cuando VoiceMate se reinicie.".
+El idioma cambia al instante, en todas las ventanas y en el menú de la bandeja: nada se reinicia. Una ventana de Configuración con cambios que todavía no guardaste sigue en el idioma anterior hasta que la cierres.
 
 ### Idioma de dictado
 

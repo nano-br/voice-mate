@@ -121,7 +121,6 @@ Los mensajes del motor citados en esta guía están en inglés. El motor los imp
 | La transcripción es de 10 a 50 veces más lenta de lo esperado | El backend recurrió a la CPU | `make doctor` (PyTorch con GPU); en AMD, `rocminfo` debe listar la GPU |
 | Falló la compilación de CTranslate2-ROCm | Paquetes de desarrollo de ROCm incompletos, o (ROCm 7) una compilación que eligió gcc: "language hip not recognized" | `make doctor`; instala el HIP SDK de ROCm; `git pull` y `make configure` lo intentan de nuevo, ahora con el clang de ROCm. Mira [wsl2.md](wsl2.md#ctranslate2-rocm-faster-whisper-on-the-gpu-optional-best-quality) |
 | "Conv1D on GPU currently requires the cuDNN library" en el registro del motor, y falla la transcripción en la GPU AMD | Un CTranslate2-ROCm compilado sin MIOpen (el equivalente de AMD a cuDNN) en ROCm 7 | `git pull`, luego `make configure` y acepta de nuevo la compilación de CTranslate2-ROCm: ahora la compilación incluye MIOpen. Hasta entonces el motor recurre a openai-whisper (`ct2_rocm_ok = false`) |
-| El idioma de la interfaz no es el que elegiste | El idioma cambia tras un reinicio | Responde "Reiniciar ahora" en "¿Reiniciar VoiceMate?" |
 
 ## Antiguos scripts de atajos (sin el companion)
 

@@ -10,7 +10,8 @@ import pytest
 
 pytest.importorskip("PySide6")
 
-from PySide6.QtCore import QCoreApplication  # noqa: E402
+from PySide6.QtCore import QCoreApplication, QTranslator  # noqa: E402
+from PySide6.QtGui import QFont  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from app import i18n  # noqa: E402
@@ -267,6 +268,8 @@ def restore_app_font(qapp: QApplication) -> Iterator[None]:
     font = qapp.font()
     yield
     qapp.setFont(font)
+    for family in companion_main._NAMED_FONTS:
+        QFont.removeSubstitutions(family)
 
 
 def test_chinese_ui_adds_han_fonts_after_the_ui_font(
@@ -278,6 +281,7 @@ def test_chinese_ui_adds_han_fonts_after_the_ui_font(
     monkeypatch.setattr(companion_main, "active_language", lambda: "ru")
     companion_main.install_script_fonts(qapp)
     assert (qapp.font().families() or [qapp.font().family()]) == first
+    assert QFont.substitutes("Segoe UI Variable Text") == []
     monkeypatch.setattr(companion_main, "active_language", lambda: "zh_CN")
     companion_main.install_script_fonts(qapp)
     companion_main.install_script_fonts(qapp)  # idempotent
@@ -285,6 +289,9 @@ def test_chinese_ui_adds_han_fonts_after_the_ui_font(
     assert families[: len(first)] == first
     assert families[len(first) :] == list(companion_main._SCRIPT_FONTS["zh_CN"])
     assert "Microsoft YaHei UI" in families
+    # The live conversation and the dictation strip name their fonts themselves.
+    for family in companion_main._NAMED_FONTS:
+        assert len(QFont.substitutes(family)) == len(companion_main._SCRIPT_FONTS["zh_CN"])
 
 
 def test_qt_catalogs_cover_every_translated_ui_language() -> None:
@@ -327,41 +334,41 @@ def test_the_core_controller_is_imported_lazily() -> None:
     assert result.stdout.strip() == "False"
 
 
-def test_after_restart_waits_for_the_lock_instead_of_forwarding(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The instance that restarted us is quitting: never send it "show", take over once it exits."""
-    lock = _Lock(free_after=5)
-    replies = _Replies("ok")
-    started = _patch(monkeypatch, lock, replies)
-    assert companion_main.main(["--after-restart"]) == 7
-    assert replies.sent == []
-    assert lock.attempts == 6
-    assert started[0].after_restart and not started[0].autostart
-    assert lock.released
-
-
-def test_after_restart_gives_up_waiting_like_a_plain_launch(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The old instance never went away: show it, as any second launch does."""
-    monkeypatch.setattr(companion_main, "RESTART_WAIT_S", 0.0)
-    replies = _Replies("ok")
-    started = _patch(monkeypatch, _Lock(), replies)
-    assert companion_main.main(["--after-restart"]) == 0
-    assert [command for _name, command in replies.sent] == ["show"]
-    assert started == []
-
-
-def test_after_restart_is_hidden_from_the_help(capsys: pytest.CaptureFixture[str]) -> None:
-    with pytest.raises(SystemExit):
-        companion_main.parse_args(["--help"])
-    assert "--after-restart" not in capsys.readouterr().out
-    assert not companion_main.parse_args([]).after_restart
-
-
-def test_run_gives_the_ui_a_relauncher_with_the_launch_arguments(
-    monkeypatch: pytest.MonkeyPatch, qapp: QApplication
+def test_another_language_takes_the_place_of_the_one_before(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch, restore_app_font: None
 ) -> None:
+    """The catalog, the words of Qt and the fonts; what was installed for the other one goes away."""
+    installed: list[QTranslator] = []
+
+    def qt_translations(app: QApplication) -> QTranslator | None:
+        catalog = i18n.active_language()
+        if catalog == "en":
+            return None
+        translator = QTranslator(app)
+        app.installTranslator(translator)
+        installed.append(translator)
+        return translator
+
+    monkeypatch.setattr(companion_main, "set_language", lambda name: setattr(i18n, "_active_language", name))
+    monkeypatch.setattr(companion_main, "install_qt_translations", qt_translations)
+    removed: list[object] = []
+    monkeypatch.setattr(qapp, "removeTranslator", removed.append, raising=False)
+    speak = companion_main.language_speaker(qapp)
+    speak("es")
+    assert removed == []
+    speak("zh_CN")  # type: ignore[arg-type]
+    assert removed == installed[:1]
+    assert "Microsoft YaHei UI" in qapp.font().families()
+    speak("en")
+    assert removed == installed and len(installed) == 2
+    speak("ru")
+    assert removed == installed[:2]
+
+
+def test_the_ui_can_put_the_process_in_another_language(monkeypatch: pytest.MonkeyPatch, qapp: QApplication) -> None:
     from app.companion.ui.app import CompanionUi
 
-    relaunched: list[list[str]] = []
+    spoken: list[str] = []
     started: list[CompanionUi] = []
 
     class Server:
@@ -384,16 +391,17 @@ def test_run_gives_the_ui_a_relauncher_with_the_launch_arguments(
         started.append(self)
 
     monkeypatch.setattr(companion_main, "CommandServer", Server)
-    monkeypatch.setattr(companion_main, "_create_controller", lambda demo: FakeController())
-    monkeypatch.setattr(companion_main, "relaunch_companion", lambda args: relaunched.append(list(args)))
-    monkeypatch.setattr(companion_main.sys, "argv", ["VoiceMate.exe", "--autostart", "--demo"])
+    settings = CompanionSettings(language="es")
+    monkeypatch.setattr(companion_main, "_create_controller", lambda demo: FakeController(settings=settings))
+    monkeypatch.setattr(companion_main, "language_speaker", lambda app: spoken.append)
     monkeypatch.setattr(CompanionUi, "start", start)
     monkeypatch.setattr(qapp, "exec", lambda: 0)
     assert companion_main._run(qapp, companion_main.parse_args(["--autostart", "--demo"]), "-test") == 0
     (companion,) = started
-    assert companion._relaunch is not None
-    companion._relaunch()  # not restart_app(): that would quit the test's QApplication
-    assert relaunched == [["--autostart", "--demo"]]  # relaunch_argv drops --autostart itself
+    assert spoken == ["es"]  # before anything is written
+    companion.controller.apply_settings(CompanionSettings(language="ru"))
+    companion.settings_changed()
+    assert spoken == ["es", "ru"]
     companion.bridge.detach()
     companion.deleteLater()
 

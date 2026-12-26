@@ -44,6 +44,9 @@ class NotificationPresenter(QObject):
         if tray is not None:
             tray.message_clicked.connect(self.on_clicked)
 
+    def set_status_window(self, window: StatusWindow) -> None:
+        self._status_window = window
+
     @property
     def last_action(self) -> NotificationAction:
         return self._last_action

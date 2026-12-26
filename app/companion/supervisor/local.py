@@ -16,7 +16,7 @@ import sys
 import threading
 from pathlib import Path
 
-from app.companion.client import DaemonClient
+from app.companion.client import EngineApi
 from app.companion.dictation import EngineLanguage
 from app.companion.paths import home_dir
 from app.companion.stt import EngineStt
@@ -96,7 +96,7 @@ class LocalBackend:
             process = self._process
         return process if process is not None and process.running() else None
 
-    def stop(self, client: DaemonClient | None, reason: ShutdownReason) -> None:
+    def stop(self, client: EngineApi | None, reason: ShutdownReason) -> None:
         process = self.owned()
         if process is not None:
             stop_gracefully(process, client, reason)

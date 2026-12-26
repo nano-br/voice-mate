@@ -25,6 +25,9 @@ instead, so a fresh install speaks with nothing set up. A voice id starting with
 `LOCAL_VOICE_PREFIX` belongs to it; the other ids are the engine's, and each side ignores the
 other's (it speaks with its own default voice).
 
+While `silent()` is true there is no voice and nobody expects one: the lines stay written, and no
+reason is told.
+
 One worker thread; every public method returns quickly and may be called from any thread.
 Standard library only (no Qt, no numpy).
 """
@@ -246,11 +249,13 @@ class EngineVoice:
         fallback: Callable[[str, str], None] = lambda _text, _language: None,
         hold: Callable[[], bool] = lambda: False,
         local: ClientFactory = lambda: None,
+        silent: Callable[[], bool] = lambda: False,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._client_factory = client
         self._local = local
+        self._silent = silent
         self._output_factory = output
         self._voice = voice
         self._fallback = fallback
@@ -477,6 +482,8 @@ class EngineVoice:
                 if self._current(item):
                     log.info("voice: the test line failed: %s", exc.detail)
                     self._report(explain(exc))
+            return
+        if self._silent():
             return
         if self._clock() >= self._down_until:
             error = self._say_on_engine(item)

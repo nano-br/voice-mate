@@ -38,7 +38,7 @@ from typing import Any, Final, Protocol
 
 from app.companion.assistant.contract import PortListener, PortStatus
 from app.companion.assistant.login import is_login_failure
-from app.companion.assistant.mcp_server import McpServer
+from app.companion.assistant.mcp_server import McpServer, answer_request, refuse_request
 from app.companion.assistant.session_reader import LiveSession, find_session_file, live_sessions, pid_alive
 from app.companion.contract import AssistantEffort, AssistantModel, AssistantPermission, AssistantSettings
 
@@ -50,8 +50,13 @@ FIRST_PROMPT: Final = "/voicemate-assistant"
 REMOTE_CONTROL_REQUEST_ID: Final = "voicemate-remote-control"
 INITIALIZE_REQUEST_ID: Final = "voicemate-initialize"
 SET_MODEL_REQUEST_PREFIX: Final = "voicemate-set-model-"
-STOP_WAIT_S: Final = 4.0
+STOP_WAIT_S: Final = 4.0  # for a turn under way to be written down
+# With nothing under way everything is on the disk already, and the hooks for the end of a session
+# start at once. Left alone, the process then says goodbye to each of the person's MCP servers, 7 s on
+# a real machine, while they wait for the program to close.
+IDLE_STOP_WAIT_S: Final = 1.0
 KILL_WAIT_S: Final = 2.0
+READER_WAIT_S: Final = 0.3  # a server it left behind may hold its output open for longer
 OWNER_WAIT_S: Final = 5.0  # for the process that had the session before to finish ending
 TAIL_LINES: Final = 8  # last non-JSON output lines kept for the log when the child dies
 # The CLI aliases of the three models (the CLI picks the current version of each).
@@ -359,6 +364,7 @@ class OwnSessionPort:
         self._reader: threading.Thread | None = None
         self._stopping = False
         self._pending_turns = 0
+        self._answering = False  # a turn is being written, whoever asked: it may come from the person's phone
         self._record: SessionRecord | None = None
         self._remote_requested = False
         self._tail: deque[str] = deque(maxlen=TAIL_LINES)
@@ -408,6 +414,7 @@ class OwnSessionPort:
             self._child = child
             self._record = SessionRecord(session_id, "", str(self._cwd)) if session_id else None
             self._pending_turns = 1 if self._first_prompt is not None else 0
+            self._answering = False
             self._remote_requested = False
             self._status = PortStatus(state="starting", session_id=session_id, remote="pending")
             reader = threading.Thread(target=self._read_loop, args=(child,), name="assistant-reader", daemon=True)
@@ -459,16 +466,17 @@ class OwnSessionPort:
     def stop(self) -> None:
         with self._lock:
             child, reader = self._child, self._reader
+            under_way = self._answering or self._pending_turns > 0 or self._status.state in ("starting", "busy")
             self._stopping = True
         if child is None:
             return
         child.close_stdin()
-        if child.wait(STOP_WAIT_S) is None:
+        if child.wait(STOP_WAIT_S if under_way else IDLE_STOP_WAIT_S) is None:
             log.info("assistant: the process did not end after stdin closed, killing it")
             child.kill()
             child.wait(KILL_WAIT_S)
         if reader is not None and reader is not threading.current_thread():
-            reader.join(KILL_WAIT_S)
+            reader.join(READER_WAIT_S)
         with self._lock:
             self._child = None
             self._reader = None
@@ -535,6 +543,8 @@ class OwnSessionPort:
 
     def _read_loop(self, child: Child) -> None:
         while (line := child.read_line()) is not None:
+            if self._child is not child:
+                return  # stopped, and another may run in its place by now
             self._handle_line(line.strip())
         code = child.wait(KILL_WAIT_S)
         with self._lock:
@@ -569,7 +579,10 @@ class OwnSessionPort:
             self._on_control_response(event)
         elif kind == "control_request":
             self._on_control_request(event)
+        elif kind in ("assistant", "user"):
+            self._answering = True
         elif kind == "result":
+            self._answering = False
             self._on_result(event)
         elif kind == "system" and event.get("subtype") == "bridge_state":
             log.info("assistant: bridge_state %s", event.get("state"))
@@ -592,46 +605,13 @@ class OwnSessionPort:
             return
         if request.get("subtype") != "mcp_message":
             log.info("assistant: refusing control request %s", request.get("subtype"))
-            self._respond_error(request_id, f"unsupported control request: {request.get('subtype')}")
+            self._write(refuse_request(request_id, f"unsupported control request: {request.get('subtype')}"))
             return
-        threading.Thread(target=self._answer_mcp, args=(request_id, request), name="assistant-mcp", daemon=True).start()
-
-    def _answer_mcp(self, request_id: str, request: dict[str, Any]) -> None:
-        name, message = request.get("server_name"), request.get("message")
-        if not isinstance(message, dict):
-            self._respond_error(request_id, "missing message for the MCP request")
-            return
-        server = self._mcp.get(name) if isinstance(name, str) else None
-        reply: dict[str, Any] | None
-        if server is None:
-            reply = {
-                "jsonrpc": "2.0",
-                "id": message.get("id"),
-                "error": {"code": -32601, "message": f"no server {name!r}"},
-            }
-        else:
-            try:
-                reply = server.handle(message)
-            except Exception as exc:  # noqa: BLE001 - always answer, the CLI waits for it
-                log.exception("assistant: MCP server %s failed", name)
-                reply = {"jsonrpc": "2.0", "id": message.get("id"), "error": {"code": -32603, "message": str(exc)}}
-        # A notification gets no JSON-RPC reply, but the control request still needs an answer.
-        mcp_response = reply if reply is not None else {"jsonrpc": "2.0", "result": {}}
-        self._write(
-            {
-                "type": "control_response",
-                "response": {
-                    "subtype": "success",
-                    "request_id": request_id,
-                    "response": {"mcp_response": mcp_response},
-                },
-            }
-        )
-
-    def _respond_error(self, request_id: str, error: str) -> None:
-        self._write(
-            {"type": "control_response", "response": {"subtype": "error", "request_id": request_id, "error": error}}
-        )
+        threading.Thread(
+            target=lambda: self._write(answer_request(self._mcp, request_id, request)),
+            name="assistant-mcp",
+            daemon=True,
+        ).start()
 
     def _on_initialized(self, event: dict[str, object]) -> None:
         response = event.get("response")
