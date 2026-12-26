@@ -3,10 +3,11 @@
 struct Eye {
     vec4 ball[3];   // from the ray of a pixel to one through a ball of radius 1, row by row, and where that one starts
     vec4 ahead;     // where it looks; the size of the pupil
-    vec4 across;    // to its side; -1 for the right eye
+    vec4 across;    // to its side; 1 for the left one, -1 for the right one
     vec4 above;     // and above; its radius in pixels
-    vec4 lights[3];  // from a place on the ball to where the lights see it; and where the window is, and how far aside
-    vec4 lids[3];   // to where the lids see it: to the corner, up and ahead
+    vec4 window;    // where the light comes from, as it sees that: to its side and above, 1 long
+    vec4 lids[3];   // from a place on the ball to where the lids see it: to the corner, up and ahead, row by row; and
+                    // the place where the light is seen on it
     vec4 at;        // its middle in the picture, half the size of what is drawn, how far away it is
     vec4 upper[8];  // how high the edge of the upper lid is, from one corner to the other, in radians
     vec4 lower[8];

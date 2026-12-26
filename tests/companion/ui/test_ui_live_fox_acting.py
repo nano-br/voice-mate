@@ -38,19 +38,26 @@ def _assert_within_limits(pose: Pose, face: Face) -> None:
     assert pose.y >= -0.01
     assert -0.1 <= pose.squash <= 0.045 and pose.y < 0.13  # its ears stay in its window
     assert -0.16 <= pose.head_pitch <= 0.20
-    assert -0.22 <= pose.head_yaw <= 0.22
+    assert abs(_turned(pose)) <= 0.22 + 1e-9
     assert abs(pose.chest_pitch) <= 0.20 and abs(pose.chest_yaw) <= 0.12 and abs(pose.chest_roll) <= 0.12
     assert -1.25 <= pose.ear_l <= 1.35 and -1.25 <= pose.ear_r <= 1.35
     for reach in (pose.arm_l, pose.arm_r):
         assert abs(reach.elbow) < 0.6 and abs(reach.wrist) < 0.9
         assert max(abs(way) for way in reach.paw) < 0.2
-    assert 0 <= face.open <= 1 and 0 <= face.wide <= 1 and 0 <= face.tongue <= 1
+    assert 0 <= face.open <= 1 and -1 <= face.wide <= 1 and 0 <= face.tongue <= 1  # under nothing, it is round
     assert -1 <= face.puff <= 1 and -0.2 <= face.stretch <= 1 and 0 <= face.lift <= 1
     assert 0 <= face.press <= 1 and 0 <= face.swell <= 1.25 and max(face.brow_l, face.brow_r) <= 1.6
     assert 0 <= face.pupil <= 1
     for upper, lower in ((face.upper_l, face.lower_l), (face.upper_r, face.lower_r)):
-        assert -0.4 <= upper <= 1.24 and -1.04 <= lower <= upper
+        assert -0.4 <= upper and -1.01 <= lower <= upper
+        # However wide it opens them, the upper one goes only so far over what it looks at: what stares is not alive.
+        assert upper <= acting._HIGHEST + 0.60 * face.gaze_y + 1e-6
     assert abs(face.gaze_x) <= 0.5 and -0.4 <= face.gaze_y <= 0.34
+
+
+def _turned(pose: Pose) -> float:
+    """How far its head is turned away from the person: it always holds it a little aside, so as to look ahead."""
+    return pose.head_yaw - acting._AHEAD
 
 
 def _shut(face: Face) -> bool:
@@ -141,7 +148,7 @@ REACH = (-0.70, 0.49)  # to its right and to its left, as far as it was photogra
 
 
 def _yaw(pose: Pose) -> float:
-    return pose.chest_yaw + pose.head_yaw
+    return pose.chest_yaw + _turned(pose)
 
 
 def _that_turns(act: Act = "idle", seed: int = 0) -> Actor:
@@ -184,7 +191,7 @@ def test_the_head_never_turns_farther_than_it_was_photographed(act: Act) -> None
 def test_without_other_photographs_it_moves_as_far_as_the_front_allows() -> None:
     actor = Actor()
     actor.show(1.0, 0.0, 3.0)
-    assert all(abs(pose.head_yaw) <= 0.22 and abs(pose.chest_yaw) <= 0.12 for pose, _face in _run(actor, 3))
+    assert all(abs(_turned(pose)) <= 0.22 and abs(pose.chest_yaw) <= 0.12 for pose, _face in _run(actor, 3))
 
 
 @pytest.mark.parametrize("act", ["speaking", "listening"])
@@ -219,7 +226,7 @@ def test_from_the_side_a_round_sound_is_the_same_jaw_and_the_same_cheeks() -> No
     _pose, front = _after(actor, 1.0)
     actor.show(1.0, 0.0, 2.0)
     pose, side = _after(actor, 1.6)
-    assert pose.aside and front.wide == side.wide == 0
+    assert pose.aside and front.wide < -0.8 and side.wide == pytest.approx(front.wide, abs=0.02)
     assert front.open > 0.65 and front.puff > 0.55
     assert (side.open, side.puff) == (pytest.approx(front.open, abs=0.02), pytest.approx(front.puff, abs=0.02))
 
@@ -270,7 +277,7 @@ def test_a_resting_fox_keeps_its_eyes_closed(act: Act) -> None:
 def test_it_looks_towards_what_it_is_shown() -> None:
     left, right = Actor(), Actor()
     left.focus, right.focus = (-1.0, 0.0), (1.0, 0.0)
-    assert _after(left, 1.5)[0].head_yaw < -0.1 < 0.1 < _after(right, 1.5)[0].head_yaw
+    assert _turned(_after(left, 1.5)[0]) < -0.1 < 0.1 < _turned(_after(right, 1.5)[0])
 
 
 def test_the_eyes_get_there_before_the_head_and_the_brow_of_that_side_goes_up() -> None:
@@ -278,9 +285,9 @@ def test_the_eyes_get_there_before_the_head_and_the_brow_of_that_side_goes_up() 
     _after(actor, 1.0)
     actor.focus = (1.0, 0.0)
     pose, early = _after(actor, 0.12)
-    assert early.gaze_x > 0.3 > 0.15 > pose.head_yaw
+    assert early.gaze_x > 0.3 > 0.15 > _turned(pose)
     pose, late = _after(actor, 1.5)
-    assert 0.1 < late.gaze_x < early.gaze_x and pose.head_yaw > 0.1
+    assert 0.1 < late.gaze_x < early.gaze_x and _turned(pose) > 0.1
     assert late.brow_l > late.brow_r + 0.3
 
 
@@ -288,7 +295,7 @@ def test_the_chest_gives_way_to_a_turning_head_and_later() -> None:
     actor = Actor()
     actor.focus = (1.0, 0.0)
     pose, _face = _after(actor, 0.15)
-    assert pose.chest_yaw < 0.3 * pose.head_yaw
+    assert pose.chest_yaw < 0.3 * _turned(pose)
     pose, _face = _after(actor, 1.5)
     assert pose.chest_yaw > 0.02
 
@@ -297,13 +304,13 @@ def test_it_keeps_looking_at_the_person_while_its_head_moves() -> None:
     actor = Actor(act="listening")
     actor.focus = (0.0, 0.0)
     for pose, face in _run(actor, 12):
-        assert abs(face.gaze_x + pose.head_yaw) < 0.12
+        assert abs(face.gaze_x + _turned(pose)) < 0.12
 
 
 def test_who_speaks_looks_away_for_a_moment_now_and_then_but_not_for_long() -> None:
     actor = Actor(act="speaking")
     actor.focus = (0.0, 0.0)
-    away = [abs(face.gaze_x + pose.head_yaw) > 0.15 for pose, face in _talk(actor, 40)]
+    away = [abs(face.gaze_x + _turned(pose)) > 0.15 for pose, face in _talk(actor, 40)]
     assert 0.03 < sum(away) / len(away) < 0.35
 
 
@@ -325,6 +332,19 @@ def test_the_lids_follow_the_gaze_and_meet_in_an_arch_when_it_laughs() -> None:
     laughing.play("hop")
     assert asleep.upper_l == pytest.approx(-0.4, abs=0.02)
     assert _after(laughing, 0.7)[1].upper_l > 0.10
+
+
+def test_only_a_happy_mood_lifts_the_lower_lid_and_never_past_a_third_of_the_eye() -> None:
+    lids = {}
+    for mood in ("", "happy"):
+        actor = Actor(seed=9, act="speaking")
+        actor.mood = mood
+        frames = [face for _pose, face in _talk(actor, 4.0)]
+        lids[mood] = tuple(
+            sorted(getattr(face, name) for face in frames)[len(frames) // 2] for name in ("upper_l", "lower_l")
+        )
+    (upper, lower), (_, happy) = lids[""], lids["happy"]
+    assert abs(lower - Face().lower_l) < 0.05 < 0.3 < happy - lower <= (upper - lower) / 3 + 0.03
 
 
 # --- its mouth and its voice ------------------------------------------------------------------------
@@ -365,7 +385,7 @@ def test_a_round_sound_fills_the_cheeks_and_a_broad_one_goes_a_little_wide() -> 
         actor = Actor(act="speaking")
         actor.mouth = mouth
         faces[name] = _after(actor, 0.4)[1]
-    assert faces["o"].wide == 0 and faces["o"].open > 0.6 and faces["o"].puff > 0.55
+    assert faces["o"].wide < -0.8 and faces["o"].open > 0.6 and faces["o"].puff > 0.55
     assert 0.2 < faces["i"].wide < 0.3 and faces["i"].puff < 0.05  # a canine jaw has no lips to make the sound with
 
 
@@ -376,7 +396,8 @@ def test_a_soft_o_gets_the_jaw_and_the_cheeks_of_a_whole_one() -> None:
         actor.mouth = (0.4, 0.0, rounded, 0.0, 0.0, 0.0)
         faces.append(_after(actor, 0.5)[1])
     soft, whole = faces
-    assert soft.open > 0.5 and soft.puff > 0.6 and soft.wide == 0
+    assert soft.open > 0.5 and soft.puff > 0.6 and soft.wide < -0.8
+    assert soft.wide == pytest.approx(whole.wide, abs=0.01)
     assert (soft.open, soft.puff) == (pytest.approx(whole.open, abs=0.01), pytest.approx(whole.puff, abs=0.01))
 
 
@@ -387,20 +408,21 @@ def test_the_mouth_glides_from_a_broad_sound_to_a_round_one() -> None:
     actor.mouth = (0.4, 0.0, 1.0, 0.0, 0.0, 0.0)
     faces = [before, *(face for _pose, face in _run(actor, 0.4))]
     wides, puffs = [face.wide for face in faces], [face.puff for face in faces]
-    assert max(a - b for a, b in itertools.pairwise(wides)) < 0.05  # a fifth of the way in one frame, at most
+    way = wides[0] - wides[-1]
+    assert max(a - b for a, b in itertools.pairwise(wides)) < 0.21 * way  # a fifth of it in one frame, at most
     assert max(b - a for a, b in itertools.pairwise(puffs)) < 0.14
-    assert wides[10] < 0.05 and puffs[10] > 0.55  # and still in time for a short one
-    assert wides[-1] < 0.01 and puffs[-1] > 0.6
+    assert wides[10] < -0.8 and puffs[10] > 0.55  # and still in time for a short one
+    assert wides[0] > 0.2 and wides[-1] < -0.85 and puffs[-1] > 0.6
 
 
 def test_a_round_sound_opens_far_enough_to_show_the_tongue_however_little_there_is_to_it() -> None:
     actor = Actor(act="speaking")
     actor.mouth = (0.08, 0.0, 0.6, 0.0, 0.0, 0.0)
     little = _after(actor, 0.5)[1]
-    assert 0.32 < little.open < 0.38 and little.puff > 0.6 and little.wide == 0
+    assert 0.32 < little.open < 0.38 and little.puff > 0.6 and little.wide < -0.8
     actor.mouth = (0.40, 0.0, 0.6, 0.0, 0.0, 0.0)
     whole = _after(actor, 0.5)[1]
-    assert whole.open > 0.5 and whole.wide == 0
+    assert whole.open > 0.5 and whole.wide < -0.8
     actor.mouth = (0.08, 0.0, 0.6, 0.0, 0.0, 1.0)
     assert _after(actor, 3 * FRAME_S)[1].open == 0  # but not while the lips have to meet
 
@@ -418,16 +440,20 @@ def test_a_round_sound_is_an_open_jaw_in_every_mood(mood: Mood) -> None:
         assert face.open > least and face.puff > 0.5, (sound, face.open, face.puff)
 
 
-@pytest.mark.parametrize(("sound", "fuller"), [(0.08, 0.0), (0.25, 0.34), (0.45, 0.73), (1.0, 0.73)])
-def test_a_sound_is_round_or_it_is_not(sound: float, fuller: float) -> None:
-    """Told by how much fuller the cheeks are than for the same sound that is not round at all."""
+@pytest.mark.parametrize(
+    ("sound", "fuller", "rounder"), [(0.08, 0.0, 0.0), (0.25, 0.34, 0.40), (0.45, 0.73, 0.88), (1.0, 0.73, 0.88)]
+)
+def test_a_sound_is_round_or_it_is_not(sound: float, fuller: float, rounder: float) -> None:
+    """Told by how much fuller the cheeks are, and how much farther forward the corners, than for the same sound that is
+    not round at all."""
     faces = []
     for rounded in (0.0, sound):
         actor = Actor(act="speaking")
         actor.mouth = (0.4, 0.0, rounded, 0.0, 0.0, 0.0)
         faces.append(_after(actor, 0.5)[1])
     plain, said = faces
-    assert said.puff - plain.puff == pytest.approx(fuller, abs=0.04) and said.wide == 0
+    assert said.puff - plain.puff == pytest.approx(fuller, abs=0.04)
+    assert plain.wide - said.wide == pytest.approx(rounder, abs=0.04)
 
 
 @pytest.mark.parametrize("pressed", [0.5, 1.0])
@@ -491,7 +517,9 @@ def test_a_broad_sound_pushes_the_cheeks_up_and_a_mouth_that_opens_lifts_the_nos
         actor.mouth = mouth
         faces.append(_after(actor, 0.6)[1])
     shut, broad, opened = faces
-    assert broad.cheeks > shut.cheeks + 0.4 and broad.lower_l > shut.lower_l + 0.04
+    assert broad.cheeks > shut.cheeks + 0.4
+    for face in (broad, opened):  # the words never move the lower lid
+        assert (face.lower_l, face.lower_r) == (pytest.approx(shut.lower_l), pytest.approx(shut.lower_r))
     assert opened.lift > 0.8 > 0.05 > shut.lift
 
 
@@ -503,7 +531,8 @@ def test_a_round_sound_fills_the_cheeks_after_the_jaw_and_a_broad_one_does_not()
         actor.mouth = mouth
         faces.append([face for _pose, face in _run(actor, 0.5)])
     rounded, broad = faces
-    assert rounded[-1].puff > 0.55 and max(face.wide for face in rounded) == 0
+    assert rounded[-1].puff > 0.55 and rounded[-1].wide < -0.8 and max(face.wide for face in rounded) <= 0
+    assert min(face.wide for face in broad) >= 0
     assert max(face.puff for face in broad) < 0.05
     opens = next(i for i, face in enumerate(rounded) if face.open > 0.4)
     assert rounded[opens].puff < 0.3  # they weigh more than the jaw
@@ -511,16 +540,35 @@ def test_a_round_sound_fills_the_cheeks_after_the_jaw_and_a_broad_one_does_not()
 
 @pytest.mark.parametrize("mood", get_args(Mood))
 def test_no_sound_and_no_mood_gives_it_the_lips_of_a_person(mood: Mood) -> None:
-    """It has the mouth of a canine: a jaw, cheeks and a tongue. No pout, and no corners drawn in for a round mouth."""
+    """It has the mouth of a canine: a jaw, cheeks and a tongue. No pout: for a round mouth the corners only come forward,
+    and never farther than for a whole "o". Only the "oh" of a surprise is all of that."""
     assert "pout" not in {field.name for field in dataclasses.fields(Face)}
     actor = Actor(seed=2, act="speaking")
     actor.mood = mood
     actor.level = 1.0
     steps = (-1.0, -0.5, 0.0, 0.5, 1.0)
+    least = -1.0 if mood == "surprised" else -acting._FORWARD
     for opened, wide, rounded in itertools.product(steps, steps, steps):
         actor.mouth = (opened, wide, rounded, 0.0, 0.0, 0.0)
         for _pose, face in _run(actor, 0.1):
-            assert face.wide >= 0, (opened, wide, rounded, face.wide)
+            assert least - 1e-6 <= face.wide <= 1, (opened, wide, rounded, face.wide)
+
+
+def test_the_paw_on_its_heart_stays_under_the_chin_while_it_speaks_fondly(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Never higher than the place that was agreed on: so much under where the heart alone would have it."""
+
+    def heights() -> list[float]:
+        actor = Actor(seed=1, act="speaking")
+        actor.mood = "sorry"
+        _after(actor, 0.8)
+        return [pose.arm_l.paw[1] for pose, _face in _talk(actor, 0.8) if abs(pose.arm_l.way - 3.0) < 0.2]
+
+    under = acting._UNDER_THE_CHIN
+    lowered = heights()
+    monkeypatch.setattr(acting, "_UNDER_THE_CHIN", 0.0)
+    on_the_heart = heights()
+    assert under >= 0.08 and len(lowered) > 20
+    assert max(lowered) < max(on_the_heart) - 0.8 * under
 
 
 def test_the_cheeks_fill_with_pressed_lips() -> None:
@@ -765,7 +813,7 @@ def test_a_surprise_ducks_and_then_flies_up() -> None:
     assert max(pose.y for pose, _face in ducks) < 0.02 < 0.03 < max(pose.y for pose, _face in flies)
     assert min(pose.head_pitch for pose, _face in flies) < max(pose.head_pitch for pose, _face in ducks) - 0.02
     assert min(pose.chest_pitch for pose, _face in flies) < before.chest_pitch - 0.1
-    assert frames[-1][1].swell > 0.8 and frames[-1][1].brow_l > 1.2
+    assert frames[-1][1].swell > 0.5 and frames[-1][1].brow_l > 1.2
 
 
 def test_a_fright_takes_its_breath_away_for_a_while() -> None:
@@ -798,7 +846,7 @@ def test_out_of_joy_it_squeezes_its_eyes_on_a_strong_word() -> None:
         faces = [face for _pose, face in _run(actor, 0.35)]
         return before.upper_l - before.lower_l - min(face.upper_l - face.lower_l for face in faces)
 
-    assert narrow("happy") > narrow("proud") + 0.15
+    assert narrow("happy") > narrow("proud") + 0.08
 
 
 def test_a_surprise_keeps_its_eyes_wide_through_the_words() -> None:
@@ -808,7 +856,7 @@ def test_a_surprise_keeps_its_eyes_wide_through_the_words() -> None:
         _after(actor, blinks * FRAME_S - 0.8)  # it was about to blink
         actor.mood = "surprised"
         _after(actor, 0.4)
-        assert min(face.upper_l - face.lower_l for _pose, face in _run(actor, 1.1)) > 1.7, seed
+        assert min(face.upper_l - face.lower_l for _pose, face in _run(actor, 1.1)) > 1.6, seed
 
 
 def test_nobody_stays_surprised() -> None:
@@ -824,7 +872,7 @@ def test_a_surprise_leaves_the_mouth_open_for_a_moment_just_as_it_was_photograph
     actor = Actor(act=act)
     actor.mood = "surprised"
     face = _after(actor, 0.7)[1]
-    assert (face.open, face.wide) == (pytest.approx(0.62, abs=0.01), 0)  # the jaw alone: its lips make no "oh"
+    assert face.open == pytest.approx(0.62, abs=0.01) and face.wide < -0.85  # the jaw, and a round "oh"
     assert _after(actor, 1.5)[1].open == 0
 
 
@@ -843,8 +891,9 @@ def test_a_surprise_is_no_joy() -> None:
         actor.mood = mood
     (drawn_back, amazed), (_leaning, glad) = (_after(actor, 0.7) for actor in actors)
     assert amazed.smile < -0.1 < 0.3 < glad.smile
-    assert amazed.upper_l > glad.upper_l + 0.2 and abs(amazed.pupil - glad.pupil) < 0.15  # the same dark eyes
-    assert amazed.swell > 0.8 > 0.1 > glad.swell
+    assert amazed.upper_l > glad.upper_l + 0.1 and abs(amazed.pupil - glad.pupil) < 0.15  # the same eyes
+    assert amazed.upper_l - amazed.lower_l > glad.upper_l - glad.lower_l + 0.25
+    assert amazed.swell > 0.5 > 0.1 > glad.swell
     assert drawn_back.chest_pitch < -0.06 and drawn_back.arm_l.way > 2.5  # with a paw on its heart
 
 
@@ -855,7 +904,8 @@ def test_the_words_of_a_surprise_get_the_mouth() -> None:
         _after(actor, 0.3)
     saying.level, saying.mouth = 0.5, (0.2, 1.0, 0.0, 0.0, 0.0, 0.0)
     gasps, says = _after(gasping, 0.3)[1], _after(saying, 0.3)[1]
-    assert says.open < 0.3 < 0.6 < gasps.open and says.wide > 0.08 > gasps.wide == 0
+    assert says.open < 0.3 < 0.6 < gasps.open
+    assert gasps.wide < -0.8 and says.wide > gasps.wide + 0.08  # an "oh", and then the shape of what it says
 
 
 def test_nobody_smiles_before_they_know_what_surprised_them() -> None:

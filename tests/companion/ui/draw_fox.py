@@ -32,10 +32,13 @@ from app.companion.ui.live.fox.skeleton import Pose  # noqa: E402
 NO_DEVICE = 77  # what it ends with where there is none of that kind
 SIDE = 160
 SHUT = Face(upper_l=-0.4, upper_r=-0.4, lower_l=-0.4, lower_r=-0.4)
+SPEAKS = Face(open=0.8, stretch=1.0, lift=0.7)
 SCENES = {
     "front": (Pose(), Face()),
     "back": (Pose(yaw=math.pi), Face()),
     "asleep": (Pose(), SHUT),
+    "speaking": (Pose(), SPEAKS),
+    "aside": (Pose(yaw=1.4), SPEAKS),
 }
 
 
@@ -48,24 +51,28 @@ def draw(control: QQuickRenderControl, folder: Path) -> None:
     passes = target.newCompatibleRenderPassDescriptor()
     target.setRenderPassDescriptor(passes)
     assert target.create()
-    coat = Coat(fur)
-    brush = Brush(device, coat)
     view = framed(fur.camera, fur.photo, SIDE, SIDE)
-    for name, (pose, face) in SCENES.items():
-        for _again in range(2):  # the second time nothing is new to the card
-            control.beginFrame()
-            cb = control.commandBuffer()
-            brush.paint(cb, target, coat.take(pose, face, view, Light((0.2, 0.2, 0.2), 1.0)))
-            result, batch = QRhiReadbackResult(), device.nextResourceUpdateBatch()
-            batch.readBackTexture(QRhiReadbackDescription(texture), result)
-            cb.resourceUpdate(batch)
-            control.endFrame()
-        shown = bytes(result.data.data())
-        image = QImage(shown, SIDE, SIDE, 4 * SIDE, QImage.Format.Format_RGBA8888_Premultiplied)
-        if device.isYUpInFramebuffer():
-            image = image.flipped(Qt.Orientation.Vertical)
-        assert image.save(str(folder / f"{name}.png"))
-    brush.release()
+    # One after the other, as in the app; and one of them again with a brush that never painted anything else.
+    for scenes in (SCENES, {"alone": SCENES["aside"]}):
+        coat = Coat(fur)
+        brush = Brush(device, coat)
+        for name, (pose, face) in scenes.items():
+            for _again in range(
+                4
+            ):  # nothing is new to the card any more, and the order of the tufts is that of this one
+                control.beginFrame()
+                cb = control.commandBuffer()
+                brush.paint(cb, target, coat.take(pose, face, view, Light((0.2, 0.2, 0.2), 1.0)))
+                result, batch = QRhiReadbackResult(), device.nextResourceUpdateBatch()
+                batch.readBackTexture(QRhiReadbackDescription(texture), result)
+                cb.resourceUpdate(batch)
+                control.endFrame()
+            shown = bytes(result.data.data())
+            image = QImage(shown, SIDE, SIDE, 4 * SIDE, QImage.Format.Format_RGBA8888_Premultiplied)
+            if device.isYUpInFramebuffer():
+                image = image.flipped(Qt.Orientation.Vertical)
+            assert image.save(str(folder / f"{name}.png"))
+        brush.release()
     for resource in (target, passes, texture):
         resource.destroy()
 

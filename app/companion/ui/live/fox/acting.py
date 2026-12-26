@@ -35,8 +35,11 @@ _SPOKEN: Final = 0.92  # how far the loudest sound opens it: all the way is for 
 # when the jaw is on its way to the next. Lips that have to meet are the quickest: two or three frames.
 _FLESH: Final = (8.0, 4.4, 4.4, 9.0, 9.0, 13.0)  # open, wide, round, tongue, teeth, press
 # The edges of the eyelids, in radians above the middle of the ball.
-_UPPER: Final = 0.90
+# Awake, all of the iris is in sight: a lid that hangs over it, however little, takes the charm out of a face.
+_UPPER: Final = 1.06
 _LOWER: Final = -0.90
+_HIGHEST: Final = 1.24  # however wide it opens them: with a ring of white all around the iris, it would stare
+_LOWEST: Final = -0.95
 _MEET: Final = -0.40  # where they meet when it sleeps: low, so that the lashes hang like a smile
 _MEET_HAPPY: Final = 0.28  # and when it laughs: an arch
 _LOOK: Final = (0.52, 0.40)  # radians for a gaze of 1, to the side and up; the head takes a part of it
@@ -52,6 +55,8 @@ _NOD: Final = 0.11
 # How much of a broad sound is seen in the mouth. The rest of it is in the cheeks: a muzzle has a jaw and no lips that
 # could make the shape of a sound, and one that tries looks like a person in a mask.
 _BREADTH: Final = 0.25
+_FORWARD: Final = 0.88  # and how far forward a round one takes its corners
+_OPENS_AN_OH: Final = 0.35  # how much of the "oh" of a surprise a broad sound takes away
 
 # Where every channel rests.
 _REST: Final[Mapping[str, float]] = {
@@ -95,7 +100,7 @@ _REST: Final[Mapping[str, float]] = {
     "squint": 0,
     "gaze_x": 0,
     "gaze_y": 0,
-    "pupil": 0.54,
+    "pupil": 0.47,
     "smile": 0.25,
     "open": 0,
     "puff": 0,
@@ -160,6 +165,7 @@ _HALF_OPEN: Final = -3.0
 _ON_THE_BELLY: Final = 2.0  # these three only the left one
 _ON_THE_HEART: Final = 3.0
 _AT_THE_CHIN: Final = 5.0
+_UNDER_THE_CHIN: Final = 0.10  # so much lower is the paw on the heart while it speaks
 _RAISED: Final = 5.0  # and these two the right one: up beside the head with its palm out, as if to say "wait"
 _WAVING: Final = 6.0  # and the outer end of a wave
 _SWING: Final = 1.0  # so many places further is the inner end, where it stands upright beside the cheek
@@ -182,7 +188,7 @@ _STANCES: Final[Mapping[Act, tuple[Mapping[str, float], ...]]] = {
             "brow_l": 0.9,
             "swell": 0.25,
             "plead": 0.35,
-            "pupil": 0.63,
+            "pupil": 0.61,
             "smile": 0.2,
             "tail_wag": 0.10,
         },
@@ -195,7 +201,7 @@ _STANCES: Final[Mapping[Act, tuple[Mapping[str, float], ...]]] = {
             "brow_r": 0.9,
             "swell": 0.25,
             "plead": 0.35,
-            "pupil": 0.63,
+            "pupil": 0.61,
             "smile": 0.25,
             "tail_wag": 0.10,
             "way_l": _ON_THE_BELLY,
@@ -209,7 +215,7 @@ _STANCES: Final[Mapping[Act, tuple[Mapping[str, float], ...]]] = {
             "brow_r": 0.7,
             "swell": 0.25,
             "plead": 0.2,
-            "pupil": 0.65,
+            "pupil": 0.63,
             "smile": 0.3,
             "tail_wag": 0.12,
         },
@@ -254,7 +260,7 @@ _STANCES: Final[Mapping[Act, tuple[Mapping[str, float], ...]]] = {
             "brow_l": 1.0,
             "brow_r": 0.0,
             "frown": 0.25,
-            "pupil": 0.46,
+            "pupil": 0.43,
             "tail_wag": 0.06,
             "way_l": _AT_THE_CHIN,
         },
@@ -271,7 +277,7 @@ _STANCES: Final[Mapping[Act, tuple[Mapping[str, float], ...]]] = {
             "brow_l": 0.0,
             "brow_r": 1.0,
             "frown": 0.25,
-            "pupil": 0.46,
+            "pupil": 0.43,
             "tail_wag": 0.06,
         },
     ),
@@ -306,7 +312,7 @@ _STANCES: Final[Mapping[Act, tuple[Mapping[str, float], ...]]] = {
             "brow_l": -0.1,
             "brow_r": -0.1,
             "plead": 1.3,
-            "pupil": 0.68,
+            "pupil": 0.62,
             "gaze_y": 0.1,
             "tail_wag": 0,
             "way_l": _ON_THE_HEART,
@@ -357,7 +363,7 @@ _MOODS: Final[Mapping[Mood, Mapping[str, float]]] = {
         "ear_r": 0.20,
         "ear_fwd_l": 0.25,
         "ear_fwd_r": 0.25,
-        "pupil": 0.07,
+        "pupil": 0.09,
     },
     "surprised": {
         "head_pitch": 0.06,  # it draws back with the chin in, and its eyes stay on whoever it talks to
@@ -367,7 +373,7 @@ _MOODS: Final[Mapping[Mood, Mapping[str, float]]] = {
         "gaze_y": 0.10,
         "eye_l": 0.70,
         "eye_r": 0.70,
-        "swell": 0.85,
+        "swell": 0.60,
         "brow_l": 1.60,
         "brow_r": 1.60,
         "plead": 0.40,
@@ -375,9 +381,10 @@ _MOODS: Final[Mapping[Mood, Mapping[str, float]]] = {
         "ear_r": 1.15,
         "ear_fwd_l": 0.45,
         "ear_fwd_r": 0.45,
-        "pupil": 0.08,  # wide eyes, and the same dark ones: with a small pupil they are somebody else's
+        "pupil": 0.10,  # after the fright, that makes them small
         "smile": -1.15,  # nobody smiles before they know what it is
         "loud": 0.12,
+        "broad": -1.0,  # an "oh"
     },
     "sorry": {
         "head_pitch": 0.10,
@@ -392,7 +399,7 @@ _MOODS: Final[Mapping[Mood, Mapping[str, float]]] = {
         "ear_l": -1.22,
         "ear_r": -1.15,
         "gaze_y": -0.10,
-        "pupil": 0.12,
+        "pupil": 0.09,
         "tail_wag": -0.08,
     },
     "proud": {
@@ -426,6 +433,7 @@ _DUCKS: Final = 0.09  # seconds a surprise takes to reach it: it ducks, its eyes
 _LEAVES: Final = 0.14  # radians a look turns the head, for it to be a look aside and no more a sway
 _FAR: Final = 0.21  # so far aside it never is a sway
 _HOME: Final = 0.07  # and from there on the head that looked aside faces the front again
+_AHEAD: Final = 0.08  # the photographs it learned from have the head a little aside: so much of that it leaves out
 _GASPS: Final = 1.6  # and it takes its breath away for so long: "oh!", and a paw on its heart
 
 
@@ -453,7 +461,7 @@ class Face:
     lower_r: float = _LOWER
     gaze_x: float = 0.0  # radians, as the head sees it
     gaze_y: float = 0.0
-    pupil: float = 0.5  # of the radius of the iris
+    pupil: float = 0.47  # of the radius of the iris
     light: float = 1.0
 
 
@@ -622,6 +630,8 @@ class Actor:
             self._greets = not self._met or self._t - self._asleep_since > _NAP_S
             self._met = True
             self.play("wake")
+        elif act == "listening":  # somebody talks to it, and it likes that
+            self._push(pupil=2.4)
         elif act == "speaking":
             self._push(head_pitch=-0.9)
             self._gesture = 0
@@ -669,7 +679,7 @@ class Actor:
     def startle(self) -> None:
         """Interrupted: ears up, eyes wide, and it holds its breath."""
         self._push(ear_l=9, ear_r=9, head_pitch=-1.5, squash=0.55)
-        self._push(brow_l=34, brow_r=34, eye_l=16, eye_r=16, swell=22)
+        self._push(brow_l=34, brow_r=34, eye_l=16, eye_r=16, pupil=-5, swell=22)
         self._next_blink = self._t + 0.9
 
     def step(self, dt: float) -> tuple[Pose, Face]:
@@ -752,10 +762,10 @@ class Actor:
             much *= 1 - 0.68 * smooth((self._felt - _GASPS) / 1.8)
             if self._felt - dt < _DUCKS <= self._felt and much:
                 self._push(y=1.65, squash=1.45, head_pitch=-2.25, chest_pitch=-1.6, ear_l=16, ear_r=16)
-                self._push(brow_l=52, brow_r=52, eye_l=20, eye_r=20, swell=16)
+                self._push(brow_l=52, brow_r=52, eye_l=20, eye_r=20, pupil=-6, swell=16)
             self._spoke = self._spoke or max(self.mouth) >= 0.05
             if much and self._felt < _GASPS and not self._spoke:  # the words need the mouth
-                goals.update(open=0.62)  # "oh"
+                goals.update(open=0.62, broad=-0.4)  # "oh"
         if much:
             for name, more in _MOODS[self._mood].items():
                 goals[name] += more * much
@@ -961,7 +971,7 @@ class Actor:
             up = self._random.uniform(0.045, 0.085) if self._stroke[1] < 0.03 else self._random.uniform(-0.02, 0.01)
             self._stroke = (self._random.uniform(-0.045, 0.045), up, self._random.uniform(-0.30, 0.30))
         if self._mood == "happy":  # and out of joy it squeezes its eyes on it
-            goals["eye_smile"] += 0.55 * holds * (1 - smooth((self._t - self._last_beat - 0.20) / 0.35))
+            goals["eye_smile"] += 0.15 * holds * (1 - smooth((self._t - self._last_beat - 0.20) / 0.35))
 
     def _gesticulate(self, goals: dict[str, float]) -> None:
         """A gesture begins on a strong word, holds a while, and gives way to another or to none."""
@@ -975,6 +985,8 @@ class Actor:
             now = gestures[self._gesture]
             self._next_gesture = t + (self._random.uniform(1.1, 2.2) if now else self._random.uniform(0.7, 1.8))
         goals.update(now)
+        if now.get("way_l") == _ON_THE_HEART:  # under the chin of a face that looks down, never against it
+            goals["paw_l_y"] -= _UNDER_THE_CHIN
         aside, up, turn = self._stroke
         for side, i in (("l", 12), ("r", 14)):  # a paw in the air never quite holds still
             much = min(1.0, abs(goals[f"way_{side}"]) / 2)
@@ -1214,7 +1226,7 @@ class Actor:
             chest_yaw=chest_yaw,
             chest_roll=chest_roll,
             head_pitch=head_pitch,
-            head_yaw=head_yaw,
+            head_yaw=head_yaw + _AHEAD,
             head_roll=head_roll,
             head_y=s["head_y"] * 0.6,
             aside=self._looks_aside(goes=chest_yaw + head_yaw),
@@ -1254,7 +1266,7 @@ class Actor:
             smile=self._corners(s),
             brow_l=max(-0.6, min(1.6, s["brow_l"])) - 0.14 * blinks,
             brow_r=max(-0.6, min(1.6, s["brow_r"])) - 0.14 * blinks,
-            cheeks=max(0.0, s["eye_smile"]) * 0.62
+            cheeks=max(0.0, s["eye_smile"]) * 0.80
             + 0.35 * max(0.0, s["smile"] - 0.3)
             + 0.95 * s["bunch"]
             + 0.16 * blinks,
@@ -1270,7 +1282,7 @@ class Actor:
             lower_r=lower_r,
             gaze_x=gaze_x,
             gaze_y=gaze_y,
-            pupil=max(0.36, min(0.76, s["pupil"])),
+            pupil=max(0.28, min(0.80, s["pupil"])),
             light=0.80 + 0.20 * s["light"],
         )
 
@@ -1282,17 +1294,21 @@ class Actor:
         return max(-0.50, min(0.50, x)), max(-0.40, min(0.34, y))
 
     def _lids(self, s: Mapping[str, float], side: str, gaze_y: float) -> tuple[float, float]:
-        """Where the edges of the upper and of the lower lid of an eye are."""
+        """Where the edges of the upper and of the lower lid of an eye are.
+
+        The upper one does nearly all there is to do. The lower one of a canine hardly moves: a smile lifts it a little,
+        a word never does, and only in a laugh with both eyes shut it goes up to meet the other.
+        """
         opened = s[f"eye_{side}"]
         closed = 1 - max(0.0, min(1.0, opened * self._lid))
         happy, squint = max(0.0, min(1.0, s["eye_smile"])), max(0.0, s["squint"])
-        upper = _UPPER + 0.60 * gaze_y + 0.09 * s[f"brow_{side}"] + 0.07 * s["plead"] - 0.14 * s["frown"]
-        upper += 0.9 * max(0.0, opened - 1) * (1 - happy) - 0.06 * happy - 0.30 * squint
-        lower = _LOWER + 0.25 * gaze_y + 0.14 * squint + max(0.52 * happy, 0.34 * (s["smile"] - 0.25), 0.0)
-        lower += 0.22 * max(0.0, s["bunch"])
-        meet = _MEET + (_MEET_HAPPY - _MEET) * happy
-        upper = max(-0.40, min(1.24, upper + (meet - upper) * closed))
-        return upper, max(-1.04, min(upper, lower + (meet - lower) * closed))
+        upper = _UPPER + 0.09 * s[f"brow_{side}"] + 0.07 * s["plead"] - 0.18 * s["frown"]
+        upper += 0.9 * max(0.0, opened - 1) * (1 - happy) - 0.10 * happy - 0.50 * squint
+        lower = _LOWER + 0.16 * squint + 0.62 * happy + 0.26 * smooth(happy / 0.45)
+        upper, lower = min(_HIGHEST, upper) + 0.60 * gaze_y, max(_LOWEST, lower) + 0.25 * gaze_y
+        meet = _MEET + (_MEET_HAPPY - _MEET) * smooth((happy - 0.6) / 0.35)
+        upper = max(_MEET, upper + (meet - upper) * closed)
+        return upper, min(upper, lower + (meet - lower) * closed)
 
     def _opening(self, s: Mapping[str, float]) -> float:
         opened, pressed = self._lips[0] * (1 + s["loud"]), self._lips[5]
@@ -1300,9 +1316,14 @@ class Actor:
         return _parted(max(0.0, min(1.0, max(opened, s["open"]) * (1 - shut))))
 
     def _breadth(self, s: Mapping[str, float]) -> float:
-        """How far out the corners of the mouth are: what it feels, and a little of the sound."""
-        said = self._lips[1] * _BREADTH * self._cheer()
-        return max(0.0, min(1.0, said + max(0.0, s["broad"]) * (1 - said)))
+        """How far out the corners of the mouth are: what it feels, and a little of the sound. Under nothing they come
+        forward, as those of a dog that howls: an "o" is round because of them, and the jaw stays one straight bone.
+        """
+        said, rounded = self._lips[1] * _BREADTH * self._cheer(), self._lips[2] * _FORWARD
+        broad = max(-1.0, min(1.0, s["broad"]))
+        if broad < 0:  # an "oh", and a broad sound still opens it a little
+            return -max(rounded, -broad * (1 - _OPENS_AN_OH * self._lips[1]))
+        return max(0.0, min(1.0, said + broad * (1 - said))) * (1 - rounded) - rounded
 
     def _cheer(self) -> float:
         """How much of a grin a broad sound may be: nearly none for who is sorry or was surprised."""

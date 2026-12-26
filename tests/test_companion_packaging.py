@@ -78,6 +78,20 @@ def test_the_characters_and_the_voices_are_out_of_the_open_license() -> None:
     assert '(str(ASSETS_DIR / "LICENSE.md"), "app/companion/assets")' in _SPEC.read_text(encoding="utf-8")
 
 
+def test_every_file_of_the_fox_says_itself_whose_it_is() -> None:
+    """One that was taken out of its folder has left the license behind: so each of them names it inside too."""
+    np = pytest.importorskip("numpy")
+    fox = [file for file in (_ASSETS / "fox").iterdir() if file.suffix != ".md"]
+    assert {file.suffix for file in fox} == {".npz", ".webp"}
+    for file in fox:
+        if file.suffix == ".npz":
+            with np.load(file) as data:
+                notice = str(data["rights"])
+        else:
+            notice = file.read_bytes().decode("utf-8", "ignore")
+        assert "LicenseRef-VoiceMate-Characters-Voices" in notice, file.name
+
+
 def _text(name: str) -> str:
     return (_ROOT / name).read_text(encoding="utf-8")
 

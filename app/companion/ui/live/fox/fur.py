@@ -27,9 +27,10 @@ from numpy.typing import NDArray
 import app.companion
 from app.companion.ui.live.fox.acting import Face
 from app.companion.ui.live.fox.geometry import Mat, Vec, cross, sub, unit
+from app.companion.ui.live.fox.jaws import JAWS, THIN_JAWS, Jaws, Mouth, load_jaws, square_of
 from app.companion.ui.live.fox.lids import LID_ROWS, LIDS, Closed, Eyes
 from app.companion.ui.live.fox.skeleton import BONES, Arm, Pose, Skeleton, Way
-from app.companion.ui.live.fox.tufts import Bending, Data, Floats, View
+from app.companion.ui.live.fox.tufts import Bending, Data, Floats, View, straight
 
 FILE: Final = Path(app.companion.__file__).parent / "assets" / "fox" / "fur.npz"
 THIN: Final = FILE.with_name("fur-thin.npz")  # with fewer tufts, for when the processor has to paint them
@@ -44,6 +45,7 @@ _EVERY: Final = 4  # a new order is worth it for one picture in so many
 _FAR: Final = 0.03  # or for every one, while a bone takes them so much farther or nearer
 _CHEST, _HEAD, _FLOOR = (BONES.index(name) for name in ("chest", "head", "floor"))
 _HOPS: Final = 0.08  # so high its shadow is the palest
+_REACH: Final = 0.070  # how far into the fur a light behind it comes: the head is about 1 high
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,7 +132,8 @@ def framed(camera: Camera, photo: tuple[int, int], width: int, height: int) -> V
 class Fur:
     """What there is to know about the tufts, whatever they do. It never changes, so all the foxes share it."""
 
-    def __init__(self, data: Data) -> None:
+    def __init__(self, data: Data, jaws: Jaws) -> None:
+        self.jaws = jaws
         numbers = json.loads(str(data["numbers"]))
         if numbers["version"] != _VERSION:
             raise RuntimeError(f"the fur is of version {numbers['version']}, not {_VERSION}")
@@ -224,9 +227,10 @@ class Fur:
     def _tones(self, data: Data) -> NDArray[np.uint8]:
         """Blocks of `rows` rows: how much each of the three bones carries, and which three; how the colour changes
         with each of six directions, and in the fourth place, with three blocks more, how what the body does lightens
-        or darkens it. 128 is nothing."""
+        or darkens it. 128 is nothing. Behind the last tuft there are places for more, which hang on the first run."""
         n = self.count
         blocks = np.full((10, self.rows * WIDTH, 4), 128, np.uint8)
+        blocks[0] = 0
         blocks[0, :n, :3] = data["weights"]
         for number, run in enumerate(self.runs):
             blocks[0, run.tufts, 3] = number
@@ -251,8 +255,9 @@ def _unsigned(x: NDArray[np.int8]) -> NDArray[np.uint8]:
 
 def load_fur(file: Path = FILE) -> Fur:
     """Takes a moment: not for the thread that draws the interface."""
+    jaws = load_jaws(FILE.with_name(THIN_JAWS if file == THIN else JAWS))
     with np.load(file) as data:
-        return Fur({name: data[name] for name in data.files})
+        return Fur({name: data[name] for name in data.files}, jaws)
 
 
 @dataclass(frozen=True, slots=True)
@@ -274,6 +279,9 @@ class Moment:
     eyes: Floats  # the one of the eyes (eyes.glsl)
     bends: Floats  # and the one of what bends (settle.frag)
     order: NDArray[np.uint32] | None  # the tufts that show, from the farthest to the nearest; none if it is as before
+    mouth: Mouth | None  # what an open one shows (jaws.py)
+    side: int  # of the square there is for one, in pixels
+    beyond: int = 0  # so many of the farthest tufts show through it, for it is looked at from the side
 
 
 @dataclass(slots=True)
@@ -303,6 +311,8 @@ class Coat:
         self._bent: set[Part] = set()  # what has bent since the tufts were last sorted
         self._lines: Floats | None = None  # what the bones said then about how far they are
         self._since = 0  # pictures
+        self._keys: NDArray[np.uint16] = np.empty(0, np.uint16)  # how near each of them was then, in this order
+        self._scale = (0.0, 1.0)  # from the farthest away, and so many of them for each unit
         joints = np.zeros((16, 4), np.float32)
         joints[: len(fur.runs), :3] = [run.bones for run in fur.runs]
         for number, part in enumerate(fur.parts, 1):
@@ -311,9 +321,11 @@ class Coat:
 
     def take(self, pose: Pose, face: Face, view: View, light: Light = _PLAIN) -> Moment:
         """The fox in this pose, with this face, looked at from there."""
-        fur, small = self.fur, expressions(face)
-        self._bend(pose, face, small)
+        fur = self.fur
         bones = np.asarray(self._skeleton.move(pose), np.float32).reshape(-1, 3, 4)
+        face, small = fur.eyes.narrowed(face, view, bones), expressions(face)
+        face = fur.jaws.seen(face, bones[_HEAD], view)
+        self._bend(pose, face, small)
         seen = _towards(view.eye - np.array([0.0, 1.0, 0.0], np.float32))
         numbers = np.zeros((ROWS, 4), np.float32)
         numbers[0:3, :3], numbers[0:3, 3] = view.axes, (*view.size, view.focal)
@@ -322,15 +334,22 @@ class Coat:
         numbers[5] = (*(fur.lamp @ view.axes), fur.whole)
         numbers[6] = (*view.middle, fur.ways, fur.shade)
         numbers[8:12] = self._shading(pose, face, bones).reshape(4, 4)
-        numbers[12:16] = np.array([*small, face.light, 0.0, 0.0, 0.0], np.float32).reshape(4, 4)
-        numbers[16:19, :3] = fur.tilt
+        side = square_of(view)
+        mouth = fur.jaws.take(face, bones[_HEAD], view, side)
+        square = (0.0, 0.0, 0.0) if mouth is None else mouth.numbers[0, :3]
+        numbers[12:16] = np.array([*small, face.light, *square], np.float32).reshape(4, 4)
+        numbers[16:19, :3], numbers[16, 3] = fur.tilt, fur.jaws.turn * face.open
         numbers[19:76] = bones.reshape(-1, 4)
         numbers[76:92] = self._joints
-        numbers[92, :3] = light.rim
+        numbers[92] = (*light.rim, _REACH * view.focal / float(view.axes[2] @ view.eye))
         numbers[93] = fur.floor
         numbers[94, :2] = light.shadow * (1.0 - 0.45 * min(1.0, max(0.0, pose.y / _HOPS))), 3 * _FLOOR
         eyes = fur.eyes.numbers(face, view, bones, self._lids)
-        return Moment(numbers, eyes, self._bends.copy(), self._order(bones, view, small))
+        order, beyond = self._order(bones, view, small), 0
+        if mouth is not None and mouth.beyond is not None:
+            high, scale = self._scale
+            beyond = int(np.searchsorted(self._keys, max(0.0, (high - mouth.beyond) * scale)))
+        return Moment(numbers, eyes, self._bends.copy(), order, mouth, side, beyond)
 
     def _bend(self, pose: Pose, face: Face, small: Floats) -> None:
         """How much there is now of each form of what bends, and what the lids do."""
@@ -371,7 +390,7 @@ class Coat:
         for way in (pose.arm_l.way, pose.arm_r.way):
             at = float(np.interp(way, knots, range(len(knots))))
             o += [max(0.0, 1.0 - abs(at - k)) for k, knot in enumerate(knots) if knot]
-        head = _straight(bones[_CHEST, :, :3]).T @ _straight(bones[_HEAD, :, :3]) @ self.fur.tilt
+        head = straight(bones[_CHEST, :, :3]).T @ straight(bones[_HEAD, :, :3]) @ self.fur.tilt
         yaw = math.degrees(math.atan2(head[0, 2], head[2, 2])) - self.fur.faces[0]
         pitch = math.degrees(math.asin(max(-1.0, min(1.0, -float(head[1, 2]))))) - self.fur.faces[1]
         o += [max(0.0, yaw / 40), max(0.0, -yaw / 40), max(0.0, pitch / 20), max(0.0, -pitch / 20), face.open, 0.0]
@@ -399,8 +418,11 @@ class Coat:
             self._shown = np.concatenate([run.first + self._seen[run.first].tufts for run in runs]).astype(np.uint32)
         far = np.concatenate(fars)
         low, high = float(far.min()), float(far.max())
-        keys = ((high - far) * (65535.0 / max(high - low, 1e-6))).astype(np.uint16)
-        return self._shown[np.argsort(keys, kind="stable")]  # with numbers this short, numpy counts them
+        self._scale = high, 65535.0 / max(high - low, 1e-6)
+        keys = ((high - far) * self._scale[1]).astype(np.uint16)
+        order = np.argsort(keys, kind="stable")  # with numbers this short, numpy counts them
+        self._keys = keys[order]
+        return self._shown[order]
 
     def _look(self, number: int, run: Run, bone: Floats, view: View, small: Floats) -> bool:
         """Finds out what there is to see of a run, and where that is now. True if it is looked at from another side."""
@@ -436,10 +458,4 @@ def expressions(face: Face) -> Floats:
 
 def _towards(v: Floats) -> Floats:
     result: Floats = v / np.linalg.norm(v)
-    return result
-
-
-def _straight(m: Floats) -> Floats:
-    """The turn in a matrix, without what stretches it along its own axes."""
-    result: Floats = m / np.linalg.norm(m, axis=0)
     return result

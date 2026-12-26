@@ -292,6 +292,8 @@ def test_in_another_language_every_word_is_read_again(
         assert welcome is not None
         while step and welcome.property("step") != page:
             welcome.next()
+        if page == "claude":  # another thread looks for it, and what the fox says there depends on what it finds
+            assert shown.events(lambda: shown.setup.claude_state != "")
         shown.settle()
         return _written(shown.room)
 
@@ -381,7 +383,7 @@ def test_the_small_fox_rises_from_behind_the_taskbar_when_there_is_one_to_see(
     shown: Shown, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(window_module, "animations_wanted", lambda: True)
-    wardrobe = SimpleNamespace(fur=None)
+    wardrobe = SimpleNamespace(fur=None, failed=False)
     monkeypatch.setattr(FoxItem, "wardrobe", wardrobe)
     tops: list[float] = []
     shown.windows.present("floating")
@@ -392,6 +394,15 @@ def test_the_small_fox_rises_from_behind_the_taskbar_when_there_is_one_to_see(
     wardrobe.fur = object()
     assert shown.events(lambda: tops[-1] < shown.fox.height() - 200, 2.0)
     assert max(tops) == tops[0]  # and never comes from above
+
+
+def test_without_a_fox_to_see_its_place_over_the_taskbar_can_still_be_clicked(
+    shown: Shown, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(FoxItem, "wardrobe", SimpleNamespace(fur=None, failed=True))
+    shown.windows.present("floating")
+    [fox] = _drawn(shown.fox, "Fox")
+    assert shown.events(lambda: _place(fox).top() < shown.fox.height() - 200, 2.0)
 
 
 def test_the_first_meeting_does_not_open_over_a_conversation(

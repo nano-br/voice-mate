@@ -46,3 +46,8 @@ def test_line_endings_do_not_change_the_hash(tmp_path: Path) -> None:
     unix.write_bytes(b"void main() {\n}\n")
     windows.write_bytes(b"void main() {\r\n}\r\n")
     assert build_shaders.digest(unix) == build_shaders.digest(windows)
+
+
+def test_the_shaders_of_the_mouth_and_of_the_light_behind_the_fox_are_among_them() -> None:
+    new = {"cover.frag", "glow.frag", "jaws.frag", "jaws.vert", "mouth.frag", "mouth.vert", "window.frag"}
+    assert new <= {source.name for source in COMPILED}

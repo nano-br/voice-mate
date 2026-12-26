@@ -3,6 +3,7 @@ device gets what its shaders read."""
 
 from __future__ import annotations
 
+import builtins
 import gc
 import json
 import logging
@@ -12,8 +13,10 @@ import re
 import subprocess
 import sys
 import weakref
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -44,7 +47,7 @@ from app.companion.ui.live.fox.fur import (  # noqa: E402
     load_fur,
 )
 from app.companion.ui.live.fox.item import FoxItem, Wardrobe, _FoxRenderer  # noqa: E402
-from app.companion.ui.live.fox.lids import LIDS  # noqa: E402
+from app.companion.ui.live.fox.lids import EYE_ROWS, LID_ROWS, LIDS, PLACES  # noqa: E402
 from app.companion.ui.live.fox.skeleton import BONES, Pose, Reach, Skeleton  # noqa: E402
 from app.companion.ui.live.fox.tufts import View  # noqa: E402
 
@@ -96,7 +99,7 @@ def test_the_runs_hold_every_tuft_one_after_the_other(fur: Fur) -> None:
         assert run.first == after and run.count > 0
         after += run.count
     assert after == fur.count <= fur.rows * WIDTH == len(fur.places)
-    assert {run.kind for run in fur.runs} == {"still", "mouth", "tongue", "armL", "armR", *LIDS}
+    assert {run.kind for run in fur.runs} == {"still", "mouth", "armL", "armR", *LIDS}
 
 
 def test_every_tuft_hangs_on_bones_that_exist_with_weights_that_add_up_to_one(fur: Fur) -> None:
@@ -104,18 +107,23 @@ def test_every_tuft_hangs_on_bones_that_exist_with_weights_that_add_up_to_one(fu
     assert np.abs(fur.weights.sum(1) - 1.0).max() < 1e-6
 
 
+def test_what_is_behind_the_last_tuft_hangs_on_something_too(fur: Fur) -> None:
+    runs = fur.tones[: fur.rows].reshape(-1, 4)[:, 3]
+    assert len(runs) > fur.count and runs.max() < len(fur.runs)
+
+
 def test_everything_in_the_tables_is_a_number(fur: Fur) -> None:
     assert all(np.isfinite(table).all() for table in (fur.places, fur.forms, fur.shapes))
     assert len(fur.shapes) >= 4 * fur.rows and len(fur.tones) >= 10 * fur.rows
 
 
-def test_from_any_side_a_third_of_it_is_hidden_and_from_all_of_them_hardly_anything(fur: Fur) -> None:
+def test_from_any_side_a_quarter_to_a_half_is_hidden_and_from_all_of_them_hardly_anything(fur: Fur) -> None:
     shown = np.zeros(128)
     for run in fur.runs:
         sides = [fur.sides.shown(run, side) for side in range(128)]
         shown += [len(tufts) for tufts in sides]
         assert len(np.unique(np.concatenate(sides))) > 0.99 * run.count, run.kind
-    assert 0.4 < shown.mean() / fur.count < 0.67
+    assert 0.5 < shown.mean() / fur.count < 0.75
 
 
 @pytest.mark.parametrize(("arm", "furthest"), [(0, 5.0), (1, 7.0)])
@@ -254,7 +262,7 @@ def test_a_mouth_that_opens_bends_nothing_else(fur: Fur, coat: Coat) -> None:
     rest = coat.take(Pose(), OPEN, _view(fur)).bends
     changed = rest != coat.take(Pose(), Face(open=0.5), _view(fur)).bends
     much = changed[PARTS : PARTS + MUCH].reshape(-1)
-    assert {part.run.kind for part in fur.parts if much[part.much].any()} == {"mouth", "tongue"}
+    assert {part.run.kind for part in fur.parts if much[part.much].any()} == {"mouth"}
     assert not changed[:PARTS].any() and not changed[PARTS + MUCH :].any()
 
 
@@ -272,8 +280,8 @@ def test_a_paw_that_goes_up_is_higher(fur: Fur) -> None:
 
 def _gap(fur: Fur, face: Face, name: str) -> float:
     """How far apart the edges of the lids are in the middle of an eye, in radii of its ball."""
-    edges = fur.eyes.close(name, face, expressions(face)).edges
-    above, below = (float(np.interp(0.0, *line)) for line in (edges.upper, edges.lower))
+    lids = fur.eyes.close(name, face, expressions(face))
+    above, below = (float(np.interp(0.0, PLACES, line)) for line in (lids.upper, lids.lower))
     return above - below
 
 
@@ -285,10 +293,49 @@ def test_the_lids_open_and_meet_and_never_pass_each_other(fur: Fur, name: str) -
     assert -1e-3 <= _gap(fur, laughs, name) < 0.08
 
 
+def _seen_from(coat: Coat, fur: Fur, yaw: float, face: Face) -> dict[str, float]:
+    """The same for both eyes of a head that is turned, as the graphics card gets it."""
+    lids = coat.take(Pose(head_yaw=yaw), face, _view(fur)).bends[PARTS + MUCH :].reshape(len(LIDS), LID_ROWS, 4)
+    return {name: float(lids[i, 4, 3] - lids[i, 5, 3]) for i, name in enumerate(LIDS)}
+
+
+def test_the_lids_come_nearer_over_an_eye_that_is_seen_from_the_side(fur: Fur, coat: Coat) -> None:
+    ahead = _seen_from(coat, fur, 0.0, OPEN)
+    assert all(gap > 1.4 for gap in ahead.values())  # as far apart as the face has them
+    for yaw, near, far in ((0.9, "lidL", "lidR"), (-0.9, "lidR", "lidL")):
+        aside = _seen_from(coat, fur, yaw, OPEN)
+        assert 0.8 < aside[near] < ahead[near] - 0.4  # half of an almond, and never a slit
+        assert aside[far] > aside[near] + 0.2  # the other one still looks at whoever is there
+
+
+def test_lids_that_hang_already_leave_more_than_a_line_of_an_eye_seen_from_the_side(fur: Fur, coat: Coat) -> None:
+    calm = Face(upper_l=0.35, upper_r=0.35, lower_l=-0.75, lower_r=-0.75)
+    for yaw, near in ((1.2, "lidL"), (-1.2, "lidR")):
+        assert _seen_from(coat, fur, yaw, calm)[near] > _seen_from(coat, fur, yaw, OPEN)[near] - 0.1
+
+
+@pytest.mark.parametrize("yaw", [-1.5, -0.8, 0.0, 0.8, 1.5])
+def test_shut_eyes_are_shut_from_every_side(fur: Fur, coat: Coat, yaw: float) -> None:
+    assert all(abs(gap) < 0.08 for gap in _seen_from(coat, fur, yaw, SHUT).values())
+
+
+def test_wherever_it_looks_there_is_a_light_in_its_eyes(fur: Fur, coat: Coat) -> None:
+    """Between the lids, or it would be a dead eye: that is where the shader looks for it."""
+    tired = Face(upper_l=0.25, upper_r=0.25, lower_l=-0.7, lower_r=-0.7)
+    for yaw in np.linspace(-1.2, 1.2, 9):
+        for face in (OPEN, tired, Face(gaze_x=0.4, gaze_y=0.25), Face(gaze_x=-0.4, gaze_y=-0.35)):
+            for eye in coat.take(Pose(head_yaw=float(yaw)), face, _view(fur)).eyes.reshape(len(LIDS), EYE_ROWS, 4):
+                at = eye[7:10, 3]
+                x, y, z = eye[7:10, :3] @ at
+                assert math.hypot(x, y, z) == pytest.approx(1.0, abs=1e-3)
+                upper, lower = (float(np.interp(x, PLACES, rows.ravel())) for rows in np.split(eye[11:], 2))
+                assert lower < math.atan2(y, z) < upper
+
+
 def _rows_of(shader: str, block: str) -> int:
     """How many times four numbers a block of the shaders has."""
     source = (SHADERS / shader).read_text(encoding="utf-8")
-    found = re.search(rf"uniform {block} \{{(.*?)\}}", source, re.DOTALL)
+    found = re.search(rf"(?:uniform|struct) {block} \{{(.*?)\}}", source, re.DOTALL)
     assert found is not None
     return sum(int(count or 1) for count in re.findall(r"^\s*vec4 \w+(?:\[(\d+)\])?;", found[1], re.MULTILINE))
 
@@ -296,7 +343,7 @@ def _rows_of(shader: str, block: str) -> int:
 def test_the_blocks_of_numbers_are_as_long_as_the_shaders_read(fur: Fur, coat: Coat) -> None:
     moment = coat.take(Pose(), OPEN, _view(fur))
     assert moment.numbers.shape == (ROWS, 4) and _rows_of("fur.glsl", "Frame") == ROWS
-    assert moment.eyes.shape == (brush_module._EYES_BYTES // 16, 4)
+    assert moment.eyes.shape == (brush_module._EYES_BYTES // 16, 4) == (2 * _rows_of("eyes.glsl", "Eye"), 4)
     assert moment.bends.shape == (_rows_of("settle.frag", "Bends"), 4)
     assert moment.numbers.dtype == moment.eyes.dtype == moment.bends.dtype == np.float32
     assert len(fur.runs) <= 16 and 3 * len(BONES) == 57  # what there is room for
@@ -314,7 +361,7 @@ def test_who_jumps_has_a_paler_shadow(fur: Fur, coat: Coat) -> None:
 
 @pytest.fixture
 def fox(qapp: object, fur: Fur, monkeypatch: pytest.MonkeyPatch) -> FoxItem:
-    monkeypatch.setattr(FoxItem, "wardrobe", SimpleNamespace(fur=fur, tell=lambda _card: None))
+    monkeypatch.setattr(FoxItem, "wardrobe", SimpleNamespace(fur=fur, failed=False, tell=lambda _card: None))
     return FoxItem()
 
 
@@ -341,29 +388,38 @@ def test_a_clock_that_goes_back_does_not_throw_the_fox_around(fox: FoxItem) -> N
 def test_there_is_nothing_to_see_before_the_fur_was_read(
     qapp: object, fur: Fur, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    wardrobe = SimpleNamespace(fur=None)
+    wardrobe = SimpleNamespace(fur=None, failed=False)
     monkeypatch.setattr(FoxItem, "wardrobe", wardrobe)
-    fox, told = FoxItem(), list[bool]()
-    fox.ready_changed.connect(lambda: told.append(fox._get_ready()))
+    fox, told = FoxItem(), list[tuple[bool, bool]]()
+    fox.ready_changed.connect(lambda: told.append((fox._get_ready(), fox._get_failed())))
     _goes_on(fox, 0.1)
-    assert not fox._get_ready()
+    assert not fox._get_ready() and not told
     wardrobe.fur = fur
     _goes_on(fox, 0.1)
-    assert told == [True]
+    assert told == [(True, False)]
 
 
+def test_who_waits_for_a_fox_that_never_comes_is_told_once(qapp: object, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(FoxItem, "wardrobe", SimpleNamespace(fur=None, failed=True))
+    fox, told = FoxItem(), list[tuple[bool, bool]]()
+    fox.ready_changed.connect(lambda: told.append((fox._get_ready(), fox._get_failed())))
+    _goes_on(fox, 0.1)
+    assert told == [(False, True)]
+
+
+@pytest.mark.parametrize("wrong", [OSError("no such file"), zipfile.BadZipFile("half a file"), EOFError("nothing")])
 def test_a_fur_that_cannot_be_read_is_noted_and_the_window_goes_on(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, wrong: Exception
 ) -> None:
     def refuses(_card: bool) -> Fur:
-        raise OSError("no such file")
+        raise wrong
 
     monkeypatch.setattr(item_module, "_read", refuses)
     wardrobe = Wardrobe()
     wardrobe.tell(True)
     with caplog.at_level(logging.ERROR):
         wardrobe.run()
-    assert wardrobe.fur is None and "there is no fox to show" in caplog.text
+    assert wardrobe.fur is None and wardrobe.failed and "there is no fox to show" in caplog.text
 
 
 @pytest.mark.parametrize("was", [None, "3"])
@@ -373,10 +429,16 @@ def test_only_the_sums_of_the_fur_are_told_to_use_one_thread(monkeypatch: pytest
         monkeypatch.delenv(name, raising=False)
     else:
         monkeypatch.setenv(name, was)
-    wardrobe = Wardrobe()
-    wardrobe.tell(True)
-    wardrobe.run()
-    assert wardrobe.fur is not None and os.environ.get(name) == was
+    told, really = list[str | None](), builtins.__import__
+
+    def imports(module: str, *rest: Any, **more: Any) -> Any:  # noqa: ANN401 - whatever Python hands on
+        if module == "numpy":
+            told.append(os.environ.get(name))
+        return really(module, *rest, **more)
+
+    monkeypatch.setattr(builtins, "__import__", imports)
+    item_module._bring_numpy()
+    assert told[0] == "1" and os.environ.get(name) == was  # that is when numpy looks
 
 
 def test_where_the_processor_draws_it_gets_the_thin_fur_and_keeps_it(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -555,11 +617,31 @@ def test_its_shadow_lies_on_the_floor(pictures: dict[str, QImage]) -> None:
 
 
 def test_closed_lids_hide_the_dark_eyes(pictures: dict[str, QImage]) -> None:
-    def darkest(image: QImage) -> int:
-        """Between the ears and the nose."""
-        return min(image.pixelColor(x, y).value() for x in range(50, 100) for y in range(40, 60))
+    def dark(image: QImage) -> int:
+        """How many points between the ears and the nose are dark."""
+        return sum(image.pixelColor(x, y).value() < 60 for x in range(50, 100) for y in range(40, 60))
 
-    assert darkest(pictures["front"]) < 60 < darkest(pictures["asleep"])
+    # Open, they are two dark discs; shut, hardly more than a point of the line of the lashes is as dark.
+    assert dark(pictures["asleep"]) < 6 < 15 < dark(pictures["front"])
+
+
+def test_a_mouth_is_painted_with_nothing_of_the_one_before(pictures: dict[str, QImage]) -> None:
+    """OpenGL did: two of its painters shared their bindings, and the second one never got the numbers of the moment."""
+
+    def channels(image: QImage) -> list[int]:
+        colours = [image.pixelColor(x, y) for x in range(image.width()) for y in range(image.height())]
+        return [part for colour in colours for part in (colour.red(), colour.green(), colour.blue(), colour.alpha())]
+
+    after, alone = channels(pictures["aside"]), channels(pictures["alone"])
+    assert max(abs(a - b) for a, b in zip(after, alone, strict=True)) <= 3
+
+
+def test_an_open_mouth_is_dark_and_has_something_in_it(pictures: dict[str, QImage]) -> None:
+    def dark(image: QImage) -> int:
+        """How many points under the nose are dark, and not by a hair."""
+        return sum(image.pixelColor(x, y).value() < 70 for x in range(66, 94) for y in range(66, 84))
+
+    assert dark(pictures["speaking"]) > dark(pictures["front"]) + 20
 
 
 def test_a_minute_of_acting_can_be_drawn(fur: Fur, coat: Coat) -> None:

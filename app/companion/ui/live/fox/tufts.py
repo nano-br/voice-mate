@@ -19,6 +19,12 @@ def rising(low: float, high: float, x: Floats) -> Floats:
     return t * t * (3.0 - 2.0 * t)
 
 
+def straight(bone: Floats) -> Floats:
+    """The turn in a bone, without what stretches it along its own axes."""
+    result: Floats = bone / np.sqrt(np.einsum("ij,ij->j", bone, bone))
+    return result
+
+
 def between(table: Floats, knots: Sequence[Floats], way: Sequence[float]) -> Floats:
     """A table at a place between its knots, along each of its axes."""
     for axis, at in zip(knots, way, strict=True):

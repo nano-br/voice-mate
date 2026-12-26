@@ -53,6 +53,7 @@ class Wardrobe(threading.Thread):
     def __init__(self) -> None:
         super().__init__(name="fur of the fox", daemon=True)
         self.fur: Fur | None = None
+        self.failed = False  # there is none, and there will not be one
         self._card = True
         self._told = threading.Event()
 
@@ -67,7 +68,8 @@ class Wardrobe(threading.Thread):
             _bring_numpy()
             self._told.wait()
             self.fur = _read(self._card)
-        except (ImportError, OSError, ValueError, KeyError, RuntimeError):  # the rest of the window works without it
+        except Exception:  # noqa: BLE001 - whatever is wrong with the file, the rest of the window works without it
+            self.failed = True
             log.exception("there is no fox to show")
 
 
@@ -119,7 +121,7 @@ class FoxItem(QQuickRhiItem):
         self._speed = 0.0
         self._held = False
         self._alone = 0.0  # seconds since the hand let go
-        self._ready = False
+        self._ready = self._failed = False
         self._renderer: _FoxRenderer | None = None
         self._source: QObject | None = None
         self.voice: Callable[[], tuple[Mouth, float]] = lambda: (SHUT, 0.0)
@@ -190,6 +192,11 @@ class FoxItem(QQuickRhiItem):
 
     ready = Property(bool, _get_ready, notify=ready_changed)  # there is a fox to see
 
+    def _get_failed(self) -> bool:
+        return self._failed
+
+    failed = Property(bool, _get_failed, notify=ready_changed)  # nor will there be one
+
     # --- what QML asks --------------------------------------------------------------------------
 
     @Slot(float, float)
@@ -242,9 +249,10 @@ class FoxItem(QQuickRhiItem):
         self.pose, self.face = actor.step(seconds)
         self.pose.yaw = self._turn + self._spin
         self.pose.head_yaw = self._looking_back(self.pose.head_yaw)
-        if not self._ready and self._wardrobe.fur is not None:
-            self._ready = True
-            self.ready_changed.emit()
+        if not self._ready and not self._failed:
+            self._ready, self._failed = self._wardrobe.fur is not None, self._wardrobe.failed
+            if self._ready or self._failed:
+                self.ready_changed.emit()
         self.update()
 
     def _turned_by_hand(self, seconds: float) -> None:

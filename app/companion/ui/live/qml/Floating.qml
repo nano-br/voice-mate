@@ -7,7 +7,7 @@ Item {
     property bool alive: true
     property bool leaving: false
     property bool settled: false  // its first picture was shown, without the fox
-    property bool risen: false  // only then, and when there is a fox to see, it comes up
+    property bool risen: false  // only then, and when there is a fox to see or never will be, it comes up
     readonly property real side: Math.min(250, height * 0.5)
     readonly property bool asleep: stage.asleep
     readonly property bool awake: !asleep && !leaving
@@ -28,7 +28,7 @@ Item {
         function onFrameSwapped() { spot.settled = true; spot.rise() }
     }
     Connections { target: fox.puppet; function onReadyChanged() { spot.rise() } }
-    function rise() { if (settled && fox.puppet.ready) risen = true }
+    function rise() { if (settled && (fox.puppet.ready || fox.puppet.failed)) risen = true }
     Clock { id: clock; running: spot.alive; fox: fox }
     Speaker { id: speaker; letters: words.font; across: bubble.most - 32 }
     HoverHandler {
