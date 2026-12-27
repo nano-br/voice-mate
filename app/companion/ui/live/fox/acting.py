@@ -435,6 +435,7 @@ _FAR: Final = 0.21  # so far aside it never is a sway
 _HOME: Final = 0.07  # and from there on the head that looked aside faces the front again
 _AHEAD: Final = 0.08  # the photographs it learned from have the head a little aside: so much of that it leaves out
 _GASPS: Final = 1.6  # and it takes its breath away for so long: "oh!", and a paw on its heart
+_BLINK_S: Final = 0.215  # a whole one
 
 
 @dataclass(slots=True)
@@ -560,6 +561,7 @@ class Actor:
         self._next_blink = 2.0
         self._next_flick = 4.0  # of an ear
         self._blink_t = 9.0
+        self._blinked = -9.0  # when the last one began
         self._blinks_again = False
         self._lid = 1.0
         self._look = (0.0, 0.0)
@@ -651,7 +653,8 @@ class Actor:
         self._mood, self._felt, self._spoke = mood, 0.0, False
         if mood == "surprised":  # and it does not take its eyes off whoever surprised it
             self._push(squash=-1.5, head_pitch=1.0, ear_l=-5, ear_r=-5, brow_l=-16, brow_r=-16)
-            self._blink_t = 0.0
+            if self._blink_t >= _BLINK_S:
+                self._blink_t = 0.0
             self._look = (0.0, 0.0)
             self._next_blink = max(self._next_blink, self._t + _GASPS)
             self._next_look = max(self._next_look, self._t + _GASPS)
@@ -891,7 +894,8 @@ class Actor:
         # Back from aside the room shrinks slowly: at once, the head would jump to where it ends.
         self._free += (aside - self._free) * min(1.0, dt / (0.05 if aside else 0.45))
         x, y = self._aim
-        if math.hypot(x - before[0], y - before[1]) > 0.35 and self._mood != "surprised":
+        own = self.focus is None and self._t - self._blinked >= 1.5  # following the mouse never makes it blink
+        if own and math.hypot(x - before[0], y - before[1]) > 0.35 and self._mood != "surprised":
             self._next_blink = min(self._next_blink, self._t + 0.05)  # who turns the head far blinks on the way
         goals["gaze_x"] += x / _LOOK[0]
         goals["gaze_y"] += y / _LOOK[1]
@@ -910,8 +914,9 @@ class Actor:
         goals["x"] += 0.075 * over
 
     def _blink(self, dt: float) -> None:
-        if self._t > self._next_blink and self._act not in ("sleeping", "muted"):
-            self._blink_t = 0.0
+        ready = self._blink_t >= _BLINK_S  # one that began is always finished
+        if ready and self._t > self._next_blink and self._act not in ("sleeping", "muted"):
+            self._blink_t, self._blinked = 0.0, self._t
             # twice now and then, never more, and not while it speaks
             self._blinks_again = not self._blinks_again and self._act != "speaking" and self._random.random() < 0.14
             wait = (0.30, 0.42) if self._blinks_again else (1.8, 5.2)
@@ -923,7 +928,7 @@ class Actor:
         elif t < 0.085:
             self._lid = 0.0
         else:
-            self._lid = smooth((t - 0.085) / 0.13) if t < 0.215 else 1.0
+            self._lid = smooth((t - 0.085) / 0.13) if t < _BLINK_S else 1.0
 
     def _speak(self, goals: dict[str, float], dt: float) -> None:
         """The head, the brows and the paws beat on the strong words, and it breathes in where it pauses."""

@@ -1148,3 +1148,19 @@ def test_the_tip_of_the_tail_never_whips() -> None:
         lags = [pose.tail_lag for pose, _face in _run(actor, 4.0)]
         assert max(abs(lag) for lag in lags) < 0.6
         assert max(abs(b - a) for a, b in zip(lags, lags[1:], strict=False)) / FRAME_S < 3.5  # radians per second
+
+
+@pytest.mark.parametrize("sweeps", [1, 2, 3, 5, 10])  # of the mouse, from side to side and back, each second
+@pytest.mark.parametrize("seed", [0, 1, 2, 3])
+def test_a_mouse_that_runs_from_side_to_side_does_not_make_it_blink_like_mad(sweeps: int, seed: int) -> None:
+    actor = _that_turns(seed=seed)
+    started, cut, before = 0, 0, 9.0
+    for frame in range(int(60 / FRAME_S)):
+        actor.focus = (1.0 if int(frame * FRAME_S * sweeps * 2) % 2 else -1.0, 0.0)
+        actor.step(FRAME_S)
+        if actor._blink_t < before:
+            started += 1
+            cut += before < 0.215
+        before = actor._blink_t
+    assert started <= 30
+    assert cut == 0
