@@ -40,6 +40,7 @@ from app.companion.ui.live.fox.fur import (  # noqa: E402
     WIDTH,
     Coat,
     Fur,
+    Kept,
     Light,
     Part,
     expressions,
@@ -651,3 +652,30 @@ def test_a_minute_of_acting_can_be_drawn(fur: Fur, coat: Coat) -> None:
         actor.mouth, actor.level = (0.5 + 0.5 * math.sin(n), math.cos(n), 0.0, 0.0, 0.0, 0.0), 0.5
         moment = coat.take(*actor.step(0.25), view)
         assert all(np.isfinite(numbers).all() for numbers in (moment.numbers, moment.eyes, moment.bends))
+
+
+def test_what_is_kept_of_each_side_changes_nothing_that_is_painted(fur: Fur) -> None:
+    """Turned around twice, so that the second time all of it is taken from what was kept the first one."""
+    kept, plain, actor = Coat(fur), Coat(fur), Actor(seed=1)
+    view = _view(fur)
+    room = fur.kept.room
+    for number in range(48):
+        pose, face = actor.step(1 / 60)
+        pose.yaw = math.tau * number / 24
+        fur.kept.room = room
+        one = kept.take(pose, face, view)
+        fur.kept.room = 0  # nothing stays for the next one
+        other = plain.take(pose, face, view)
+        assert (one.order is None) == (other.order is None)
+        if one.order is not None:
+            assert (one.order == other.order).all()
+        fur.kept.room = room
+
+
+def test_what_is_kept_has_a_limit(fur: Fur) -> None:
+    kept = Kept(1_000)
+    run = fur.runs[0]
+    for side in range(20):
+        kept.put(run, side, np.arange(10), np.zeros((10, 4), np.float32))
+    assert 0 < kept.used <= 1_000
+    assert kept.get(run, 19) is not None and kept.get(run, 0) is None

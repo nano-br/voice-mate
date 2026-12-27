@@ -56,12 +56,14 @@ class Bending:
         self.forms: NDArray[np.float16] = data[f"{name}/forms"]
         self._table: Floats = data[f"{name}/table"].astype(np.float32)
         self._knots: list[Floats] = [data[f"{name}/axis{k}"].astype(np.float32) for k in range(self._table.ndim - 1)]
-        self._places = self.of(np.arange(len(self.mean)))
+        # The middle form and the others, one under the other. To take some tufts out of it costs little, which matters
+        # while the fox is turned around: what shows of it changes from one picture to the next.
+        self._cube: Floats = np.concatenate([self.mean[None, :, :3], self.forms[:, :, :3]]).astype(np.float32)
+        self._places = self._cube.reshape(len(self._cube), -1)
 
     def of(self, tufts: NDArray[Any]) -> Floats:
         """What `places` needs to know about some of the tufts."""
-        forms = np.concatenate([self.mean[None, tufts, :3], self.forms[:, tufts, :3]])
-        result: Floats = forms.reshape(len(forms), -1).astype(np.float32)
+        result: Floats = self._cube.take(tufts, axis=1).reshape(len(self._cube), -1)
         return result
 
     def moved(self, own: Floats) -> Floats:

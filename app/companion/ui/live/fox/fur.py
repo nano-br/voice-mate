@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import math
 from bisect import bisect
+from collections import OrderedDict
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,6 +46,7 @@ _EVERY: Final = 4  # a new order is worth it for one picture in so many
 _FAR: Final = 0.03  # or for every one, while a bone takes them so much farther or nearer
 _CHEST, _HEAD, _FLOOR = (BONES.index(name) for name in ("chest", "head", "floor"))
 _HOPS: Final = 0.08  # so high its shadow is the palest
+_KEPT: Final = 96_000_000  # bytes (`Kept`): a whole turn around it, as the hand does it, takes some 86 million
 _REACH: Final = 0.070  # how far into the fur a light behind it comes: the head is about 1 high
 
 
@@ -107,6 +109,29 @@ class Sides:
         return np.flatnonzero(self._seen[run.tufts, side >> 3] >> (side & 7) & 1)
 
 
+class Kept:
+    """What was found out about the runs that only the bones move, for each side they were looked at from: it is the same
+    every time, and to find it out again for every side while the fox is turned around takes too long. The sides that
+    were not seen for the longest make room for new ones."""
+
+    def __init__(self, room: int) -> None:
+        self.room, self.used = room, 0  # bytes
+        self._sides: OrderedDict[tuple[int, int], tuple[NDArray[np.intp], Floats]] = OrderedDict()
+
+    def get(self, run: Run, side: int) -> tuple[NDArray[np.intp], Floats] | None:
+        found = self._sides.get((run.first, side))
+        if found is not None:
+            self._sides.move_to_end((run.first, side))
+        return found
+
+    def put(self, run: Run, side: int, tufts: NDArray[np.intp], hangs: Floats) -> None:
+        self._sides[run.first, side] = tufts, hangs
+        self.used += tufts.nbytes + hangs.nbytes
+        while self.used > self.room:
+            old = self._sides.popitem(last=False)[1]
+            self.used -= old[0].nbytes + old[1].nbytes
+
+
 @dataclass(frozen=True, slots=True, eq=False)
 class Part:
     """A run that bends, and where its forms are in what the graphics card gets."""
@@ -155,6 +180,7 @@ class Fur:
         self.weights: Floats = data["weights"].astype(np.float32) / 255.0
         self.eyes = Eyes(data, self.tilt)
         self.sides = Sides(data, numbers["sides"])
+        self.kept = Kept(_KEPT)
         self.parts = tuple(self._parts(data))
         self.places = self._places(data)
         self.forms, self.finds = self._forms()
@@ -206,8 +232,9 @@ class Fur:
         point = np.concatenate([places, np.ones((len(tufts), 1), np.float32)], 1)
         if len(set(run.bones)) == 1:
             return point
-        weights = self.weights[run.first + tufts]
-        return np.concatenate([weights[:, k : k + 1] * point for k in range(3)], 1)
+        weights = self.weights.take(run.first + tufts, axis=0)
+        result: Floats = (weights[:, :3, None] * point[:, None, :]).reshape(len(tufts), 12)
+        return result
 
     def _shapes(self, data: Data) -> NDArray[np.float16]:
         """Blocks of `rows` rows: the longest side of every tuft and the length of the shortest; the side between them;
@@ -301,6 +328,7 @@ class Coat:
         self._skeleton = Skeleton(fur.joints, *fur.arms)
         self._was: dict[str, tuple[float, ...]] = {}
         self._lids: dict[str, Closed] = {}
+        self._lidded: dict[str, Floats] = {}  # where the tufts of a lid are, while it does not move
         self._bends: Floats = np.zeros((PARTS + MUCH + len(LIDS) * LID_ROWS, 4), np.float32)
         self._bends[:PARTS] = fur.finds
         self._much = self._bends[PARTS : PARTS + MUCH].reshape(-1)  # the same numbers, one after the other
@@ -371,6 +399,7 @@ class Coat:
                     continue
                 lids = eyes.close(kind, face, small)
                 self._much[part.much], self._lids[kind] = lids.much, lids
+                self._lidded.pop(kind, None)
                 first = PARTS + MUCH + part.lid * LID_ROWS
                 self._bends[first : first + LID_ROWS] = lids.numbers
             self._bent.add(part)
@@ -421,26 +450,36 @@ class Coat:
         self._scale = high, 65535.0 / max(high - low, 1e-6)
         keys = ((high - far) * self._scale[1]).astype(np.uint16)
         order = np.argsort(keys, kind="stable")  # with numbers this short, numpy counts them
-        self._keys = keys[order]
-        return self._shown[order]
+        self._keys = keys.take(order)
+        return self._shown.take(order)
 
     def _look(self, number: int, run: Run, bone: Floats, view: View, small: Floats) -> bool:
         """Finds out what there is to see of a run, and where that is now. True if it is looked at from another side."""
         fur, part, turned = self.fur, self._part_of.get(run.first), False
         side, seen = fur.sides.of(number, bone, view.eye), self._seen.get(run.first)
         if seen is None or seen.side != side:
-            turned, tufts = True, fur.sides.shown(run, side)
+            turned = True
+            kept = fur.kept.get(run, side) if part is None else None
+            if kept is not None:
+                self._seen[run.first], self._hangs[run.first] = _Seen(side, kept[0], None), kept[1]
+                return turned
+            tufts = fur.sides.shown(run, side)
             of = part.bending.of(tufts) if part is not None and part.lid < 0 else None
             seen = self._seen[run.first] = _Seen(side, tufts, of)
         elif part not in self._bent:
             return False
         if part is None:
-            places = fur.places[run.first + seen.tufts, :3]
+            places = fur.places.take(run.first + seen.tufts, axis=0)[:, :3]
         elif part.lid < 0:
             places = part.bending.places(self._much[part.much], seen.of)
         else:
-            places = fur.eyes.lids[run.kind].places(self._lids[run.kind], small)[seen.tufts]
+            lid = self._lidded.get(run.kind)
+            if lid is None:
+                lid = self._lidded[run.kind] = fur.eyes.lids[run.kind].places(self._lids[run.kind], small)
+            places = lid.take(seen.tufts, axis=0)
         self._hangs[run.first] = fur.carried(run, seen.tufts, places)
+        if part is None:
+            fur.kept.put(run, side, seen.tufts, self._hangs[run.first])
         return turned
 
 
