@@ -9,7 +9,7 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parents[1]
 # The fur of the fox is a sum over a hundred thousand tufts, so it takes numpy. Nobody loads these before there is a fox
 # to show (app/companion/ui/live/fox/item.py): the companion starts without them.
-_FUR = tuple(f"app.companion.ui.live.fox.{name}" for name in ("brush", "fur", "lids", "tufts"))
+_FUR = tuple(f"app.companion.ui.live.fox.{name}" for name in ("brush", "fur", "jaws", "lids", "tufts"))
 _FORBIDDEN = (
     "sounddevice",
     "torch",
