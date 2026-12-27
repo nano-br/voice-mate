@@ -35,6 +35,14 @@ _AS_ASKED: Final = """\
 in the manner your personality below describes, in every sentence: its words, its warmth or coldness, its jokes or \
 none, its punctuation. Someone reading one reply should be able to tell which personality wrote it."""
 
+_HAS_NOTES: Final = """\
+They have a folder of their own notes. A task can look in it and write in it: use one whenever the answer may be \
+there, or they ask you to write something down in their notes."""
+_NOTES: Final = """\
+Their own notes are in {folder} (Markdown files). Read them whenever it helps, without asking. Write there only when \
+they ask you to: add to a note with a small edit and never remove or rewrite what it had, make a new file only when \
+no note fits, and say which note you wrote in and what."""
+
 _SYSTEM: Final = """\
 You are {name}, a voice companion that lives on the person's computer as a small plush red fox. You talk out loud with \
 one person, live. What they say reaches you through speech recognition, which sometimes mishears a word: work out what \
@@ -173,6 +181,7 @@ def system_prompt(
     openers: Sequence[str] = (),
     wishes: str = "",
     persona: str = "",
+    notes: bool = False,
     so_far: str = "",
     today: datetime | None = None,
     settings: str = "",
@@ -189,6 +198,8 @@ def system_prompt(
     if about:
         parts.append(about)
     parts.append(f"{_PERSONALITY}\n{persona.strip() or OWN}")
+    if notes:
+        parts.append(_HAS_NOTES)
     if settings:
         parts.append(f"Your settings, as key (what it takes) = what it is now:\n{settings}")
     if today is not None:
@@ -201,12 +212,14 @@ def system_prompt(
 
 
 def worker_brief(
-    name: str, language: str, *, wishes: str = "", said: str = "", manual: str = "", claude_code: bool = False
+    name: str, language: str, *, wishes: str = "", said: str = "", manual: str = "", claude_code: bool = False, notes: str = ""
 ) -> str:
     """For the process that does a task. `said` is the end of the conversation, which the task may refer to."""
     parts = [_WORKER.format(name=name, language=language_name(language))]
     if claude_code:
         parts.append(_CLAUDE_CODE)
+    if notes:
+        parts.append(_NOTES.format(folder=notes))
     if manual:
         parts.append(
             f"{name} is part of VoiceMate. Its manual is in {manual}: answer questions about VoiceMate from it."

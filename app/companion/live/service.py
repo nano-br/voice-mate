@@ -106,6 +106,22 @@ def engine_command() -> Sequence[str]:
     return (sys.executable, "-X", "utf8", "-m", "app.light")
 
 
+def notes_folder(settings: AssistantSettings) -> str:
+    """The folder of notes the person chose, when it is there."""
+    folder = settings.obsidian_vault.strip()
+    return folder if folder and Path(folder).is_dir() else ""
+
+
+def writing_in(folder: str) -> tuple[str, ...]:
+    """What a task may change without asking: asking for a note is already the permission for it."""
+    if not folder:
+        return ()
+    whole = Path(folder).resolve().as_posix()
+    if len(whole) > 1 and whole[1] == ":":  # a Windows path, the way permission rules take it
+        whole = f"/{whole[0].lower()}{whole[2:]}"
+    return (f"Edit(/{whole}/**)",)
+
+
 def what_they_want(settings: AssistantSettings) -> str:
     """What the person wants of every conversation: the same texts the assistant follows."""
     wishes = [f"Call them {settings.user_name}."] if settings.user_name else []
@@ -612,6 +628,7 @@ class LiveServiceImpl:
             openers=first,
             wishes=wishes,
             persona=self._persona.text(settings.assistant),
+            notes=bool(notes_folder(settings.assistant)),
             so_far=so_far,
             today=today,
             settings=live_lines(settings),
@@ -623,12 +640,13 @@ class LiveServiceImpl:
         wishes, said = self._wishes_of(settings.assistant), self._conversation.said(name)
         manual = about.manual_folder()
         claude = self._claude.on
-        folders = (str(manual),) if manual else ()
+        notes = notes_folder(settings.assistant)
+        folders = tuple(folder for folder in (str(manual or ""), notes) if folder)
         return Worker(
             prompts.worker_brief(
-                name, language, wishes=wishes, said=said, manual=str(manual or ""), claude_code=claude
+                name, language, wishes=wishes, said=said, manual=str(manual or ""), claude_code=claude, notes=notes
             ),
-            tools=PEER_TOOLS if claude else (),
+            tools=(*(PEER_TOOLS if claude else ()), *writing_in(notes)),
             folders=folders,
             model=settings.live.task_model,
             permission=settings.assistant.permission_mode,
