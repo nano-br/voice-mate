@@ -96,6 +96,7 @@ class LiveBench:
         self.now = 1000.0
         self.engine, self.talker, self.tasks = ToldEngine(), ToldTalker(), ToldTasks()
         self.views: list[LiveView] = []
+        self.rules: list[tuple[str, bool]] = []
         self.changes: list[tuple[str, str]] = []  # the settings it asked to change
         self.refusal = ""  # why the change is refused
         self.live = Conversation(
@@ -106,10 +107,15 @@ class LiveBench:
             lambda: self.now,
             changed=self.views.append,
             adjust=self._adjust,
+            keep=self._keep,
         )
         self._turn = 0
         self.live.engine_event(Stage("ready"))
         self.engine.sent.clear()
+
+    def _keep(self, text: str, forget: bool) -> str:
+        self.rules.append((text, forget))
+        return ""
 
     def _adjust(self, key: str, value: str) -> str:
         self.changes.append((key, value))

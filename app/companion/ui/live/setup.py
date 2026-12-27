@@ -14,6 +14,7 @@ from PySide6.QtCore import Property, QObject, Qt, QTimer, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtQml import QQmlPropertyMap
 
+from app.companion import paths
 from app.companion.assistant.claude_code import (
     INSTALL_COMMAND,
     ClaudeState,
@@ -23,6 +24,7 @@ from app.companion.assistant.claude_code import (
     open_terminal,
     sign_in_script,
 )
+from app.companion.assistant.instructions import StandingInstructions
 from app.companion.assistant.login import LOGIN_COMMAND
 from app.companion.contract import LIVE_HOTKEY_ACTION, CompanionSettings, HotkeyCheck, LiveSettings
 from app.companion.live.contract import LiveService, LiveSnapshot, LiveSound, NameOf, StartedBy
@@ -224,6 +226,14 @@ class Setup(QObject):
         self.listed.emit()
         self._follow(self._snapshot)
 
+    def _rules(self) -> list[str]:
+        return [item.text for item in StandingInstructions(paths.assistant_instructions_path()).items()]
+
+    @Slot(str)
+    def forgetRule(self, text: str) -> None:  # noqa: N802 (QML)
+        StandingInstructions(paths.assistant_instructions_path()).forget(text)
+        self.changed.emit()
+
     @Slot(str)
     def visit(self, page: str) -> None:
         """A page of the settings, a step of the welcome, or "": what it needs opens, the rest closes."""
@@ -336,6 +346,7 @@ class Setup(QObject):
     languages = Property(list, lambda _self: choices.languages(), notify=reworded)
     interfaceLanguages = Property(list, lambda _self: choices.interface_languages(), notify=reworded)  # noqa: N815
     looks = Property(list, lambda _self: choices.looks(), notify=reworded)
+    rules = Property(list, lambda self: self._rules(), notify=changed)
     patiences = Property(list, lambda _self: choices.patiences(), notify=reworded)
     claudeModels = Property(list, lambda _self: choices.models(), notify=reworded)  # noqa: N815 (QML)
     permissions = Property(list, lambda _self: choices.permissions(), notify=reworded)

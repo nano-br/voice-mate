@@ -6862,3 +6862,18 @@ msgstr "De vuelta: {setting}, {value}"
 
 msgid "Undo"
 msgstr "Deshacer"
+
+msgid "Claude Code"
+msgstr "Claude Code"
+
+msgid "Claude Code by voice"
+msgstr "Claude Code por voz"
+
+msgid "I see your conversations, talk to them and take care of them for you."
+msgstr "Veo tus conversaciones, hablo con ellas y las cuido por ti."
+
+msgid "What you asked me to keep"
+msgstr "Lo que me pediste guardar"
+
+msgid "Delete"
+msgstr "Borrar"

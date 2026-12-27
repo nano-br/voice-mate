@@ -388,6 +388,8 @@ LIVE_SPECS: Final[tuple[SettingSpec, ...]] = (
     _choice("model", "The model you think with; haiku is the quickest, opus the smartest and slowest.",
             lambda: _("Model of the conversation"), get_args(AssistantModel)),
     _choice("task_model", "The model that does the tasks.", lambda: _("Model of the tasks"), get_args(AssistantModel)),
+    _switch("claude_code", "Claude Code by voice: you see their Claude Code conversations, talk to them and handle them.",
+            lambda: _("Claude Code by voice")),
     _switch("wait_for_phrase", "Whether their phrase wakes you.", lambda: _("Waking by a phrase")),
     _number("wake_sensitivity", "How easily their phrase wakes you, percent.",
             lambda: _("How easily the phrase wakes it"), 0, 100),

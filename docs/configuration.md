@@ -219,6 +219,8 @@ default of both modes; `medium` and `small` are there for slower processors.
 
 In the live conversation you can ask your companion to change itself: "talk slower", "you keep cutting me off", "change your voice", "your name is Kira now", "use a smarter model". Asking is the permission: it changes the setting at once, says what it did and shows a short notice with **Undo** ("put it back" works too). It can change its name, language, voice, voice speed, volume, voice size, patience, interruptions, window look, the two models, waking by your phrase and how easily the phrase wakes it. It cannot change shortcuts, permissions, folders, the engine or the sound devices: for those, open the settings.
 
+**Claude Code by voice** (`live.claude_code`, off by default) lets the companion see your Claude Code conversations, read them, send them messages (through the Claude window when it has to be you), start new ones and tell you when one answers. Turn it on in the settings or ask for it. Rules you give "from now on" are listed there and can be deleted.
+
 ## Assistant settings
 
 The voice assistant ([usage.md](usage.md#voice-assistant)) keeps its choices in the `[assistant]` table of `companion.toml`:

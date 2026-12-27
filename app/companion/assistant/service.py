@@ -94,6 +94,7 @@ from app.companion.assistant.notifier import (
     trim,
 )
 from app.companion.assistant.own_session import FIRST_PROMPT, OwnSessionPort
+from app.companion.assistant.owned import default_owned
 from app.companion.assistant.session_reader import (
     ConversationInfo,
     Message,
@@ -170,10 +171,6 @@ def install_for(settings: AssistantSettings, language: str) -> SkillSource:
     source = skill_source(settings.skill_language, settings.custom_skill_dir, language)
     result = install_skill(source=source.path)
     return replace(source, kept_edited=result.kept_edited)
-
-
-def default_owned(permission_mode: AssistantPermission) -> OwnedConversations:
-    return OwnedConversations(paths.assistant_conversations_dir(), permission_mode=permission_mode)
 
 
 def default_profiles(

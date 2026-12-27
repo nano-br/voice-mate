@@ -6443,3 +6443,18 @@ msgstr "已恢复{setting}：{value}"
 
 msgid "Undo"
 msgstr "撤销"
+
+msgid "Claude Code"
+msgstr "Claude Code"
+
+msgid "Claude Code by voice"
+msgstr "语音操控 Claude Code"
+
+msgid "I see your conversations, talk to them and take care of them for you."
+msgstr "我查看你的对话、和它们交谈，并替你照看它们。"
+
+msgid "What you asked me to keep"
+msgstr "你让我记住的事"
+
+msgid "Delete"
+msgstr "删除"

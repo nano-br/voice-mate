@@ -6335,3 +6335,18 @@ msgstr "Back to {setting}: {value}"
 
 msgid "Undo"
 msgstr "Undo"
+
+msgid "Claude Code"
+msgstr "Claude Code"
+
+msgid "Claude Code by voice"
+msgstr "Claude Code by voice"
+
+msgid "I see your conversations, talk to them and take care of them for you."
+msgstr "I see your conversations, talk to them and take care of them for you."
+
+msgid "What you asked me to keep"
+msgstr "What you asked me to keep"
+
+msgid "Delete"
+msgstr "Delete"

@@ -52,6 +52,33 @@ Column {
         }
     }
     Group {
+        title: _("Claude Code")
+        Setting {
+            title: _("Claude Code by voice")
+            about: _("I see your conversations, talk to them and take care of them for you.")
+            Toggle {
+                label: parent.parent.title
+                checked: setup.values.claude_code === true
+                onToggled: setup.values.claude_code = checked
+            }
+        }
+    }
+    Group {
+        visible: setup.rules.length > 0
+        title: _("What you asked me to keep")
+        Repeater {
+            model: setup.rules
+            delegate: Setting {
+                title: modelData
+                PillButton {
+                    text: _("Delete")
+                    Accessible.name: _("Delete") + ": " + modelData
+                    onClicked: setup.forgetRule(modelData)
+                }
+            }
+        }
+    }
+    Group {
         title: _("Dictation")
         Setting {
             title: _("Write with your voice")

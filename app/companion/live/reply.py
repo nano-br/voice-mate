@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Final, Literal, get_args
+from typing import Final, Literal, cast, get_args
 
 from app.companion.live.openers import opener_of
 from app.protocol.live import Mood
@@ -69,11 +69,19 @@ class SettingAsked:
 
 
 @dataclass(frozen=True)
+class Kept:
+    """A rule for from now on, to keep or to drop."""
+
+    text: str
+    forget: bool = False
+
+
+@dataclass(frozen=True)
 class Goodbye:
     """The person is done: after these words the conversation rests."""
 
 
-Part = Piece | TaskAsked | NotesWritten | Decided | SettingAsked | Goodbye
+Part = Piece | TaskAsked | NotesWritten | Decided | SettingAsked | Kept | Goodbye
 
 
 class ReplyReader:
@@ -83,7 +91,7 @@ class ReplyReader:
     def __init__(self, openers: Sequence[str] = ()) -> None:
         self._raw = ""  # not looked at yet: it may end in the middle of a tag
         self._speech = ""
-        self._inside: Literal["", "task", "note", "set"] = ""
+        self._inside: Literal["", "task", "note", "set", "keep", "forget"] = ""
         self._mood: Mood = ""
         self._openers = openers  # until something was said
         self._hurry = True  # somebody waits for the next piece
@@ -128,9 +136,9 @@ class ReplyReader:
         return parts
 
     def _open(self, name: str, number: int, parts: list[Part]) -> None:
-        if name in ("task", "note", "set"):
+        if name in ("task", "note", "set", "keep", "forget"):
             parts += self._say(last=True)  # what came before is complete
-            self._inside = "task" if name == "task" else "note" if name == "note" else "set"
+            self._inside = cast("Literal['task', 'note', 'set', 'keep', 'forget']", name)
         if name == "bye":
             parts += [*self._say(last=True), Goodbye()]
         if name in ("allow", "deny") and number:
@@ -141,6 +149,8 @@ class ReplyReader:
                 self._mood = mood
 
     def _block(self, text: str) -> Part:
+        if self._inside in ("keep", "forget"):
+            return Kept(" ".join(text.split()), self._inside == "forget")
         if self._inside == "set":
             key, equals, value = " ".join(text.split()).partition("=")
             return SettingAsked(key.strip(), value.strip() if equals else "")

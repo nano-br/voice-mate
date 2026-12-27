@@ -59,6 +59,7 @@ def test_a_tag_that_does_not_exist_is_not_a_change() -> None:
         ("live.model", "sonnet", "gpt"),
         ("live.task_model", "opus", "gpt"),
         ("live.wait_for_phrase", "on", "sometimes"),
+        ("live.claude_code", "on", "half"),
         ("live.wake_sensitivity", "40", "-5"),
     ],
 )
@@ -72,7 +73,7 @@ def test_each_setting_takes_a_good_value_and_refuses_a_bad_one(key: str, good: s
 
 def test_every_setting_of_the_catalog_has_a_test_and_a_line_with_its_value() -> None:
     lines = live_lines(CompanionSettings())
-    assert len(lines.splitlines()) == len(LIVE_SPECS) == 13
+    assert len(lines.splitlines()) == len(LIVE_SPECS) == 14
     assert "live.voice_speed (70-150) = 100" in lines
     for item in LIVE_SPECS:
         live_value(item, CompanionSettings())

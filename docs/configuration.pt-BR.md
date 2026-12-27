@@ -219,6 +219,8 @@ padrão dos dois modos; `medium` e `small` existem para processadores mais lento
 
 Na conversa ao vivo você pode pedir que a companheira mude a si mesma: "fala mais devagar", "você me interrompe muito", "troca a sua voz", "seu nome agora é Kira", "usa um modelo mais inteligente". Pedir já é a permissão: ela muda na hora, conta o que fez e mostra um aviso curto com **Desfazer** ("volta como estava" também funciona). Ela pode mudar o nome, o idioma, a voz, a velocidade, o volume, o tamanho da voz, a paciência, as interrupções, a aparência da janela, os dois modelos, o chamado pela frase e a sensibilidade da frase. Ela não muda atalhos, permissões, pastas, motor nem aparelhos de som: para isso, abra as configurações.
 
+**Claude Code por voz** (`live.claude_code`, desligado de fábrica) deixa a companheira ver as suas conversas do Claude Code, ler, mandar mensagem (pela janela do Claude quando tem de ser você), começar outras e avisar quando uma responder. Ligue nas configurações ou peça por voz. As regras que você dá "daqui em diante" aparecem lá, e podem ser apagadas.
+
 ## Configurações do assistente
 
 O assistente de voz ([usage.pt-BR.md](usage.pt-BR.md#assistente-de-voz)) guarda as escolhas dele na tabela `[assistant]` do `companion.toml`:

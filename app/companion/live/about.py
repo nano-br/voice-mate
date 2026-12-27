@@ -18,6 +18,8 @@ ready to paste in any program; it can read answers aloud and follow their Claude
 so it needs the internet.
 - Not yet: you do not see their screen on your own, and there is no phone app.
 - Shortcuts now: {shortcuts}.
+- Claude Code by voice is {claude}: with it on you see, follow and handle their Claude Code conversations; off, say \\
+so and offer to turn it on (<set>live.claude_code = on</set>).
 - Settings: the VoiceMate icon by the clock, then Settings; the conversation has its own settings in the window.
 Never answer that you do not know VoiceMate. What is here or in your settings, answer at once; anything else about \
 how it works is a task, and your hands have its manual. Never invent a feature.\
@@ -29,7 +31,10 @@ def card(settings: CompanionSettings, name: str) -> str:
     shortcuts += [f'dictation "{binding.flow}": {binding.chord}' for binding in settings.hotkeys if binding.chord]
     if settings.assistant.mode != "off" and settings.assistant.talk_hotkey:
         shortcuts.append(f"the assistant: {settings.assistant.talk_hotkey}")
-    return _CARD.format(version=COMPANION_VERSION, name=name, shortcuts=", ".join(shortcuts) or "none is set")
+    claude = "on" if settings.live.claude_code else "off"
+    return _CARD.format(
+        version=COMPANION_VERSION, claude=claude, name=name, shortcuts=", ".join(shortcuts) or "none is set"
+    )
 
 
 def manual_folder() -> Path | None:

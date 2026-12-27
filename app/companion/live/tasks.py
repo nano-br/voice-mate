@@ -91,6 +91,7 @@ class Worker:
     permission: AssistantPermission = "acceptEdits"
     servers: Mapping[str, McpServer] = field(default_factory=dict)
     folders: tuple[str, ...] = ()  # it may read them besides its own
+    tools: tuple[str, ...] = ()  # of Claude Code, allowed without asking besides the usual ones
 
 
 @dataclass(frozen=True)
@@ -276,7 +277,7 @@ class TaskRunner:
 
 def worker_command(cli: str, worker: Worker, brief: Path) -> list[str]:
     """Claude Code with its tools. What needs permission is asked through the standard streams."""
-    allowed = ["WebSearch", "WebFetch", *(f"mcp__{server}" for server in worker.servers)]
+    allowed = ["WebSearch", "WebFetch", *worker.tools, *(f"mcp__{server}" for server in worker.servers)]
     return [
         cli,
         "-p",

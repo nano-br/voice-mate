@@ -31,6 +31,7 @@ from app.companion.contract import AssistantSettings, CompanionSettings, Unsubsc
 from app.companion.dictation import engine_language
 from app.companion.live import about, prompts
 from app.companion.live.adjust import Adjuster, Apply
+from app.companion.live.claude_code import PEER_TOOLS, ClaudeCode
 from app.companion.live.contract import (
     Adjusted,
     CallPhrase,
@@ -126,6 +127,8 @@ class LiveServiceImpl:
         *,
         servers: Callable[[], Mapping[str, McpServer]] = dict,
         apply: Apply | None = None,
+        claude: ClaudeCode | None = None,
+        instructions: Path | None = None,
         wishes: Callable[[AssistantSettings], str] = what_they_want,
         folder: Path | None = None,
         models_dir: Path | None = None,
@@ -176,6 +179,10 @@ class LiveServiceImpl:
         self._adjuster = Adjuster(settings, apply, self._tell_adjusted)
 
         post = self._queue.post
+        self._claude = claude or ClaudeCode(
+            settings, lambda title, text: post(lambda: self._conversation.heard_from(title, text))
+        )
+        self._rules = instructions or paths.assistant_instructions_path()
         self._book = PhraseBook(phrases_path or paths.live_phrases_path())
         self._shelf = ModelShelf(self._models_dir, post, self._models_changed, fetch=fetch)
         self._engine = EngineClient(
@@ -216,6 +223,7 @@ class LiveServiceImpl:
             self._view_changed,
             today,
             adjust=self._adjuster.ask,
+            keep=self._keep,
         )
         self._recorder = PhraseRecorder(self._engine.send, self._recording_changed)
         self._dictations = Dictations(self._engine.send, clock, self._tell_dictation, self._publish)
@@ -232,6 +240,7 @@ class LiveServiceImpl:
         def close() -> None:
             self._talker.close()
             self._tasks.close()
+            self._claude.close()
             self._shelf.cancel()
             self._engine.stop()
             ended.set()
@@ -522,6 +531,18 @@ class LiveServiceImpl:
                 self._talker.close()
         self._publish()
 
+    def _keep(self, text: str, forget: bool) -> str:
+        """Keeps or drops a rule. Returns why it could not, or nothing."""
+        rules = StandingInstructions(self._rules)  # as they are now: the assistant may keep some too
+        if forget:
+            result = rules.forget(text)
+            problem = {"missing": "there is no rule like that", "ambiguous": "more than one rule is like that"}
+            why = problem.get(result, "")
+        else:
+            why = "" if rules.add(text) else "that rule is kept already"
+        self._publish()
+        return why
+
     def _undo(self) -> None:
         self._adjuster.undo()  # nothing to say when there is nothing to undo
 
@@ -602,13 +623,17 @@ class LiveServiceImpl:
         settings, name, language = self._settings(), self._name(), self._language()
         wishes, said = self._wishes_of(settings.assistant), self._conversation.said(name)
         manual = about.manual_folder()
+        claude = self._claude.on
         folders = (str(manual),) if manual else ()
         return Worker(
-            prompts.worker_brief(name, language, wishes=wishes, said=said, manual=str(manual or "")),
+            prompts.worker_brief(
+                name, language, wishes=wishes, said=said, manual=str(manual or ""), claude_code=claude
+            ),
+            tools=PEER_TOOLS if claude else (),
             folders=folders,
             model=settings.live.task_model,
             permission=settings.assistant.permission_mode,
-            servers=self._servers(),
+            servers={**self._servers(), **self._claude.servers()},
         )
 
     # --- on its thread --------------------------------------------------------------------------

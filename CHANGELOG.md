@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   slower, to stop cutting you off, to change its voice or its name: it changes the setting at once,
   shows a notice with Undo, and "put it back" undoes it by voice. It never changes shortcuts,
   permissions or folders.
+- **Claude Code by voice.** One setting, off by default: turned on (on screen or by asking), your
+  companion finds, reads, messages, starts and follows your Claude Code conversations, the same way the
+  assistant does, and tells you when one answers. "From now on..." rules are kept and listed in the
+  settings, where you can delete them.
 - **The VoiceMate signature** on the conversation window: the mark of the logo and the name, before
   the name of your companion.
 - **A companion with a face.** A small plush red fox, with real fur, that leans in to listen to you,

@@ -6822,3 +6822,18 @@ msgstr "Снова {setting}: {value}"
 
 msgid "Undo"
 msgstr "Отменить"
+
+msgid "Claude Code"
+msgstr "Claude Code"
+
+msgid "Claude Code by voice"
+msgstr "Claude Code голосом"
+
+msgid "I see your conversations, talk to them and take care of them for you."
+msgstr "Я вижу ваши разговоры, говорю с ними и веду их за вас."
+
+msgid "What you asked me to keep"
+msgstr "Что вы просили меня помнить"
+
+msgid "Delete"
+msgstr "Удалить"
