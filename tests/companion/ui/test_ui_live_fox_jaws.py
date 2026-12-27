@@ -229,3 +229,18 @@ def test_that_light_comes_as_far_into_the_fur_in_a_small_window_as_in_a_large_on
         for side in (200, 800)
     )
     assert small == pytest.approx(large, rel=1e-3) and 0.02 < small < 0.06
+
+
+@pytest.mark.parametrize("wide", [-1.0, -0.4, 0.0, 0.7])
+@pytest.mark.parametrize("much", [0.15, 0.4, 0.8])
+def test_the_lighter_mouth_opens_where_the_whole_one_does(fur: Fur, much: float, wide: float) -> None:
+    """A computer without a graphics card gets a mouth with fewer triangles, and its opening is the same."""
+    view, bone, face = _view(fur), _head(fur, Pose()), Face(open=much, wide=wide)
+    whole, light = (one.jaws.take(face, bone, view, square_of(view)) for one in (fur, load_fur(THIN)))
+    assert whole is not None and light is not None
+    # Measured apart by 0.0055 at most; side by side in a drawing of the lighter fox the two look the same.
+    assert np.abs(whole.numbers[5:, :2] - light.numbers[5:, :2]).max() < 0.0066
+
+
+def test_the_lighter_mouth_has_at_most_a_quarter_of_the_triangles(fur: Fur) -> None:
+    assert 4 * sum(load_fur(THIN).jaws.parts) <= sum(fur.jaws.parts)
