@@ -221,6 +221,8 @@ In the live conversation you can ask your companion to change itself: "talk slow
 
 **Claude Code by voice** (`live.claude_code`, off by default) lets the companion see your Claude Code conversations, read them, send them messages (through the Claude window when it has to be you), start new ones and tell you when one answers. Turn it on in the settings or ask for it. Rules you give "from now on" are listed there and can be deleted.
 
+**What your companion is like** ("Her own way" unless you change it): in the settings, under Advanced, pick the personality you gave the assistant and the folder of your notes, so it can write them for you. It keeps your last conversations on this computer (`live.memory`, on by default) to remember what you were doing; the settings have a button to forget them, and so does asking. With Claude Code on, you can also ask to talk straight to one conversation, to watch one, or to hold answers until you ask.
+
 ## Assistant settings
 
 The voice assistant ([usage.md](usage.md#voice-assistant)) keeps its choices in the `[assistant]` table of `companion.toml`:

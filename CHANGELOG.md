@@ -46,9 +46,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Your words while you dictate.** A strip at the bottom of the screen shows what is being
   understood while you speak, with the fox looking over its edge. It never takes the focus, and can
   show only the words or be turned off.
-- **The voice speaks Brazilian Portuguese as in Brazil**, and says English names in the middle of a
-  Portuguese sentence ("GitHub", "Claude", "pull request") the way people say them. When it says your
-  name wrong, write it the way it sounds, beside the name in the settings, and hear it again.
+- **English names sound right in Portuguese.** "GitHub", "Claude" or "pull request" in the middle of
+  a sentence are said the way people say them. When it says your name wrong, write it the way it
+  sounds, beside the name in the settings, and hear it again.
+- **Its personality, your notes and earlier conversations.** The companion can take the personality
+  you gave the assistant, keep notes in the folder you choose, and remember your last conversations on
+  this computer. Ask it to forget them, or use the button in the settings.
+- **Straight to a conversation.** Ask to talk straight to one of your Claude Code conversations and
+  what you say goes to it until you ask for your companion back. You can also ask it to watch one, or
+  to hold answers until you ask for them.
 - **A first meeting** that leads you one step at a time: the downloads, Claude, the microphone, the
   voice and the phrase. You can leave at any step and come back to it.
 - **Nothing changes by itself for who already uses VoiceMate.** The engine, the shortcuts and the

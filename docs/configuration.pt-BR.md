@@ -221,6 +221,8 @@ Na conversa ao vivo você pode pedir que a companheira mude a si mesma: "fala ma
 
 **Claude Code por voz** (`live.claude_code`, desligado de fábrica) deixa a companheira ver as suas conversas do Claude Code, ler, mandar mensagem (pela janela do Claude quando tem de ser você), começar outras e avisar quando uma responder. Ligue nas configurações ou peça por voz. As regras que você dá "daqui em diante" aparecem lá, e podem ser apagadas.
 
+**Como é o seu companheiro** ("Do jeito dela", se você não mudar): nas configurações, em Avançado, escolha a personalidade que você deu ao assistente e a pasta das suas notas, para que ele possa escrevê-las. Ele guarda as últimas conversas neste computador (`live.memory`, ligado por padrão) para lembrar o que você estava fazendo; há um botão para esquecê-las, e também dá para pedir. Com o Claude Code ligado, você ainda pode pedir para falar direto com uma conversa, para vigiar uma ou para segurar as respostas até você pedir.
+
 ## Configurações do assistente
 
 O assistente de voz ([usage.pt-BR.md](usage.pt-BR.md#assistente-de-voz)) guarda as escolhas dele na tabela `[assistant]` do `companion.toml`:
