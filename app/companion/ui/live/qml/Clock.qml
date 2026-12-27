@@ -17,12 +17,17 @@ Item {
         if (fox) fox.advance(passed)
     }
     function liven() { afterglow.restart() }
+    // A hand on the fox is followed more closely, also where the processor draws it and it is otherwise spared.
+    function handle() {
+        handled.restart()
+        liven()
+    }
     // A mouse that moves over the fox is followed smoothly; Qt also reports one that stands still, which does not count.
     property point mouse
     function follow(at) {
         if (at.x === mouse.x && at.y === mouse.y) return
         mouse = at
-        liven()
+        handle()
     }
 
     onRunningChanged: pace.forget()
@@ -46,7 +51,7 @@ Item {
     }
     Timer {
         property real last: 0
-        interval: pace.ease < 2 ? (stage.asleep ? 70 : 33) : stage.asleep ? 100 : clock.lively ? 66 : 83
+        interval: pace.ease < 2 ? (stage.asleep ? 70 : 33) : handled.running ? 33 : stage.asleep ? 100 : clock.lively ? 66 : 83
         repeat: true
         running: clock.running && !clock.smooth
         onRunningChanged: last = Date.now()
@@ -58,6 +63,7 @@ Item {
         }
     }
     Timer { id: afterglow; interval: 2500 }
+    Timer { id: handled; interval: 1000 }
     Connections {
         target: stage
         property string phase: ""

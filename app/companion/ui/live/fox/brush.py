@@ -75,8 +75,9 @@ _CORNERS: Final = 3  # of a tuft
 class Brush:
     """One for every coat and every graphics device. All of it happens on the thread that draws."""
 
-    def __init__(self, rhi: QRhi, coat: Coat) -> None:
+    def __init__(self, rhi: QRhi, coat: Coat, *, outlined: bool = True) -> None:
         self._rhi = rhi
+        self._outlined = outlined  # the light behind it shines through the fur at its edge
         self._coat = coat
         self._resources: list[QRhiResource] = []
         self._sized: list[QRhiResource] = []  # what goes with the size of the picture
@@ -280,8 +281,9 @@ class Brush:
                 (self._shine, self._glow, self._gleams),
             ):
                 cb.beginPass(small, _NOTHING, clear)
-                self._use(cb, pipeline, bindings, self._few)
-                cb.draw(3)
+                if self._outlined:  # without a card the light only grazes it: the outline cost a fifth of a picture
+                    self._use(cb, pipeline, bindings, self._few)
+                    cb.draw(3)
                 cb.endPass()
 
         cb.beginPass(target, _NOTHING, clear)

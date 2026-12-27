@@ -130,7 +130,7 @@ Item {
         playful: room.page !== ""
         act: stage.act === "idle" && ["sound", "microphone"].indexOf(room.visiting) >= 0 || setup.recording === "listening"
              ? "listening" : stage.act
-        onStirred: clock.liven()
+        onStirred: clock.handle()
         y: header.y + header.height + room.crown + Math.max(0, room.ground - header.height - under - side) * 0.42
         readonly property real below: room.asksHere ? questions.height : stage.trouble !== "" ? trouble.height + 16 : captions.wanted
         readonly property real under: (room.docked ? dock.height * room.grow + room.margin : 0) + below + (room.typing ? 66 : 0) + room.shelf + room.crown + room.margin + 20

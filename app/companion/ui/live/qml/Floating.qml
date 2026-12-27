@@ -80,7 +80,7 @@ Item {
         slides: true
         x: spot.width - width - side * 0.13
         y: spot.leaving || !spot.risen ? spot.height + 8 : spot.height - side * (spot.asleep ? 0.52 : 0.968)
-        onStirred: clock.liven()
+        onStirred: clock.handle()
         Behavior on y { enabled: spot.settled; NumberAnimation { duration: Theme.slow; easing.type: spot.awake ? Easing.OutBack : Easing.InOutCubic; easing.overshoot: 1.1 } }
     }
 

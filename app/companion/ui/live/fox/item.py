@@ -331,7 +331,7 @@ class _FoxRenderer(QQuickRhiItemRenderer):
 
         try:
             self._coat = Coat(fur)
-            self._brush = Brush(self.rhi(), self._coat)
+            self._brush = Brush(self.rhi(), self._coat, outlined=has_card(self.rhi()))
         except RuntimeError:
             self._refuse()
 
