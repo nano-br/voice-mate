@@ -1312,3 +1312,9 @@ def test_a_mouse_that_moves_keeps_the_motion_smooth_and_one_that_rests_does_not(
         return bool(afterglow.property("running"))
 
     assert moved(10.0) and not moved(10.0) and moved(11.0)
+    # And while it moves on, nothing stops and starts again: that would keep the next picture from ever being due.
+    changes: list[bool] = []
+    clock.livelyChanged.connect(lambda: changes.append(bool(clock.property("lively"))))
+    for x in range(20, 25):
+        QMetaObject.invokeMethod(clock, "follow", Q_ARG("QVariant", QPointF(x, 10.0)))
+    assert False not in changes

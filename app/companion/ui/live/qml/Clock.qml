@@ -6,7 +6,9 @@ Item {
 
     property bool running: true
     property Item fox
-    readonly property bool lively: stage.speaking || ["hearing", "thinking", "starting"].indexOf(stage.phase) >= 0 || afterglow.running
+    readonly property bool lively: stage.speaking || ["hearing", "thinking", "starting"].indexOf(stage.phase) >= 0 || glowing
+    // Not whether the timer runs: restarting one stops it for an instant, and the clock would start over each time.
+    property bool glowing: false
     readonly property bool smooth: lively && pace.ease === 0  // a picture for every one of the screen
 
     visible: false
@@ -16,18 +18,16 @@ Item {
         pulse.advance(passed)
         if (fox) fox.advance(passed)
     }
-    function liven() { afterglow.restart() }
-    // A hand on the fox is followed more closely, also where the processor draws it and it is otherwise spared.
-    function handle() {
-        handled.restart()
-        liven()
+    function liven() {
+        glowing = true
+        afterglow.restart()
     }
     // A mouse that moves over the fox is followed smoothly; Qt also reports one that stands still, which does not count.
     property point mouse
     function follow(at) {
         if (at.x === mouse.x && at.y === mouse.y) return
         mouse = at
-        handle()
+        liven()
     }
 
     onRunningChanged: pace.forget()
@@ -51,7 +51,7 @@ Item {
     }
     Timer {
         property real last: 0
-        interval: pace.ease < 2 ? (stage.asleep ? 70 : 33) : handled.running ? 33 : stage.asleep ? 100 : clock.lively ? 66 : 83
+        interval: pace.ease < 2 ? (stage.asleep ? 70 : 33) : stage.asleep ? 100 : clock.lively ? 66 : 83
         repeat: true
         running: clock.running && !clock.smooth
         onRunningChanged: last = Date.now()
@@ -62,8 +62,7 @@ Item {
             last = now
         }
     }
-    Timer { id: afterglow; interval: 2500 }
-    Timer { id: handled; interval: 1000 }
+    Timer { id: afterglow; interval: 2500; onTriggered: clock.glowing = false }
     Connections {
         target: stage
         property string phase: ""
