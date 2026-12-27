@@ -6852,3 +6852,24 @@ msgstr "Хранится только на этом компьютере, что
 
 msgid "Forget all the conversations"
 msgstr "Забыть все разговоры"
+
+msgid "Advanced"
+msgstr "Дополнительно"
+
+msgid "Who I am when we talk."
+msgstr "Какая я в разговоре."
+
+msgid "Write it or choose the file"
+msgstr "Написать или выбрать файл"
+
+msgid "My notes"
+msgstr "Мои заметки"
+
+msgid "A folder of yours that I can look in. It works with Obsidian. What I read to answer goes to Claude through your account, as in any conversation with it."
+msgstr "Ваша папка, в которую я могу заглядывать. Работает с Obsidian. То, что я читаю для ответа, отправляется Claude через ваш аккаунт, как в любом разговоре с ним."
+
+msgid "Choose"
+msgstr "Выбрать"
+
+msgid "Stop using this folder"
+msgstr "Больше не использовать эту папку"

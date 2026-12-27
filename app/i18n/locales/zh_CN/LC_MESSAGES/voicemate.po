@@ -6473,3 +6473,24 @@ msgstr "只保存在这台电脑上，下次对话可以接着聊。"
 
 msgid "Forget all the conversations"
 msgstr "忘记所有对话"
+
+msgid "Advanced"
+msgstr "高级"
+
+msgid "Who I am when we talk."
+msgstr "我聊天时是什么样的。"
+
+msgid "Write it or choose the file"
+msgstr "编写或选择文件"
+
+msgid "My notes"
+msgstr "我的笔记"
+
+msgid "A folder of yours that I can look in. It works with Obsidian. What I read to answer goes to Claude through your account, as in any conversation with it."
+msgstr "一个你的文件夹，我可以查看。支持 Obsidian。我为回答而读取的内容会通过你的账户发送给 Claude，和任何与它的对话一样。"
+
+msgid "Choose"
+msgstr "选择"
+
+msgid "Stop using this folder"
+msgstr "停止使用此文件夹"

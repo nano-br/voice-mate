@@ -6,6 +6,7 @@ import math
 from collections.abc import Mapping
 from typing import TypedDict, get_args
 
+from app.companion import choice_labels
 from app.companion.choice_labels import assistant_model_labels, dictation_language_labels
 from app.companion.contract import AssistantPermission, LiveLanguage, LiveLook, LiveSpeech, LiveVoice
 from app.companion.live.voices import VOICES, voices_of
@@ -75,6 +76,10 @@ def permissions() -> list[Option]:
         "bypassPermissions": _("Full access, without asking. Only for who knows the risk."),
     }
     return options(names, notes)
+
+
+def personalities() -> list[Option]:
+    return options(choice_labels.personality_source_labels())
 
 
 def dictation_bars() -> list[Option]:

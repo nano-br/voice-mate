@@ -6365,3 +6365,24 @@ msgstr "Kept only on this computer, so that the next conversation can go on from
 
 msgid "Forget all the conversations"
 msgstr "Forget all the conversations"
+
+msgid "Advanced"
+msgstr "Advanced"
+
+msgid "Who I am when we talk."
+msgstr "Who I am when we talk."
+
+msgid "Write it or choose the file"
+msgstr "Write it or choose the file"
+
+msgid "My notes"
+msgstr "My notes"
+
+msgid "A folder of yours that I can look in. It works with Obsidian. What I read to answer goes to Claude through your account, as in any conversation with it."
+msgstr "A folder of yours that I can look in. It works with Obsidian. What I read to answer goes to Claude through your account, as in any conversation with it."
+
+msgid "Choose"
+msgstr "Choose"
+
+msgid "Stop using this folder"
+msgstr "Stop using this folder"

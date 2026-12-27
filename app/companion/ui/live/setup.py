@@ -8,11 +8,13 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, replace
+from pathlib import Path
 from typing import Any, Final, Literal
 
 from PySide6.QtCore import Property, QObject, Qt, QTimer, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtQml import QQmlPropertyMap
+from PySide6.QtWidgets import QFileDialog
 
 from app.companion import paths
 from app.companion.assistant.claude_code import (
@@ -26,6 +28,7 @@ from app.companion.assistant.claude_code import (
 )
 from app.companion.assistant.instructions import StandingInstructions
 from app.companion.assistant.login import LOGIN_COMMAND
+from app.companion.assistant.personality import obsidian_vaults
 from app.companion.contract import LIVE_HOTKEY_ACTION, CompanionSettings, HotkeyCheck, LiveSettings
 from app.companion.live.contract import LiveService, LiveSnapshot, LiveSound, NameOf, StartedBy
 from app.companion.live.memory import Memory, day
@@ -66,6 +69,8 @@ def read(settings: CompanionSettings) -> dict[str, object]:
         "interface": settings.language,
         "at_login": settings.start_at_login,
         "dictation_bar": settings.dictation_bar,
+        "personality": settings.assistant.personality_source,
+        "notes": settings.assistant.obsidian_vault,
     }
 
 
@@ -76,6 +81,8 @@ def write(settings: CompanionSettings, changes: Mapping[str, object]) -> Compani
         settings.assistant,
         user_name=new.pop("person", now["person"]),
         permission_mode=new.pop("permission", now["permission"]),
+        personality_source=new.pop("personality", now["personality"]),
+        obsidian_vault=new.pop("notes", now["notes"]),
     )
     return replace(
         settings,
@@ -239,6 +246,18 @@ class Setup(QObject):
         Memory(paths.live_memory_path()).forget()
         self.changed.emit()
 
+    @Slot()
+    def chooseNotes(self) -> None:  # noqa: N802 (QML)
+        known = obsidian_vaults()
+        start = str(self._values.value("notes") or (known[0] if known else ""))
+        chosen = QFileDialog.getExistingDirectory(None, _("My notes"), start)
+        if chosen:
+            self.put(notes=str(Path(chosen)))
+
+    @Slot()
+    def editPersonality(self) -> None:  # noqa: N802 (QML)
+        self._shell.show_assistant()
+
     @Slot(str)
     def forgetRule(self, text: str) -> None:  # noqa: N802 (QML)
         StandingInstructions(paths.assistant_instructions_path()).forget(text)
@@ -356,6 +375,7 @@ class Setup(QObject):
     languages = Property(list, lambda _self: choices.languages(), notify=reworded)
     interfaceLanguages = Property(list, lambda _self: choices.interface_languages(), notify=reworded)  # noqa: N815
     looks = Property(list, lambda _self: choices.looks(), notify=reworded)
+    personalities = Property(list, lambda _self: choices.personalities(), notify=reworded)
     rules = Property(list, lambda self: self._rules(), notify=changed)
     remembered = Property(list, lambda self: self._remembered(), notify=changed)
     patiences = Property(list, lambda _self: choices.patiences(), notify=reworded)

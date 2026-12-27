@@ -6892,3 +6892,24 @@ msgstr "Se guarda solo en este ordenador, para que la próxima conversación sig
 
 msgid "Forget all the conversations"
 msgstr "Olvidar todas las conversaciones"
+
+msgid "Advanced"
+msgstr "Avanzado"
+
+msgid "Who I am when we talk."
+msgstr "Cómo soy cuando hablamos."
+
+msgid "Write it or choose the file"
+msgstr "Escribirla o elegir el archivo"
+
+msgid "My notes"
+msgstr "Mis notas"
+
+msgid "A folder of yours that I can look in. It works with Obsidian. What I read to answer goes to Claude through your account, as in any conversation with it."
+msgstr "Una carpeta tuya que puedo consultar. Funciona con Obsidian. Lo que leo para responder va a Claude por tu cuenta, como en cualquier conversación con él."
+
+msgid "Choose"
+msgstr "Elegir"
+
+msgid "Stop using this folder"
+msgstr "Dejar de usar esta carpeta"

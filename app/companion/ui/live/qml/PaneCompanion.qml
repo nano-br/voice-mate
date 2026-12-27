@@ -104,6 +104,35 @@ Column {
         }
     }
     Group {
+        title: _("Advanced")
+        Setting {
+            title: _("Personality")
+            about: _("Who I am when we talk.")
+            Choice {
+                label: parent.parent.title
+                options: setup.personalities
+                chosen: setup.values.personality
+                onPicked: function(value) { setup.values.personality = value }
+            }
+        }
+        Setting {
+            visible: setup.values.personality !== "none"
+            title: _("Write it or choose the file")
+            PillButton { text: _("Open"); onClicked: setup.editPersonality() }
+        }
+        Setting {
+            title: _("My notes")
+            about: setup.values.notes ? setup.values.notes
+                : _("A folder of yours that I can look in. It works with Obsidian. What I read to answer goes to Claude through your account, as in any conversation with it.")
+            PillButton { text: _("Choose"); Accessible.name: _("My notes"); onClicked: setup.chooseNotes() }
+        }
+        Setting {
+            visible: !!setup.values.notes
+            title: _("Stop using this folder")
+            PillButton { text: _("Delete"); Accessible.name: _("Stop using this folder"); onClicked: setup.values.notes = "" }
+        }
+    }
+    Group {
         title: _("Dictation")
         Setting {
             title: _("Write with your voice")
