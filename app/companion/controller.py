@@ -195,7 +195,7 @@ class AssistantHost:
 
 
 AssistantFactory = Callable[[AssistantHost], AssistantService]
-LiveFactory = Callable[[Callable[[], CompanionSettings]], LiveService | None]
+LiveFactory = Callable[[Callable[[], CompanionSettings], Callable[[CompanionSettings], list[str]]], LiveService | None]
 
 
 def default_assistant(host: AssistantHost) -> AssistantService:
@@ -216,7 +216,9 @@ def default_assistant(host: AssistantHost) -> AssistantService:
     )
 
 
-def default_live(settings: Callable[[], CompanionSettings]) -> LiveService | None:
+def default_live(
+    settings: Callable[[], CompanionSettings], apply: Callable[[CompanionSettings], list[str]] | None = None
+) -> LiveService | None:
     """The live conversation, where the light engine runs (app/light)."""
     if sys.platform != "win32":
         return None
@@ -225,7 +227,7 @@ def default_live(settings: Callable[[], CompanionSettings]) -> LiveService | Non
         current = settings()
         return interface_language(current.language, catalog_for(current.language))
 
-    return LiveServiceImpl(settings, language)
+    return LiveServiceImpl(settings, language, apply=apply)
 
 
 def _assistant_bindings(settings: CompanionSettings) -> dict[str, str]:
@@ -348,7 +350,7 @@ class CompanionControllerImpl:
         self._desktop = desktop_factory()
         self._cues_dir = cues_dir or paths.cues_dir()
         self._cues = CuePlayer(CueBank(self._cues_dir), self._play_file)
-        self._live = live_factory(store.get) if live_factory is not None else None
+        self._live = live_factory(store.get, self.apply_settings) if live_factory is not None else None
         self._dictating = False
         # Replies and notices of the assistant, spoken by the engine (`/tts`) or by Windows' own
         # voices (`assistant.voice_source`) and played here; the short notices fall back to Windows

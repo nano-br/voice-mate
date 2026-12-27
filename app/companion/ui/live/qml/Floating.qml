@@ -167,12 +167,31 @@ Item {
         }
     }
 
+    Rectangle {  // whose conversation this is, on the corner of the balloon
+        x: bubble.x + 6
+        y: bubble.y - height / 2
+        width: signature.width + 14
+        height: 22
+        radius: 11
+        color: Theme.sheet
+        border.width: 1
+        border.color: Theme.line
+        opacity: bubble.opacity
+        visible: opacity > 0
+        Brand { id: signature; anchors.centerIn: parent; named: false; size: 13 }
+    }
+
     // what it has just understood, while the person goes on
     Rectangle {
         id: note
         function show() {
             if (stage.noteRows.count === 0) return
             noteWords.text = stage.lastNote
+            seen.restart()
+        }
+        function tell() {
+            if (stage.adjusted === "") return
+            noteWords.text = stage.adjusted
             seen.restart()
         }
         x: spot.width - width - 12
@@ -187,6 +206,8 @@ Item {
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Theme.normal } }
         Timer { id: seen; interval: 3500 }
+        readonly property string adjusted: stage.adjusted
+        onAdjustedChanged: tell()
         Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; text: "\uE73E"; size: 12; color: Theme.mint }
         Text {
             id: noteWords

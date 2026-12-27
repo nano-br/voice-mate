@@ -215,6 +215,10 @@ um ponto de WER, então o modo `gpu` decodifica de forma gulosa. O `medium` é m
 `large-v3-turbo` nos dois, e na GPU também é mais lento, então o modelo turbo é o
 padrão dos dois modos; `medium` e `small` existem para processadores mais lentos.
 
+## Mudar a conversa ao vivo por voz
+
+Na conversa ao vivo você pode pedir que a companheira mude a si mesma: "fala mais devagar", "você me interrompe muito", "troca a sua voz", "seu nome agora é Kira", "usa um modelo mais inteligente". Pedir já é a permissão: ela muda na hora, conta o que fez e mostra um aviso curto com **Desfazer** ("volta como estava" também funciona). Ela pode mudar o nome, o idioma, a voz, a velocidade, o volume, o tamanho da voz, a paciência, as interrupções, a aparência da janela, os dois modelos, o chamado pela frase e a sensibilidade da frase. Ela não muda atalhos, permissões, pastas, motor nem aparelhos de som: para isso, abra as configurações.
+
 ## Configurações do assistente
 
 O assistente de voz ([usage.pt-BR.md](usage.pt-BR.md#assistente-de-voz)) guarda as escolhas dele na tabela `[assistant]` do `companion.toml`:

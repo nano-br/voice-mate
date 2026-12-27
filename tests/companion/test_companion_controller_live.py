@@ -156,7 +156,7 @@ def test_who_already_dictates_is_told_once_that_they_can_talk(
             cues_dir=tmp_path / "cues",
             logs_dir=tmp_path / "logs",
             timings=FAST,
-            live_factory=lambda _settings: live if there else None,
+            live_factory=lambda _settings, _apply: live if there else None,
         )
         notices: list[Notification] = []
         controller.subscribe_notifications(notices.append)

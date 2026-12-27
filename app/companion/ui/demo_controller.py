@@ -263,6 +263,9 @@ class FakeLiveService:
     def apply_settings(self) -> None:
         self._call("apply_settings")
 
+    def undo_change(self) -> None:
+        self._call("undo_change")
+
     def talk(self) -> None:
         self._call("talk")
 

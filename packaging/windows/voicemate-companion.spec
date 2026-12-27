@@ -323,6 +323,11 @@ datas += [
 ]
 # The packaged Claude Desktop profile app/companion/win/desktop_profile.py reads (selectors and timings as data).
 datas += [(str(ROOT / "app" / "companion" / "win" / "profiles" / "claude-desktop.json"), "app/companion/win/profiles")]
+datas += [  # the manual, for the live conversation to answer questions about VoiceMate
+    (str(path), "app/companion/manual")
+    for stem in ("configuration", "troubleshooting", "install-guide", "assistant")
+    for path in sorted((ROOT / "docs").glob(f"{stem}*.md"))
+]
 datas += baked_version_file(VERSION, Path(workpath) / "version")
 
 a = Analysis(

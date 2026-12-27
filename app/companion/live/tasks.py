@@ -90,6 +90,7 @@ class Worker:
     effort: AssistantEffort = "low"
     permission: AssistantPermission = "acceptEdits"
     servers: Mapping[str, McpServer] = field(default_factory=dict)
+    folders: tuple[str, ...] = ()  # it may read them besides its own
 
 
 @dataclass(frozen=True)
@@ -299,6 +300,7 @@ def worker_command(cli: str, worker: Worker, brief: Path) -> list[str]:
         "--append-system-prompt-file",
         str(brief),
         "--no-session-persistence",
+        *[word for folder in worker.folders for word in ("--add-dir", folder)],
     ]
 
 

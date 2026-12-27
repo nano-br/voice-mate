@@ -215,6 +215,10 @@ one point of WER, so the `gpu` mode decodes greedily. `medium` is less accurate 
 `large-v3-turbo` on both, and on the GPU it is also slower, so the turbo model is the
 default of both modes; `medium` and `small` are there for slower processors.
 
+## Changing the live conversation by voice
+
+In the live conversation you can ask your companion to change itself: "talk slower", "you keep cutting me off", "change your voice", "your name is Kira now", "use a smarter model". Asking is the permission: it changes the setting at once, says what it did and shows a short notice with **Undo** ("put it back" works too). It can change its name, language, voice, voice speed, volume, voice size, patience, interruptions, window look, the two models, waking by your phrase and how easily the phrase wakes it. It cannot change shortcuts, permissions, folders, the engine or the sound devices: for those, open the settings.
+
 ## Assistant settings
 
 The voice assistant ([usage.md](usage.md#voice-assistant)) keeps its choices in the `[assistant]` table of `companion.toml`:

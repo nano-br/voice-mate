@@ -27,11 +27,15 @@ from app.companion.contract import (
     CueSettings,
     DictationLanguage,
     ExpressionsMode,
+    LiveLanguage,
+    LiveLook,
+    LiveVoice,
     NotifyLevel,
     PersonalitySource,
     SkillLanguage,
 )
 from app.i18n import _
+from app.protocol.live import Patience
 from app.protocol.models import SttMode
 
 SettingType = Literal["choice", "bool", "number", "text"]
@@ -322,6 +326,117 @@ SPECS: Final[tuple[SettingSpec, ...]] = (
 _BY_KEY: Final[dict[str, SettingSpec]] = {spec.key: spec for spec in SPECS}
 
 
+def _live(name: str) -> Callable[[CompanionSettings, Value], CompanionSettings]:
+    def put(settings: CompanionSettings, value: Value) -> CompanionSettings:
+        return replace(settings, live=replace(settings.live, **{name: value}))  # type: ignore[arg-type]
+
+    return put
+
+
+def _percent(name: str) -> Callable[[CompanionSettings, Value], CompanionSettings]:
+    def put(settings: CompanionSettings, value: Value) -> CompanionSettings:
+        return _live(name)(settings, float(value) / 100)
+
+    return put
+
+
+def _choice(name: str, description: str, label: Callable[[], str], values: tuple[str, ...]) -> SettingSpec:
+    return SettingSpec(
+        f"live.{name}", "choice", description, label, lambda s: getattr(s.live, name), _live(name), values=values
+    )
+
+
+def _number(name: str, description: str, label: Callable[[], str], low: int, high: int) -> SettingSpec:
+    return SettingSpec(
+        f"live.{name}",
+        "number",
+        description,
+        label,
+        lambda s: float(round(getattr(s.live, name) * 100)),
+        _percent(name),
+        range=(low, high),
+    )
+
+
+def _switch(name: str, description: str, label: Callable[[], str]) -> SettingSpec:
+    return SettingSpec(f"live.{name}", "bool", description, label, lambda s: getattr(s.live, name), _live(name))
+
+
+# What the companion of the live conversation may change of itself. Left out, as above: shortcuts, secrets, files,
+# the engine, the sound devices and anything that raises a permission.
+LIVE_SPECS: Final[tuple[SettingSpec, ...]] = (
+    SettingSpec(
+        "live.name",
+        "text",
+        "Your name (empty: the usual one of the language).",
+        lambda: _("Name of the companion"),
+        lambda s: s.live.name,
+        _live("name"),
+    ),
+    _choice("language", "Language of the conversation.", lambda: _("Language of the conversation"),
+            get_args(LiveLanguage)),
+    _choice("voice", "Your voice.", lambda: _("Voice of the companion"), get_args(LiveVoice)),
+    _number("voice_speed", "Speed of your voice, percent of normal.", lambda: _("Speed of the voice"), 70, 150),
+    _number("volume", "Your volume, percent.", lambda: _("Volume of the conversation"), 0, 100),
+    _number("voice_size", "Size of your voice, percent; higher is smaller and higher pitched.",
+            lambda: _("Size of the voice"), 80, 140),
+    _choice("patience", "How long you wait for them before answering; patient interrupts less.",
+            lambda: _("How long it waits for you"), get_args(Patience)),
+    _switch("interruptions", "Whether they can stop you by speaking over you.", lambda: _("Interruptions")),
+    _choice("look", "How you appear: a window, small on the taskbar, or full screen.",
+            lambda: _("How the conversation appears"), get_args(LiveLook)),
+    _choice("model", "The model you think with; haiku is the quickest, opus the smartest and slowest.",
+            lambda: _("Model of the conversation"), get_args(AssistantModel)),
+    _choice("task_model", "The model that does the tasks.", lambda: _("Model of the tasks"), get_args(AssistantModel)),
+    _switch("wait_for_phrase", "Whether their phrase wakes you.", lambda: _("Waking by a phrase")),
+    _number("wake_sensitivity", "How easily their phrase wakes you, percent.",
+            lambda: _("How easily the phrase wakes it"), 0, 100),
+)  # fmt: skip
+_LIVE: Final[dict[str, SettingSpec]] = {item.key: item for item in LIVE_SPECS}
+_TRUTHS: Final = {"true": True, "on": True, "yes": True, "false": False, "off": False, "no": False}
+
+
+def live_spec(key: str) -> SettingSpec | None:
+    return _LIVE.get(key)
+
+
+def live_lines(settings: CompanionSettings) -> str:
+    """For the talker: every setting it may change, what it takes and what it is now."""
+    lines = []
+    for item in LIVE_SPECS:
+        takes = "|".join(item.values) if item.values else ""
+        if item.range is not None:
+            takes = f"{item.range[0]}-{item.range[1]}"
+        takes = takes or ("on|off" if item.type == "bool" else "text")
+        lines.append(f"{item.key} ({takes}) = {live_value(item, settings)}: {item.description}")
+    return "\n".join(lines)
+
+
+def live_value(item: SettingSpec, settings: CompanionSettings) -> str:
+    value = item.get(settings)
+    if isinstance(value, bool):
+        return "on" if value else "off"
+    return f"{value:g}" if isinstance(value, float) else value
+
+
+def live_change(settings: CompanionSettings, key: str, value: str) -> CompanionSettings | Refusal:
+    """`key` set to the written `value`, or why that is refused."""
+    item = _LIVE.get(key)
+    if item is None:
+        return Refusal("unknown_key")
+    given: object = value
+    if item.type == "bool":
+        given = _TRUTHS.get(value.strip().lower(), value)
+    elif item.type == "number":
+        try:
+            given = float(value.strip().rstrip("%"))
+        except ValueError:
+            given = value
+    elif item.type == "choice":
+        given = value.strip().lower()
+    return _checked(settings, item, given)
+
+
 def spec(key: str) -> SettingSpec | None:
     return _BY_KEY.get(key)
 
@@ -352,6 +467,11 @@ def change(settings: CompanionSettings, key: str, value: object) -> CompanionSet
     item = _BY_KEY.get(key)
     if item is None:
         return Refusal("unknown_key")
+    return _checked(settings, item, value)
+
+
+def _checked(settings: CompanionSettings, item: SettingSpec, value: object) -> CompanionSettings | Refusal:
+    key = item.key
     checked: Value
     if item.type == "choice":
         if not isinstance(value, str) or value not in item.values:

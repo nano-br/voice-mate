@@ -6425,3 +6425,21 @@ msgstr "[stt] ✓ {mode} 模式已就绪：{detail}"
 msgid "[stt] ⚠ {mode} mode still not ready: {detail}"
 msgstr "[stt] ⚠ {mode} 模式仍未就绪：{detail}"
 
+msgid "Interruptions"
+msgstr "打断"
+
+msgid "Model of the conversation"
+msgstr "对话模型"
+
+msgid "Model of the tasks"
+msgstr "任务模型"
+
+msgid "Waking by a phrase"
+msgstr "用唤醒词呼叫"
+
+#, python-brace-format
+msgid "Back to {setting}: {value}"
+msgstr "已恢复{setting}：{value}"
+
+msgid "Undo"
+msgstr "撤销"

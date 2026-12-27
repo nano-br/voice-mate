@@ -38,7 +38,7 @@ from app.companion.live.contract import (
     TaskState,
 )
 from app.companion.live.notes import Notebook
-from app.companion.live.reply import Decided, Goodbye, NotesWritten, Part, Piece, ReplyReader, TaskAsked
+from app.companion.live.reply import Decided, Goodbye, NotesWritten, Part, Piece, ReplyReader, SettingAsked, TaskAsked
 from app.companion.live.talker import Finished, TalkerDown, TalkerEvent, TalkerTrouble, Wrote
 from app.companion.live.tasks import TaskAsks, TaskEnded, TaskNews, TaskStepped
 from app.protocol.live import (
@@ -105,6 +105,14 @@ class TasksPort(Protocol):
     def cancel(self, task: int) -> None: ...
 
 
+@dataclass(frozen=True)
+class Refused:
+    """A change of a setting that could not be made: news for the talker to tell."""
+
+    why: str
+    task: int = 0
+
+
 @dataclass
 class _Reply:
     id: int  # for the engine: another one when it is said again
@@ -122,11 +130,12 @@ class _Reply:
     fillers: int = 0  # how many of them are ours, said before the first of the talker
     began: int = -1  # the piece being heard
     spoken: list[str] = field(default_factory=list)
-    promises: list[TaskAsked | Decided] = field(default_factory=list)  # done when the person hears about them
-    tells: tuple[TaskAsks | TaskEnded, ...] = ()  # the news it brings: results, or one question
+    promises: list[TaskAsked | Decided | SettingAsked] = field(default_factory=list)  # done when heard
+    tells: tuple[TaskAsks | TaskEnded | Refused, ...] = ()  # the news it brings: results, or one question
     may_allow: TaskAsks | None = None  # the question they had heard, and not answered, when they spoke
     recount: bool = False  # what else its message told the talker
     cut: str | None = None
+    changes: tuple[str, ...] = ()
 
     def asks_within(self, heard: str) -> bool:
         """Most of what the talker asked is in what was heard: its last question, when it has more than one."""
@@ -150,6 +159,7 @@ class Conversation:
         clock: Callable[[], float],
         changed: Callable[[LiveView], None],
         today: Callable[[], datetime | None] = lambda: None,
+        adjust: Callable[[str, str], str] = lambda key, value: "settings cannot be changed from here",
     ) -> None:
         self._engine = engine
         self._talker = talker
@@ -158,6 +168,8 @@ class Conversation:
         self._clock = clock
         self._changed = changed
         self._today = today
+        self._adjust = adjust
+        self._changes: list[str] = []  # settings that changed since the talker was last told
         self.view = LiveView()
         self._ready = False
         self._hears = False  # sooner than it understands: what is said meanwhile is not lost
@@ -191,7 +203,7 @@ class Conversation:
         self._recount = False  # the talker has to be told the notes as they are
         self._works: dict[int, LiveTask] = {}
         self._work = 0  # the last one: a number is never used again
-        self._news: list[TaskAsks | TaskEnded] = []  # of the tasks, not told yet
+        self._news: list[TaskAsks | TaskEnded | Refused] = []  # of the tasks, not told yet
         self._call = False  # some of it came after the last conversation: worth waking up for
         self._hushed = False  # they want silence: the news wait for them to speak, or for something new
         self._questions: dict[int, TaskAsks] = {}  # what each task waits for, by its number
@@ -296,6 +308,14 @@ class Conversation:
         self._lent = on
         self._tell_engine()
         self._show()
+
+    def settings_changed(self, lines: list[str]) -> None:
+        """ "key = value" of each, for the talker to know what is in force."""
+        self._changes += lines
+
+    @property
+    def answering(self) -> bool:
+        return self._reply is not None
 
     def remove_note(self, note: int) -> None:
         self._recount |= self._notebook.remove(note)
@@ -550,7 +570,7 @@ class Conversation:
                 case Piece():
                     reply.pieces.append(part)
                     self._say(reply, len(reply.pieces) - 1)
-                case TaskAsked() | Decided():
+                case TaskAsked() | Decided() | SettingAsked():
                     reply.promises.append(part)
                     if reply.heard:
                         self._keep_promises(reply)
@@ -648,10 +668,10 @@ class Conversation:
             self._engine.send(SetActivity("standby" if self._lent and self._activity == "off" else self._activity))
             self._engine.send(SetMuted((self._muted or self._held) and not self._lent))
 
-    def _tellable(self, with_words: bool = False) -> tuple[TaskAsks | TaskEnded, ...]:
+    def _tellable(self, with_words: bool = False) -> tuple[TaskAsks | TaskEnded | Refused, ...]:
         """The news that can go to the talker now. A question goes alone, after the results, and only when no
         other one waits for its answer: beside anything else, nobody could tell what a "yes" is to."""
-        results = tuple(news for news in self._news if isinstance(news, TaskEnded))
+        results = tuple(news for news in self._news if isinstance(news, TaskEnded | Refused))
         return results if results or with_words or self._asked is not None else tuple(self._news[:1])
 
     def _ask(self, text: str, held: bool) -> _Reply:
@@ -659,6 +679,8 @@ class Conversation:
         message = [prompts.notes(self._notebook.tell())] if self._recount else []
         message += [prompts.cut(self._cut)] if self._cut is not None else []
         tells = self._tellable(with_words=bool(text))
+        changes, self._changes = tuple(self._changes), []
+        message += [prompts.changed(line) for line in changes]
         message += [_in_words(news) for news in tells]
         message += [prompts.go(text, again=self._again, at=self._today())] if text else []
         self._replies += 1
@@ -666,6 +688,7 @@ class Conversation:
         reader = ReplyReader(self._phrases.openers())
         reply = _Reply(self._replies, self._answers, text, held, self._clock(), reader=reader, tells=tells)
         reply.may_allow, reply.recount, reply.cut = self._asked, self._recount, self._cut
+        reply.changes = changes
         self._recount, self._again, self._cut = False, bool(text), None
         self._reply = reply
         self._talker.answer(reply.answer, "\n".join(message))
@@ -723,7 +746,7 @@ class Conversation:
         for news in reply.tells:
             if not _among(news, self._news):
                 continue  # known already, or taken back meanwhile: another question of that task may be waiting
-            if isinstance(news, TaskEnded):
+            if isinstance(news, TaskEnded | Refused):
                 self._told(news)
                 if self._asked is not None:  # what they answer now may be about the result
                     self._ask_again(self._asked)
@@ -731,7 +754,7 @@ class Conversation:
                 self._told(news)
                 self._asked = news
 
-    def _told(self, *told: TaskAsks | TaskEnded) -> None:
+    def _told(self, *told: TaskAsks | TaskEnded | Refused) -> None:
         self._news = [news for news in self._news if not _among(news, told)]
 
     def _keep_promises(self, reply: _Reply) -> None:
@@ -740,6 +763,9 @@ class Conversation:
         for promise in promises:
             if not reply.asked:  # it was told what a task wrote, and nobody asked for anything
                 log.warning("nobody asked for this: %s", type(promise).__name__)
+            elif isinstance(promise, SettingAsked):
+                if why := self._adjust(promise.key, promise.value):
+                    self._news.append(Refused(why))
             elif isinstance(promise, TaskAsked):
                 self._work += 1
                 self._works[self._work] = LiveTask(self._work, promise.request)
@@ -791,6 +817,7 @@ class Conversation:
         if not self._talker.stop_answering():
             return False
         self._recount |= reply.recount
+        self._changes = [*reply.changes, *self._changes]
         self._cut = reply.cut
         return True
 
@@ -849,8 +876,10 @@ def _join(before: str, text: str) -> str:
     return f"{before} {text}".strip()
 
 
-def _in_words(news: TaskAsks | TaskEnded) -> str:
+def _in_words(news: TaskAsks | TaskEnded | Refused) -> str:
     """As the talker gets it."""
+    if isinstance(news, Refused):
+        return prompts.not_applied(news.why)
     if isinstance(news, TaskAsks):
         return prompts.ask(news.task, news.what, news.exactly)
     return prompts.result(news.task, news.text)
@@ -861,7 +890,7 @@ def _letters(text: str) -> int:
     return len("".join(text.split()))
 
 
-def _among(news: TaskAsks | TaskEnded, others: Iterable[TaskAsks | TaskEnded]) -> bool:
+def _among(news: TaskAsks | TaskEnded | Refused, others: Iterable[TaskAsks | TaskEnded | Refused]) -> bool:
     """That very one: a task may ask the same thing twice."""
     return any(news is other for other in others)
 

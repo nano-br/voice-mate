@@ -6317,3 +6317,21 @@ msgstr ""
 msgid "[stt] ⚠ {mode} mode still not ready: {detail}"
 msgstr ""
 
+msgid "Interruptions"
+msgstr "Interruptions"
+
+msgid "Model of the conversation"
+msgstr "Model of the conversation"
+
+msgid "Model of the tasks"
+msgstr "Model of the tasks"
+
+msgid "Waking by a phrase"
+msgstr "Waking by a phrase"
+
+#, python-brace-format
+msgid "Back to {setting}: {value}"
+msgstr "Back to {setting}: {value}"
+
+msgid "Undo"
+msgstr "Undo"

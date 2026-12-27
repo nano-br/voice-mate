@@ -9,14 +9,53 @@ Item {
     readonly property real room: buttons.x - 10  // what the pill may take
     property bool guided: false  // the first meeting: nothing else to do meanwhile
     property bool settled: true  // until the first picture nothing glides
+    property real grow: 1  // of the signature, on a large screen
+    property real middle: width / 2  // of the fox, where the signature greets the first time
+    property bool hailing: false
     signal settingsAsked()
     signal skipped()
 
     implicitHeight: 44
 
+    readonly property real wordy: brand.wide + 17 + 46 + Math.min(named.implicitWidth, 60)
+    readonly property real spared: room - brand.width - 17  // what the pill may take beside the signature
+
+    function hail() {
+        if (!guided || Theme.motion === 0 || width < 700) return  // no room to stand in the middle
+        hailing = true
+        greeting.restart()
+    }
+    onGuidedChanged: hail()
+    Component.onCompleted: hail()
+    Timer { id: greeting; interval: 1800; onTriggered: header.hailing = false }
+
+    Brand {
+        id: brand
+        readonly property real wide: (mark.width / mark.height * size) + 8 + letter * 4.9
+        named: header.room >= header.wordy
+        size: 18 * header.grow
+        letter: 15 * header.grow
+        x: header.hailing ? header.middle - width / 2 : 0
+        anchors.verticalCenter: parent.verticalCenter
+        scale: header.hailing ? 1.8 : 1
+        transformOrigin: Item.Center
+        Behavior on x { enabled: !header.hailing; NumberAnimation { duration: Theme.slow; easing.type: Easing.InOutCubic } }
+        Behavior on scale { enabled: !header.hailing; NumberAnimation { duration: Theme.slow; easing.type: Easing.InOutCubic } }
+    }
+    Rectangle {
+        id: parting
+        x: brand.width + 8
+        anchors.verticalCenter: parent.verticalCenter
+        width: 1
+        height: 18 * header.grow
+        color: Theme.line
+        visible: pill.visible
+    }
+
     Glass {
         id: pill
-        visible: header.room > 46 + Math.min(named.implicitWidth, 60)
+        x: brand.width + 17
+        visible: header.spared > 46 + Math.min(named.implicitWidth, 60)
         anchors.verticalCenter: parent.verticalCenter
         width: row.implicitWidth + 28
         height: 34
@@ -48,7 +87,7 @@ Item {
             }
             Text {
                 id: named
-                width: Math.min(implicitWidth, header.room - 46)
+                width: Math.min(implicitWidth, header.spared - 46)
                 elide: Text.ElideRight
                 text: stage.name
                 textFormat: Text.PlainText
@@ -59,7 +98,7 @@ Item {
                 Accessible.ignored: true
             }
             Text {  // in a narrow window the colour says it, and so do the words in the middle
-                visible: !header.guided && 46 + named.width + 9 + implicitWidth <= header.room
+                visible: !header.guided && brand.named && 46 + named.width + 9 + implicitWidth <= header.spared
                 text: stage.status
                 textFormat: Text.PlainText
                 color: Theme.soft

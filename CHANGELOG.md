@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   talking, and rewrites a note when you change your mind in the middle of a sentence. It runs on your
   own Claude Code plan, and the hearing and the voice run on your processor: no graphics card, and
   no sound leaves the computer. Open it with `Ctrl+Alt+M`, from the tray menu, or with your phrase.
+- **It knows VoiceMate and adjusts itself.** Ask who it is, what it can do or which shortcut calls
+  it, and it answers about VoiceMate, with the user's manual at hand for the rest. Ask it to talk
+  slower, to stop cutting you off, to change its voice or its name: it changes the setting at once,
+  shows a notice with Undo, and "put it back" undoes it by voice. It never changes shortcuts,
+  permissions or folders.
+- **The VoiceMate signature** on the conversation window: the mark of the logo and the name, before
+  the name of your companion.
 - **A companion with a face.** A small plush red fox, with real fur, that leans in to listen to you,
   thinks, writes its notes and speaks with its jaw, cheeks and paws in time with the words. What it
   says shows on its face: it can be happy, curious, surprised, proud, calm or sorry. It turns its head

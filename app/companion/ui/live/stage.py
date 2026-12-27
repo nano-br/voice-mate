@@ -18,7 +18,7 @@ from PySide6.QtGui import QGuiApplication, QMatrix4x4
 from app.companion.chords import display_chord
 from app.companion.contract import LiveSettings
 from app.companion.live.contract import LiveService, LiveSnapshot, LiveSound, LiveTask, LiveView
-from app.companion.ui.live import labels
+from app.companion.ui.live import adjusted, labels
 from app.companion.ui.live.fox.acting import Act, Mouth
 from app.companion.ui.live.rows import Rows
 from app.companion.ui.live.speech import Caption, SpeechFollower, mime
@@ -31,6 +31,7 @@ WAVES: Final = 16  # samples of loudness on their way
 WAVE_S: Final = 0.06
 _SOLVING: Final = frozenset({"model_missing", "no_cli", "signed_out"})  # by the first steps, or by a download
 NEWS_MS: Final = 12_000  # how long it tells something with the conversation closed
+ADJUSTED_MS = 8000
 _QUIET_S: Final = 0.3  # without news of the level, the microphone is closed
 _BREATH_S: Final = 0.25  # between two sentences without sound
 _SOON_MS: Final = 900  # its voice usually comes before that: until then its words are not written twice
@@ -139,6 +140,10 @@ class Stage(QObject):
         self._news = ""
         self._news_seen = QTimer(self, interval=NEWS_MS, singleShot=True)
         self._news_seen.timeout.connect(lambda: self.tell(""))
+        self._adjusted = ""  # the words for the last setting it changed, while they show
+        self._undoable = False
+        self._adjusted_seen = QTimer(self, interval=ADJUSTED_MS, singleShot=True)
+        self._adjusted_seen.timeout.connect(self._forget_adjusted)
         self._clock = clock
         self._guide: str | None = None  # what it says while it shows the way, out of a conversation
         self._mimes = 0
@@ -161,6 +166,14 @@ class Stage(QObject):
     @property
     def snapshot(self) -> LiveSnapshot:
         return self._snapshot
+
+    def _forget_adjusted(self) -> None:
+        self._adjusted = ""
+        self.changed.emit()
+
+    @Slot()
+    def undoChange(self) -> None:  # noqa: N802 (QML)
+        self._service.undo_change()
 
     def retranslate(self) -> None:
         self._show(self._snapshot)
@@ -213,7 +226,13 @@ class Stage(QObject):
     @Slot(object)
     def _show(self, snapshot: LiveSnapshot) -> None:
         before, now = self._snapshot.view, snapshot.view
+        change = snapshot.adjusted if snapshot.adjusted != self._snapshot.adjusted else None
         self._snapshot = snapshot
+        if change is not None:
+            language = self._settings().language
+            self._adjusted = adjusted.words(change, language[:2] if language != "interface" else "en")
+            self._undoable = not change.undone
+            self._adjusted_seen.start()
         if now.phase != "hearing":
             self._noting = False
         news = [note for note in now.notes if note not in before.notes]
@@ -318,6 +337,8 @@ class Stage(QObject):
         return self._snapshot.view.phase == "speaking" or self.miming
 
     name = Property(str, lambda self: self._snapshot.name, notify=changed)
+    adjusted = Property(str, lambda self: self._adjusted, notify=changed)
+    undoable = Property(bool, lambda self: self._undoable, notify=changed)
     phase = Property(str, lambda self: self._snapshot.view.phase, notify=changed)
     act = Property(str, _act, notify=changed)
     mood = Property(str, _mood, notify=changed)

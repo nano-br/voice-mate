@@ -6804,3 +6804,21 @@ msgstr "[stt] ✓ Режим {mode} готов: {detail}"
 msgid "[stt] ⚠ {mode} mode still not ready: {detail}"
 msgstr "[stt] ⚠ Режим {mode} всё ещё не готов: {detail}"
 
+msgid "Interruptions"
+msgstr "Перебивание"
+
+msgid "Model of the conversation"
+msgstr "Модель разговора"
+
+msgid "Model of the tasks"
+msgstr "Модель задач"
+
+msgid "Waking by a phrase"
+msgstr "Вызов по фразе"
+
+#, python-brace-format
+msgid "Back to {setting}: {value}"
+msgstr "Снова {setting}: {value}"
+
+msgid "Undo"
+msgstr "Отменить"

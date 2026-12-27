@@ -168,6 +168,16 @@ class DictationLost:
 
 
 @dataclass(frozen=True)
+class Adjusted:
+    """What the companion just changed of itself, for the window to say and offer to undo."""
+
+    number: int  # grows with every change
+    key: str
+    value: str
+    undone: bool = False
+
+
+@dataclass(frozen=True)
 class LiveSnapshot:
     name: str = ""  # of the companion
     view: LiveView = LiveView()
@@ -178,6 +188,7 @@ class LiveSnapshot:
     echo: Echo = ""
     dictation: DictationView = DictationView()
     calls: int = 0  # one more whenever the companion should appear on screen
+    adjusted: Adjusted | None = None  # the last setting it changed of itself
 
 
 LiveListener = Callable[[LiveSnapshot], None]
@@ -208,6 +219,9 @@ class LiveService(Protocol):
         """Something in the settings changed."""
 
     # the conversation
+
+    def undo_change(self) -> None:
+        """Puts back the last setting the companion changed."""
 
     def talk(self) -> None:
         """Begins a conversation, or ends the one that is open."""

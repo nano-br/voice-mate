@@ -184,6 +184,13 @@ Item {
         }
     }
 
+    Notice {
+        z: 2  // over the panel: it is where the change is seen
+        most: room.theatre - room.margin * 2
+        x: room.theatre >= 560 ? header.x : room.middle - width / 2  // off the ears of the fox when it can
+        y: header.y + header.height + 6 + (count.visible ? count.height + 6 : 0)
+    }
+
     PillButton {
         id: count
         x: room.middle - width / 2
@@ -269,6 +276,8 @@ Item {
         id: header
         guided: room.guided
         settled: room.settled
+        grow: room.grow
+        middle: room.middle - x
         onSkipped: welcome.finish(false)
         y: 6
         anchors { left: parent.left; leftMargin: room.margin; right: parent.right; rightMargin: room.margin }

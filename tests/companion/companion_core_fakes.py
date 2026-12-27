@@ -859,7 +859,7 @@ class ControllerKit:
             pending_store=PendingStore(self.pending_path),
             assistant_factory=assistant_factory,
             voice_output=lambda: None,  # the assistant's voice never plays in tests
-            live_factory=lambda _settings: live,
+            live_factory=lambda _settings, _apply: live,
         )
         self.built.append(controller)
         return controller, desktop_parts, fake_backend

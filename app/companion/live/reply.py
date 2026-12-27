@@ -61,11 +61,19 @@ class Decided:
 
 
 @dataclass(frozen=True)
+class SettingAsked:
+    """A change of a setting of VoiceMate. `key` "undo": back to how it was before the last one."""
+
+    key: str
+    value: str = ""
+
+
+@dataclass(frozen=True)
 class Goodbye:
     """The person is done: after these words the conversation rests."""
 
 
-Part = Piece | TaskAsked | NotesWritten | Decided | Goodbye
+Part = Piece | TaskAsked | NotesWritten | Decided | SettingAsked | Goodbye
 
 
 class ReplyReader:
@@ -75,7 +83,7 @@ class ReplyReader:
     def __init__(self, openers: Sequence[str] = ()) -> None:
         self._raw = ""  # not looked at yet: it may end in the middle of a tag
         self._speech = ""
-        self._inside: Literal["", "task", "note"] = ""
+        self._inside: Literal["", "task", "note", "set"] = ""
         self._mood: Mood = ""
         self._openers = openers  # until something was said
         self._hurry = True  # somebody waits for the next piece
@@ -120,9 +128,9 @@ class ReplyReader:
         return parts
 
     def _open(self, name: str, number: int, parts: list[Part]) -> None:
-        if name in ("task", "note"):
+        if name in ("task", "note", "set"):
             parts += self._say(last=True)  # what came before is complete
-            self._inside = "task" if name == "task" else "note"
+            self._inside = "task" if name == "task" else "note" if name == "note" else "set"
         if name == "bye":
             parts += [*self._say(last=True), Goodbye()]
         if name in ("allow", "deny") and number:
@@ -133,6 +141,9 @@ class ReplyReader:
                 self._mood = mood
 
     def _block(self, text: str) -> Part:
+        if self._inside == "set":
+            key, equals, value = " ".join(text.split()).partition("=")
+            return SettingAsked(key.strip(), value.strip() if equals else "")
         return TaskAsked(" ".join(text.split())) if self._inside == "task" else NotesWritten(text)
 
     def _say(self, last: bool) -> list[Part]:

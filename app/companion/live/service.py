@@ -26,10 +26,13 @@ from app.companion.assistant import personality
 from app.companion.assistant.instructions import StandingInstructions
 from app.companion.assistant.mcp_server import McpServer
 from app.companion.assistant.own_session import PopenChild, Spawn, find_cli
+from app.companion.assistant.settings_catalog import LIVE_SPECS, live_lines, live_value
 from app.companion.contract import AssistantSettings, CompanionSettings, Unsubscribe
 from app.companion.dictation import engine_language
-from app.companion.live import prompts
+from app.companion.live import about, prompts
+from app.companion.live.adjust import Adjuster, Apply
 from app.companion.live.contract import (
+    Adjusted,
     CallPhrase,
     DictationListener,
     DictationLost,
@@ -122,6 +125,7 @@ class LiveServiceImpl:
         interface_language: Callable[[], str],
         *,
         servers: Callable[[], Mapping[str, McpServer]] = dict,
+        apply: Apply | None = None,
         wishes: Callable[[AssistantSettings], str] = what_they_want,
         folder: Path | None = None,
         models_dir: Path | None = None,
@@ -166,6 +170,10 @@ class LiveServiceImpl:
         self._loaded: tuple[str, str] | None = None  # the packs it was asked to load; None: it does not run
         self._talker_used = clock()
         self._brief: tuple[str, ...] = ()
+        self._renew = False  # the talker starts again once it said what it is saying
+        self._seen: dict[str, str] = {}  # the settings it may change, as the talker knows them
+        self._adjusted: Adjusted | None = None
+        self._adjuster = Adjuster(settings, apply, self._tell_adjusted)
 
         post = self._queue.post
         self._book = PhraseBook(phrases_path or paths.live_phrases_path())
@@ -200,7 +208,14 @@ class LiveServiceImpl:
         )
         self._phrases = SpokenPhrases(self._language, self._name)
         self._conversation = Conversation(
-            self._engine, self._talker, self._tasks, self._phrases, clock, self._view_changed, today
+            self._engine,
+            self._talker,
+            self._tasks,
+            self._phrases,
+            clock,
+            self._view_changed,
+            today,
+            adjust=self._adjuster.ask,
         )
         self._recorder = PhraseRecorder(self._engine.send, self._recording_changed)
         self._dictations = Dictations(self._engine.send, clock, self._tell_dictation, self._publish)
@@ -249,6 +264,9 @@ class LiveServiceImpl:
 
     def apply_settings(self) -> None:
         self._do(self._apply)
+
+    def undo_change(self) -> None:
+        self._do(self._undo)
 
     def talk(self) -> None:
         self._do(self._talk)
@@ -491,9 +509,24 @@ class LiveServiceImpl:
         if before is not None and before == self._loaded:
             self._engine.configure()
         brief = (self._name(), self._language(), live.model)
+        values = {item.key: live_value(item, self._settings()) for item in LIVE_SPECS}
+        if self._seen and self._talker.running:
+            changed = [f"{key} = {value}" for key, value in values.items() if self._seen.get(key) != value]
+            self._conversation.settings_changed(changed)
+        self._seen = values
         if self._talker.running and brief != self._brief:  # who it is has changed
-            self._conversation.hush()
-            self._talker.close()
+            if live == self._adjuster.applied and self._conversation.answering:
+                self._renew = True  # it asked for this itself: it finishes what it is saying
+            else:
+                self._conversation.hush()
+                self._talker.close()
+        self._publish()
+
+    def _undo(self) -> None:
+        self._adjuster.undo()  # nothing to say when there is nothing to undo
+
+    def _tell_adjusted(self, adjusted: Adjusted) -> None:
+        self._adjusted = adjusted
         self._publish()
 
     def _engine_settings(self) -> Configure:
@@ -553,13 +586,26 @@ class LiveServiceImpl:
         self._brief = (name, language, settings.live.model)
         wishes, so_far = self._wishes_of(settings.assistant), self._conversation.so_far()
         first, today = self._phrases.openers(), self._today()
-        return prompts.system_prompt(name, language, openers=first, wishes=wishes, so_far=so_far, today=today)
+        self._seen = {item.key: live_value(item, settings) for item in LIVE_SPECS}
+        return prompts.system_prompt(
+            name,
+            language,
+            openers=first,
+            wishes=wishes,
+            so_far=so_far,
+            today=today,
+            settings=live_lines(settings),
+            about=about.card(settings, name),
+        )
 
     def _worker(self) -> Worker:
         settings, name, language = self._settings(), self._name(), self._language()
         wishes, said = self._wishes_of(settings.assistant), self._conversation.said(name)
+        manual = about.manual_folder()
+        folders = (str(manual),) if manual else ()
         return Worker(
-            prompts.worker_brief(name, language, wishes=wishes, said=said),
+            prompts.worker_brief(name, language, wishes=wishes, said=said, manual=str(manual or "")),
+            folders=folders,
             model=settings.live.task_model,
             permission=settings.assistant.permission_mode,
             servers=self._servers(),
@@ -657,6 +703,7 @@ class LiveServiceImpl:
             echo=self._echo,
             dictation=self._dictations.view,
             calls=self._calls,
+            adjusted=self._adjusted,
         )
         with self._lock:
             if snapshot == self._snapshot:

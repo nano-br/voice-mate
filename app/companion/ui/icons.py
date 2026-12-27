@@ -152,6 +152,24 @@ _MARK: Final = _MarkShape(
 )
 
 
+def brand_mark() -> dict[str, object]:
+    """The inside of the logo for the conversation window, measured from its own top left corner."""
+    bounds = _MARK.bounds()
+
+    def at(point: Point) -> list[float]:
+        return [point[0] - bounds.left(), point[1] - bounds.top()]
+
+    return {
+        "width": bounds.width(),
+        "height": bounds.height(),
+        "wave": [at(point) for point in _MARK.wave],
+        "stroke": _MARK.stroke,
+        "head": at(_MARK.head),
+        "radius": _MARK.radius,
+        "coral": CORAL.name(),
+    }
+
+
 @dataclass(frozen=True)
 class _PixelMark:
     """The mark placed on an icon, in device pixels."""

@@ -6844,3 +6844,21 @@ msgstr "[stt] ✓ Modo {mode} listo: {detail}"
 msgid "[stt] ⚠ {mode} mode still not ready: {detail}"
 msgstr "[stt] ⚠ El modo {mode} todavía no está listo: {detail}"
 
+msgid "Interruptions"
+msgstr "Interrupciones"
+
+msgid "Model of the conversation"
+msgstr "Modelo de la conversación"
+
+msgid "Model of the tasks"
+msgstr "Modelo de las tareas"
+
+msgid "Waking by a phrase"
+msgstr "Llamar con una frase"
+
+#, python-brace-format
+msgid "Back to {setting}: {value}"
+msgstr "De vuelta: {setting}, {value}"
+
+msgid "Undo"
+msgstr "Deshacer"

@@ -495,6 +495,16 @@ def test_a_new_name_starts_another_talker_at_the_next_answer(bench: ServiceBench
     assert "You are Pipoca" in bench.children[-1].brief
 
 
+def test_a_change_on_screen_reaches_the_talker_with_the_next_answer(bench: ServiceBench) -> None:
+    bench.does(bench.service.talk)
+    bench.tells(Stage("ready"))
+    bench.settings = replace(bench.settings, live=replace(bench.settings.live, volume=0.4))
+    bench.does(bench.service.apply_settings)
+    bench.tells(TurnEnded(1, "Oi?", 1.0, 2.0))
+    assert len(bench.children) == 1
+    assert "[settings] live.volume = 40" in bench.children[-1].asked[-1]
+
+
 # --- the dictation ------------------------------------------------------------------------------
 
 

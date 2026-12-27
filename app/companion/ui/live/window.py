@@ -36,6 +36,7 @@ from shiboken6 import isValid
 
 from app.companion.contract import LiveLook
 from app.companion.live.contract import LiveService
+from app.companion.ui.icons import brand_mark
 from app.companion.ui.live import labels
 from app.companion.ui.live.fox.item import FoxItem
 from app.companion.ui.live.frame import OURS, FramedView
@@ -321,6 +322,7 @@ class LiveWindows(QObject):
         shell.shape_changed.connect(self._shape)
         context = engine.rootContext()
         context.setContextProperty("shell", shell)
+        context.setContextProperty("mark", brand_mark())
         context.setContextProperty("stage", stage)
         context.setContextProperty("pulse", stage.pulse)
         context.setContextProperty("pace", self._pace)
