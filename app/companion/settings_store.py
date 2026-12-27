@@ -482,6 +482,7 @@ def _read_live(reader: _Reader, defaults: LiveSettings, taken: tuple[HotkeyBindi
         task_model=reader.literal("task_model", get_args(AssistantModel), defaults.task_model, raw),
         welcomed=reader.boolean("welcomed", defaults.welcomed, raw),
         claude_code=reader.boolean("claude_code", defaults.claude_code, raw),
+        memory=reader.boolean("memory", defaults.memory, raw),
     )
 
 

@@ -43,6 +43,10 @@ Their own notes are in {folder} (Markdown files). Read them whenever it helps, w
 they ask you to: add to a note with a small edit and never remove or rewrite what it had, make a new file only when \
 no note fits, and say which note you wrote in and what."""
 
+_REMEMBERED: Final = """\
+What you remember of earlier conversations with them, oldest first. Use it when it helps and never recite it unasked. \
+When they ask you to forget what you talked about, put <forget>conversations</forget> in your reply."""
+
 _SYSTEM: Final = """\
 You are {name}, a voice companion that lives on the person's computer as a small plush red fox. You talk out loud with \
 one person, live. What they say reaches you through speech recognition, which sometimes mishears a word: work out what \
@@ -183,6 +187,7 @@ def system_prompt(
     persona: str = "",
     notes: bool = False,
     so_far: str = "",
+    remembered: str = "",
     today: datetime | None = None,
     settings: str = "",
     about: str = "",
@@ -206,6 +211,8 @@ def system_prompt(
         parts.append(f"Today is {_DAYS[today.weekday()]}, {today:%Y-%m-%d}.")
     if wishes.strip():
         parts.append(f"What this person always wants from you:\n{wishes.strip()}")
+    if remembered.strip():
+        parts.append(f"{_REMEMBERED}\n{remembered.strip()}")
     if so_far.strip():
         parts.append(f"The conversation so far:\n{so_far.strip()}")
     return "\n\n".join(parts)

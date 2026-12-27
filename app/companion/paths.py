@@ -170,5 +170,10 @@ def live_phrases_path() -> Path:
     return state_dir() / LIVE_PHRASES_NAME
 
 
+def live_memory_path() -> Path:
+    """What the companion remembers of earlier conversations: see app/companion/live/memory.py."""
+    return state_dir() / "live-memory.json"
+
+
 def light_engine_log_path() -> Path:
     return logs_dir() / LIGHT_ENGINE_LOG_NAME

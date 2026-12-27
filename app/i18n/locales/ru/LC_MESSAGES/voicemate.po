@@ -6840,3 +6840,15 @@ msgstr "Удалить"
 
 msgid "Her own way"
 msgstr "Как она есть"
+
+msgid "What I remember"
+msgstr "Что я помню"
+
+msgid "Remembering conversations"
+msgstr "Помнить разговоры"
+
+msgid "Kept only on this computer, so that the next conversation can go on from there."
+msgstr "Хранится только на этом компьютере, чтобы следующий разговор продолжался с этого места."
+
+msgid "Forget all the conversations"
+msgstr "Забыть все разговоры"

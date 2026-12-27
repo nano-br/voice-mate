@@ -268,6 +268,7 @@ class LiveSettings:
     task_model: AssistantModel = "sonnet"  # who does what was asked; `assistant.permission_mode` applies
     welcomed: bool = False  # the first meeting took place, or the person skipped it
     claude_code: bool = False  # "Claude Code by voice": it sees and handles their Claude Code conversations
+    memory: bool = True  # earlier conversations are remembered, on this computer
 
 
 def _default_cues() -> dict[CueName, CueSettings]:

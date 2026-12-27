@@ -6353,3 +6353,15 @@ msgstr "Delete"
 
 msgid "Her own way"
 msgstr "Her own way"
+
+msgid "What I remember"
+msgstr "What I remember"
+
+msgid "Remembering conversations"
+msgstr "Remembering conversations"
+
+msgid "Kept only on this computer, so that the next conversation can go on from there."
+msgstr "Kept only on this computer, so that the next conversation can go on from there."
+
+msgid "Forget all the conversations"
+msgstr "Forget all the conversations"

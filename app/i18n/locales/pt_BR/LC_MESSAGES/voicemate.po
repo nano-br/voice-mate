@@ -6848,3 +6848,15 @@ msgstr "Apagar"
 
 msgid "Her own way"
 msgstr "Do jeito dela"
+
+msgid "What I remember"
+msgstr "O que eu lembro"
+
+msgid "Remembering conversations"
+msgstr "Lembrar das conversas"
+
+msgid "Kept only on this computer, so that the next conversation can go on from there."
+msgstr "Fica só neste computador, para a próxima conversa continuar dali."
+
+msgid "Forget all the conversations"
+msgstr "Esquecer todas as conversas"

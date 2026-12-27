@@ -48,6 +48,7 @@ from app.companion.live.contract import (
 from app.companion.live.conversation import Conversation
 from app.companion.live.dictations import Dictations
 from app.companion.live.engine_client import EngineClient, EngineProcess, PopenEngine
+from app.companion.live.memory import Memory
 from app.companion.live.models import Fetch, Machine, ModelShelf, recognition, this_machine
 from app.companion.live.persona import Persona
 from app.companion.live.phrases import SpokenPhrases, default_name
@@ -143,6 +144,7 @@ class LiveServiceImpl:
         folder: Path | None = None,
         models_dir: Path | None = None,
         phrases_path: Path | None = None,
+        memory_path: Path | None = None,
         log_file: Path | None = None,
         machine: Machine | None = None,
         queue: Queue | None = None,
@@ -193,6 +195,9 @@ class LiveServiceImpl:
             settings, lambda title, text: post(lambda: self._conversation.heard_from(title, text))
         )
         self._rules = instructions or paths.assistant_instructions_path()
+        self._memory = Memory(memory_path or paths.live_memory_path())
+        self._started = today().isoformat()  # what this conversation is remembered by
+        self._forgotten = False  # they asked for it: it is not kept again
         self._book = PhraseBook(phrases_path or paths.live_phrases_path())
         self._shelf = ModelShelf(self._models_dir, post, self._models_changed, fetch=fetch)
         self._engine = EngineClient(
@@ -251,6 +256,7 @@ class LiveServiceImpl:
         ended = threading.Event()
 
         def close() -> None:
+            self._remember()
             self._talker.close()
             self._tasks.close()
             self._claude.close()
@@ -391,7 +397,16 @@ class LiveServiceImpl:
         self._use("conversation")
         return True
 
+    def _remember(self) -> None:
+        view = self._conversation.view
+        spoke = any(line.who == "person" for line in view.lines)
+        if spoke and not self._forgotten and self._settings().live.memory:
+            notes = [note.text for note in view.notes]
+            self._memory.keep(self._started, notes, self._conversation.said(self._name()))
+
     def _clear(self) -> None:
+        self._memory.drop(self._started)  # a new subject: nothing of this one is kept
+        self._started, self._forgotten = self._today().isoformat(), False
         self._conversation.clear()
         self._talker.close()
         if self._conversation.open:
@@ -399,6 +414,8 @@ class LiveServiceImpl:
 
     def _view_changed(self, _view: LiveView) -> None:
         before, self._was_open = self._was_open, self._conversation.open
+        if before and not self._was_open:
+            self._remember()
         self._calls += self._was_open and not before
         self._publish()
 
@@ -547,6 +564,11 @@ class LiveServiceImpl:
 
     def _keep(self, text: str, forget: bool) -> str:
         """Keeps or drops a rule. Returns why it could not, or nothing."""
+        if forget and text.strip().casefold() == "conversations":
+            self._memory.forget()
+            self._forgotten = True
+            self._publish()
+            return ""
         rules = StandingInstructions(self._rules)  # as they are now: the assistant may keep some too
         if forget:
             result = rules.forget(text)
@@ -630,6 +652,7 @@ class LiveServiceImpl:
             persona=self._persona.text(settings.assistant),
             notes=bool(notes_folder(settings.assistant)),
             so_far=so_far,
+            remembered=self._memory.told(but=self._started) if settings.live.memory else "",
             today=today,
             settings=live_lines(settings),
             about=about.card(settings, name),

@@ -6461,3 +6461,15 @@ msgstr "删除"
 
 msgid "Her own way"
 msgstr "她自己的风格"
+
+msgid "What I remember"
+msgstr "我记得的内容"
+
+msgid "Remembering conversations"
+msgstr "记住对话"
+
+msgid "Kept only on this computer, so that the next conversation can go on from there."
+msgstr "只保存在这台电脑上，下次对话可以接着聊。"
+
+msgid "Forget all the conversations"
+msgstr "忘记所有对话"

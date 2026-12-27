@@ -79,6 +79,31 @@ Column {
         }
     }
     Group {
+        title: _("What I remember")
+        Setting {
+            title: _("Remembering conversations")
+            about: _("Kept only on this computer, so that the next conversation can go on from there.")
+            Toggle {
+                label: parent.parent.title
+                checked: setup.values.memory === true
+                onToggled: setup.values.memory = checked
+            }
+        }
+        Repeater {
+            model: setup.remembered
+            delegate: Setting { title: modelData }
+        }
+        Setting {
+            visible: setup.remembered.length > 0
+            title: _("Forget all the conversations")
+            PillButton {
+                text: _("Delete")
+                Accessible.name: _("Forget all the conversations")
+                onClicked: setup.forgetTalks()
+            }
+        }
+    }
+    Group {
         title: _("Dictation")
         Setting {
             title: _("Write with your voice")

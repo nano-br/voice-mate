@@ -28,6 +28,7 @@ from app.companion.assistant.instructions import StandingInstructions
 from app.companion.assistant.login import LOGIN_COMMAND
 from app.companion.contract import LIVE_HOTKEY_ACTION, CompanionSettings, HotkeyCheck, LiveSettings
 from app.companion.live.contract import LiveService, LiveSnapshot, LiveSound, NameOf, StartedBy
+from app.companion.live.memory import Memory, day
 from app.companion.live.phrases import default_name
 from app.companion.live.voices import voice_of
 from app.companion.ui import texts
@@ -229,6 +230,15 @@ class Setup(QObject):
     def _rules(self) -> list[str]:
         return [item.text for item in StandingInstructions(paths.assistant_instructions_path()).items()]
 
+    def _remembered(self) -> list[str]:
+        talks = Memory(paths.live_memory_path()).talks()
+        return [f"{day(talk.started)}  {'; '.join(talk.notes) or talk.said[-80:]}" for talk in reversed(talks)]
+
+    @Slot()
+    def forgetTalks(self) -> None:  # noqa: N802 (QML)
+        Memory(paths.live_memory_path()).forget()
+        self.changed.emit()
+
     @Slot(str)
     def forgetRule(self, text: str) -> None:  # noqa: N802 (QML)
         StandingInstructions(paths.assistant_instructions_path()).forget(text)
@@ -347,6 +357,7 @@ class Setup(QObject):
     interfaceLanguages = Property(list, lambda _self: choices.interface_languages(), notify=reworded)  # noqa: N815
     looks = Property(list, lambda _self: choices.looks(), notify=reworded)
     rules = Property(list, lambda self: self._rules(), notify=changed)
+    remembered = Property(list, lambda self: self._remembered(), notify=changed)
     patiences = Property(list, lambda _self: choices.patiences(), notify=reworded)
     claudeModels = Property(list, lambda _self: choices.models(), notify=reworded)  # noqa: N815 (QML)
     permissions = Property(list, lambda _self: choices.permissions(), notify=reworded)

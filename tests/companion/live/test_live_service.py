@@ -93,6 +93,7 @@ class ServiceBench:
             folder=folder / "live",
             models_dir=folder / "models",
             phrases_path=folder / "phrases.json",
+            memory_path=folder / "memory.json",
             log_file=folder / "engine.log",
             machine=Machine(16, 8),
             queue=self.queue,
@@ -707,3 +708,14 @@ def test_a_new_name_it_was_asked_for_waits_for_the_end_of_what_it_is_saying(
     replying[0] = False
     bench.passes(1)
     assert not bench.service._talker.running
+
+
+def test_a_conversation_is_remembered_when_it_ends_and_the_next_start_knows_it(bench: ServiceBench) -> None:
+    bench.does(bench.service.talk)
+    bench.tells(Stage("ready"))
+    bench.does(lambda: bench.service.write("eu gosto de chá"), bench.service.rest)
+    kept = (bench.service._folder.parent / "memory.json").read_text(encoding="utf-8")
+    assert "eu gosto de chá" in kept
+
+    bench.does(bench.service.clear)
+    assert "eu gosto de chá" not in (bench.service._folder.parent / "memory.json").read_text(encoding="utf-8")
