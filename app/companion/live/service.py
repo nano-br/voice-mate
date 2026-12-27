@@ -527,6 +527,7 @@ class LiveServiceImpl:
             if live == self._adjuster.applied and self._conversation.answering:
                 self._renew = True  # it asked for this itself: it finishes what it is saying
             else:
+                self._renew = False
                 self._conversation.hush()
                 self._talker.close()
         self._publish()
@@ -708,6 +709,9 @@ class LiveServiceImpl:
         self._next_tick = math.inf
         self._conversation.tick()
         self._talker.tick()
+        if self._renew and not self._conversation.answering:  # it has finished saying it
+            self._renew = False
+            self._talker.close()
         self._dictations.tick()
         now = self._clock()
         if self._conversation.open:

@@ -15,6 +15,7 @@ from live_bench import ScriptedChild, ScriptedEngine
 from app.companion.contract import CompanionSettings, LiveSettings
 from app.companion.live import models
 from app.companion.live.contract import DictationLost, DictationNews, DictationView, LiveSnapshot, LiveSound
+from app.companion.live.conversation import Conversation
 from app.companion.live.models import Machine
 from app.companion.live.openers import openers
 from app.companion.live.service import IDLE_TICK_S, KEEP_S, TICK_S, LiveServiceImpl
@@ -684,3 +685,25 @@ def test_a_listener_gets_the_present_first_and_may_leave(bench: ServiceBench) ->
     leave()
     bench.does(bench.service.talk)
     assert len(seen) == count
+
+
+@pytest.mark.parametrize("asked", [True, False])
+def test_a_new_name_it_was_asked_for_waits_for_the_end_of_what_it_is_saying(
+    bench: ServiceBench, monkeypatch: pytest.MonkeyPatch, asked: bool
+) -> None:
+    replying = [True]
+    monkeypatch.setattr(Conversation, "answering", property(lambda _: replying[0]))
+    bench.does(bench.service.talk)
+    bench.tells(Stage("ready"))
+
+    live = replace(bench.settings.live, name="Pipoca")
+    bench.settings = replace(bench.settings, live=live)
+    if asked:
+        bench.service._adjuster.applied = live
+    bench.does(bench.service.start)
+    bench.passes(1)
+    assert bench.service._talker.running is asked
+
+    replying[0] = False
+    bench.passes(1)
+    assert not bench.service._talker.running
