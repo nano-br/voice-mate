@@ -6837,3 +6837,6 @@ msgstr "Что вы просили меня помнить"
 
 msgid "Delete"
 msgstr "Удалить"
+
+msgid "Her own way"
+msgstr "Как она есть"

@@ -20,6 +20,7 @@ from app.companion.assistant.login import is_login_failure
 from app.companion.assistant.own_session import MODEL_ALIASES, Child, PopenChild, Spawn, find_cli, scrubbed_env
 from app.companion.contract import AssistantModel
 from app.companion.live import prompts
+from app.companion.live.persona import SUMMARIZE
 
 log = logging.getLogger(__name__)
 
@@ -282,6 +283,51 @@ class Talker:
         else:
             self._next = _Message(waiting.answer, waiting.text)
             self._go_on()
+
+
+def summarizer(
+    folder: Path, *, spawn: Spawn = PopenChild, find: Callable[[Mapping[str, str]], str | None] = find_cli
+) -> Callable[[str], str]:
+    """One question to the small model, with no tools: it shortens a long personality. Blocks."""
+
+    def ask(text: str) -> str:
+        cli = find(os.environ)
+        if cli is None:
+            return ""
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            brief = folder / ".summary.md"
+            brief.write_text(SUMMARIZE, encoding="utf-8")
+            child = spawn(
+                [
+                    cli,
+                    "-p",
+                    "--model",
+                    MODEL_ALIASES["haiku"],
+                    "--tools",
+                    "",
+                    "--system-prompt-file",
+                    str(brief),
+                    "--setting-sources",
+                    "",
+                    "--strict-mcp-config",
+                    "--no-session-persistence",
+                    "--disable-slash-commands",
+                ],
+                folder,
+                scrubbed_env(os.environ),
+            )
+            child.write_line(text)
+            child.close_stdin()
+            lines = []
+            while (line := child.read_line()) is not None:
+                lines.append(line)
+        except OSError as error:
+            log.warning("cannot summarise the personality: %s", error)
+            return ""
+        return "\n".join(line.rstrip("\n") for line in lines) if child.wait(timeout=10) == 0 else ""
+
+    return ask
 
 
 def talker_command(cli: str, model: str, brief: Path) -> list[str]:

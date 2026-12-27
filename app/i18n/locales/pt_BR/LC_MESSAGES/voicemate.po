@@ -6845,3 +6845,6 @@ msgstr "O que você me pediu para guardar"
 
 msgid "Delete"
 msgstr "Apagar"
+
+msgid "Her own way"
+msgstr "Do jeito dela"

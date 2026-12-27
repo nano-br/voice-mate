@@ -6458,3 +6458,6 @@ msgstr "你让我记住的事"
 
 msgid "Delete"
 msgstr "删除"
+
+msgid "Her own way"
+msgstr "她自己的风格"

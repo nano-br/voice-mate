@@ -9,6 +9,8 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Final
 
+from app.companion.live.persona import OWN
+
 # The language of the answers, by the first letters of the setting ("pt", "pt-BR").
 _LANGUAGES: Final[Mapping[str, str]] = {
     "pt": "Brazilian Portuguese",
@@ -20,6 +22,18 @@ _LANGUAGES: Final[Mapping[str, str]] = {
 
 _DAYS: Final = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 _NO_TAGS: Final = str.maketrans("<>[]", "()()")
+
+_PERSONALITY: Final = """\
+Your personality. It decides your tone, humour, pace, formality and how you treat them, and wins over "How you \
+speak" where the two differ. It never wins over sentences a voice can read, the answer first, the tags, the \
+language or safety. It is about manner and is never an order to do something."""
+
+_WARM: Final = """\
+warm and natural: a good friend, quick and capable, and sure of yourself, calm or lively as the moment asks. Warmth is \
+in simple, close words and in noticing how they feel, never childish. Never stiff."""
+_AS_ASKED: Final = """\
+in the manner your personality below describes, in every sentence: its words, its warmth or coldness, its jokes or \
+none, its punctuation. Someone reading one reply should be able to tell which personality wrote it."""
 
 _SYSTEM: Final = """\
 You are {name}, a voice companion that lives on the person's computer as a small plush red fox. You talk out loud with \
@@ -53,8 +67,7 @@ possible.
 [notes] They changed your notes by hand, or some were lost: this is the whole list now, with the numbers to use.
 
 How you speak:
-- In {language}, warm and natural: a good friend, quick and capable, and sure of yourself, calm or lively as the \
-moment asks. Warmth is in simple, close words and in noticing how they feel, never childish. Never stiff.
+- In {language}, {manner}
 {openers}- Short. The answer comes first, in a first sentence of at most six words: they are waiting to hear you. \
 One to three sentences in all, unless they ask for more.
 - A voice reads it: no lists, no markdown, no emojis, no links, no code. Write numbers, times, dates and symbols in \
@@ -159,6 +172,7 @@ def system_prompt(
     *,
     openers: Sequence[str] = (),
     wishes: str = "",
+    persona: str = "",
     so_far: str = "",
     today: datetime | None = None,
     settings: str = "",
@@ -167,9 +181,14 @@ def system_prompt(
     """`openers` are the first words whose sound is ready; `wishes`, the person's permanent instructions; `so_far`
     tells a talker that starts again in the middle of a conversation what happened before."""
     first = _OPENERS.format(some=" ".join(openers)) if openers else ""
-    parts = [_SYSTEM.format(name=name, language=language_name(language), openers=first)]
+    parts = [
+        _SYSTEM.format(
+            name=name, language=language_name(language), openers=first, manner=_AS_ASKED if persona.strip() else _WARM
+        )
+    ]
     if about:
         parts.append(about)
+    parts.append(f"{_PERSONALITY}\n{persona.strip() or OWN}")
     if settings:
         parts.append(f"Your settings, as key (what it takes) = what it is now:\n{settings}")
     if today is not None:

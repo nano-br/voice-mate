@@ -22,7 +22,6 @@ from pathlib import Path
 from typing import Final, Literal, Protocol, TypeVar
 
 from app.companion import paths
-from app.companion.assistant import personality
 from app.companion.assistant.instructions import StandingInstructions
 from app.companion.assistant.mcp_server import McpServer
 from app.companion.assistant.own_session import PopenChild, Spawn, find_cli
@@ -50,8 +49,9 @@ from app.companion.live.conversation import Conversation
 from app.companion.live.dictations import Dictations
 from app.companion.live.engine_client import EngineClient, EngineProcess, PopenEngine
 from app.companion.live.models import Fetch, Machine, ModelShelf, recognition, this_machine
+from app.companion.live.persona import Persona
 from app.companion.live.phrases import SpokenPhrases, default_name
-from app.companion.live.talker import Talker
+from app.companion.live.talker import Talker, summarizer
 from app.companion.live.tasks import TaskRunner, Worker
 from app.companion.live.voices import VOICES, Voice, voice_of
 from app.companion.live.wakewords import PhraseBook, PhraseRecorder, RecordingView
@@ -81,7 +81,6 @@ IDLE_TICK_S: Final = 1.0  # when nobody is there
 CLEAN_DB: Final = 12.0  # with this much taken away, what is left of its own voice does not count
 KEEP_S: Final = 600.0  # the engine and the talker stay this long after the last use
 _STOP_S: Final = 4.0
-_PERSONALITY: Final = 4000  # characters: the talker reads it before its first word
 ENGINE_PROGRAM: Final = "VoiceMateEngine.exe"
 
 # What the engine is needed for. Each one can do what the ones after it do.
@@ -110,11 +109,6 @@ def engine_command() -> Sequence[str]:
 def what_they_want(settings: AssistantSettings) -> str:
     """What the person wants of every conversation: the same texts the assistant follows."""
     wishes = [f"Call them {settings.user_name}."] if settings.user_name else []
-    if file := personality.effective_file(settings):
-        try:
-            wishes.append(Path(file).read_text(encoding="utf-8").strip()[:_PERSONALITY])
-        except (OSError, ValueError) as error:
-            log.warning("cannot read the personality: %s", error)
     wishes += [f"- {item.text}" for item in StandingInstructions(paths.assistant_instructions_path()).items()]
     return "\n".join(wishes)
 
@@ -212,6 +206,9 @@ class LiveServiceImpl:
             self._worker,
             spawn=spawn_child,
             find=find_cli,
+        )
+        self._persona = Persona(
+            self._folder / "persona.json", summarizer(self._folder, spawn=spawn_child, find=find_cli)
         )
         self._phrases = SpokenPhrases(self._language, self._name)
         self._conversation = Conversation(
@@ -614,6 +611,7 @@ class LiveServiceImpl:
             language,
             openers=first,
             wishes=wishes,
+            persona=self._persona.text(settings.assistant),
             so_far=so_far,
             today=today,
             settings=live_lines(settings),

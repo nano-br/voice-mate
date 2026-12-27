@@ -6877,3 +6877,6 @@ msgstr "Lo que me pediste guardar"
 
 msgid "Delete"
 msgstr "Borrar"
+
+msgid "Her own way"
+msgstr "A su manera"

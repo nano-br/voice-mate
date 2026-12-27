@@ -6350,3 +6350,6 @@ msgstr "What you asked me to keep"
 
 msgid "Delete"
 msgstr "Delete"
+
+msgid "Her own way"
+msgstr "Her own way"

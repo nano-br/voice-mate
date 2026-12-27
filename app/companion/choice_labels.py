@@ -88,7 +88,7 @@ def voice_source_labels() -> dict[AssistantVoiceSource, str]:
 
 def personality_source_labels() -> dict[PersonalitySource, str]:
     return {
-        "none": _("None"),
+        "none": _("Her own way"),
         "file": _("A Markdown file (for example a note in your Obsidian vault)"),
         "custom": _("Write my own"),
     }
