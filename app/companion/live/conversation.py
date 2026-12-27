@@ -180,6 +180,7 @@ class Conversation:
         today: Callable[[], datetime | None] = lambda: None,
         adjust: Callable[[str, str], str] = lambda key, value: "settings cannot be changed from here",
         keep: Callable[[str, bool], str] = lambda text, forget: "rules cannot be kept from here",
+        route: Callable[[str], str | None] = lambda _text: None,
     ) -> None:
         self._engine = engine
         self._talker = talker
@@ -190,6 +191,7 @@ class Conversation:
         self._today = today
         self._adjust = adjust
         self._keep = keep
+        self._route = route  # words that are not for the talker, and what to answer then
         self._changes: list[str] = []  # settings that changed since the talker was last told
         self.view = LiveView()
         self._ready = False
@@ -305,8 +307,17 @@ class Conversation:
         self._greet_at = None
         self._silence()
         self._add_line("person", text)
-        self._ask(text, held=False)
+        if not self._routed(text):
+            self._ask(text, held=False)
         self._show()
+
+    def _routed(self, text: str) -> bool:
+        if (answer := self._route(text)) is None:
+            return False
+        self._silence()  # whatever the talker prepared for these words is not for them
+        self._before = ""
+        self._speak(answer)
+        return True
 
     def hush(self) -> None:
         """The stop button."""
@@ -494,6 +505,9 @@ class Conversation:
         self._greet_at = None
         self._hushed = False
         self._words_came(event.text)
+        if self._routed(event.text):
+            self._add_line("person", event.text)
+            return
         reply = self._reply
         if reply is not None and not reply.held and not _same(reply.asked, event.text):
             # The answer to something else, typed meanwhile or said just before in a turn too short to be announced.

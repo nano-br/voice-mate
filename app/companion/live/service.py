@@ -47,6 +47,7 @@ from app.companion.live.contract import (
 )
 from app.companion.live.conversation import Conversation
 from app.companion.live.dictations import Dictations
+from app.companion.live.direct import Direct
 from app.companion.live.engine_client import EngineClient, EngineProcess, PopenEngine
 from app.companion.live.memory import Memory
 from app.companion.live.models import Fetch, Machine, ModelShelf, recognition, this_machine
@@ -242,7 +243,9 @@ class LiveServiceImpl:
             today,
             adjust=self._adjuster.ask,
             keep=self._keep,
+            route=lambda text: self._direct.take(text),
         )
+        self._direct = Direct(self._claude, self._language, self._name)
         self._recorder = PhraseRecorder(self._engine.send, self._recording_changed)
         self._dictations = Dictations(self._engine.send, clock, self._tell_dictation, self._publish)
         self._snapshot = LiveSnapshot(name=self._name())
@@ -407,6 +410,7 @@ class LiveServiceImpl:
     def _clear(self) -> None:
         self._memory.drop(self._started)  # a new subject: nothing of this one is kept
         self._started, self._forgotten = self._today().isoformat(), False
+        self._direct.leave()
         self._conversation.clear()
         self._talker.close()
         if self._conversation.open:
@@ -762,7 +766,7 @@ class LiveServiceImpl:
 
     def _publish(self) -> None:
         snapshot = LiveSnapshot(
-            name=self._name(),
+            name=f"{self._name()} → {self._direct.title}" if self._direct.title else self._name(),
             view=self._conversation.view,
             models=self._shelf.view,
             phrases=tuple(CallPhrase(phrase.id, phrase.name) for phrase in self._book.phrases),

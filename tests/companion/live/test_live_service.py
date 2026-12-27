@@ -719,3 +719,23 @@ def test_a_conversation_is_remembered_when_it_ends_and_the_next_start_knows_it(b
 
     bench.does(bench.service.clear)
     assert "eu gosto de chá" not in (bench.service._folder.parent / "memory.json").read_text(encoding="utf-8")
+
+
+def test_in_direct_talk_the_words_go_to_the_conversation_and_not_to_the_talker(
+    bench: ServiceBench, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sent: list[str] = []
+    monkeypatch.setattr(bench.service._claude, "titles", lambda: [("1", "Site da padaria")])
+    monkeypatch.setattr(bench.service._claude, "send", lambda _id, _title, text: sent.append(text))
+    bench.settings = replace(bench.settings, live=replace(bench.settings.live, claude_code=True))
+    bench.does(bench.service.talk)
+    bench.tells(Stage("ready"))
+
+    bench.does(lambda: bench.service.write("fala direto com o site da padaria"))
+    assert bench.snapshot.name.endswith("→ Site da padaria")
+    bench.tells(TurnEnded(1, "pode publicar", 1.0, 2.0))
+    assert sent == ["pode publicar"]
+    assert "pode publicar" not in str(bench.children[-1].written)
+
+    bench.does(lambda: bench.service.write("volta para a Ruby"))
+    assert "→" not in bench.snapshot.name

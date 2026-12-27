@@ -10,7 +10,7 @@ from live_bench import LiveBench
 
 from app.companion.assistant.instructions import StandingInstructions
 from app.companion.assistant.notifier import ReadyAnswer
-from app.companion.contract import CompanionSettings, LiveSettings
+from app.companion.contract import AssistantSettings, CompanionSettings, LiveSettings
 from app.companion.live import about, prompts
 from app.companion.live.claude_code import PEER_TOOLS, ClaudeCode
 from app.companion.live.conversation import TELL_AFTER_S
@@ -45,6 +45,28 @@ def test_on_it_gives_the_hands_the_tools_of_the_old_assistant(tmp_path: Path) ->
         assert {"list_conversations", "read_conversation", "send_to_conversation", "start_conversation"} <= names
         claude._answered(ReadyAnswer("id", "Report", "It is done.", "note"))
         assert heard == [("Report", "It is done.")]
+    finally:
+        claude.close()
+
+
+def test_an_answer_they_asked_not_to_be_told_waits_until_it_is_asked_for(tmp_path: Path) -> None:
+    from app.companion.assistant.conversations import OwnedConversations
+
+    heard: list[str] = []
+    silent = replace(on(True), assistant=AssistantSettings(answer_delivery="silent"))
+    claude = ClaudeCode(
+        lambda: silent,
+        lambda title, _text: heard.append(title),
+        owned=lambda mode: OwnedConversations(tmp_path, permission_mode=mode),
+        desktop=object,  # type: ignore[arg-type]
+    )
+    try:
+        (server,) = claude.servers().values()
+        assert {"watch_conversation", "ready_answers"} <= set(server.tool_names)
+        claude._answered(ReadyAnswer("id", "Report", "It is done.", "note"))
+        assert heard == []
+        assert "It is done." in claude._ready({})
+        assert "It is done." not in claude._ready({})
     finally:
         claude.close()
 
