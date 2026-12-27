@@ -212,7 +212,14 @@ def system_prompt(
 
 
 def worker_brief(
-    name: str, language: str, *, wishes: str = "", said: str = "", manual: str = "", claude_code: bool = False, notes: str = ""
+    name: str,
+    language: str,
+    *,
+    wishes: str = "",
+    said: str = "",
+    manual: str = "",
+    claude_code: bool = False,
+    notes: str = "",
 ) -> str:
     """For the process that does a task. `said` is the end of the conversation, which the task may refer to."""
     parts = [_WORKER.format(name=name, language=language_name(language))]
