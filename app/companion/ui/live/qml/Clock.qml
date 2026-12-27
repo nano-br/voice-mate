@@ -17,6 +17,13 @@ Item {
         if (fox) fox.advance(passed)
     }
     function liven() { afterglow.restart() }
+    // A mouse that moves over the fox is followed smoothly; Qt also reports one that stands still, which does not count.
+    property point mouse
+    function follow(at) {
+        if (at.x === mouse.x && at.y === mouse.y) return
+        mouse = at
+        liven()
+    }
 
     onRunningChanged: pace.forget()
     Connections {  // while its edge is dragged, everything in the window is laid out again for each picture

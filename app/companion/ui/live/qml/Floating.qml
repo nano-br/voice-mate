@@ -33,7 +33,7 @@ Item {
     Speaker { id: speaker; letters: words.font; across: bubble.most - 32 }
     HoverHandler {
         id: pointer
-        onPointChanged: if (hovered) fox.watch(point.position.x, point.position.y)
+        onPointChanged: if (hovered) { fox.watch(point.position.x, point.position.y); clock.follow(point.position) }
         onHoveredChanged: { if (!hovered) fox.puppet.lookAway(); clock.liven() }
     }
     Timer { id: greeting; interval: 5000 }

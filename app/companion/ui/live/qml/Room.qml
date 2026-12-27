@@ -100,7 +100,7 @@ Item {
     }
     HoverHandler {
         id: pointer
-        onPointChanged: if (hovered) { fox.watch(point.position.x, point.position.y); bored.restart() }
+        onPointChanged: if (hovered) { fox.watch(point.position.x, point.position.y); clock.follow(point.position); bored.restart() }
         onHoveredChanged: if (!hovered) fox.puppet.lookAway()
     }
     Timer { id: bored; interval: 4000; onTriggered: fox.puppet.lookAway() }

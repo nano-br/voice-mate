@@ -1294,3 +1294,17 @@ def test_no_text_of_the_first_meeting_is_cut_in_any_language(
         cut[step] = _spilling(shown.room)
         welcome.next()
     assert {where: texts for where, texts in cut.items() if texts} == {}, language
+
+
+def test_a_mouse_that_moves_keeps_the_motion_smooth_and_one_that_rests_does_not(shown: Shown) -> None:
+    shown.windows.present()
+    shown.settle()
+    [clock] = [o for o in shown.room.rootObject().findChildren(QObject) if o.metaObject().indexOfMethod("follow(QVariant)") >= 0]
+    [afterglow] = [timer for timer in clock.findChildren(QObject) if timer.property("interval") == 2500]
+
+    def moved(x: float) -> bool:
+        QMetaObject.invokeMethod(afterglow, "stop")
+        QMetaObject.invokeMethod(clock, "follow", Q_ARG("QVariant", QPointF(x, 10.0)))
+        return bool(afterglow.property("running"))
+
+    assert moved(10.0) and not moved(10.0) and moved(11.0)
