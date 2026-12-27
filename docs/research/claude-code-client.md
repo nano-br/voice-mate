@@ -67,7 +67,7 @@ Reading:
 
 ## 4. Transcript format (`~/.claude/projects/<slug>/<session-id>.jsonl`)
 
-**Folder slug.** The working directory with every non-alphanumeric character replaced by `-` (`C:\Users\allit\workspace\voice-mate` gives `C--Users-allit-workspace-voice-mate`). Paths longer than 200 characters are cut and get a base36 hash suffix (a port of the CLI hash is in `session_watch.py`). The drive letter keeps the case the client saw: both `C--Users-...` and `c--Users-...` exist side by side, so look the folder up case-insensitively. `CLAUDE_CONFIG_DIR` moves the whole `~/.claude`.
+**Folder slug.** The working directory with every non-alphanumeric character replaced by `-` (`C:\Users\sam\workspace\voice-mate` gives `C--Users-sam-workspace-voice-mate`). Paths longer than 200 characters are cut and get a base36 hash suffix (a port of the CLI hash is in `session_watch.py`). The drive letter keeps the case the client saw: both `C--Users-...` and `c--Users-...` exist side by side, so look the folder up case-insensitively. `CLAUDE_CONFIG_DIR` moves the whole `~/.claude`.
 
 **One JSON object per line, append-only.** Line types seen across 767 local transcripts (1.5 GB):
 
