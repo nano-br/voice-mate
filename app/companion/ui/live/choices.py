@@ -115,21 +115,12 @@ def pack_words(pack: PackId) -> tuple[str, str]:
         return _("Attention"), _("Notices when you speak, when you finish and when you call")
     if pack == "voice":
         return _("Voice"), _("Speaks, in ten voices")
-    if pack == "voice-pt":
-        return _("Voice"), _("Speaks Portuguese, the way it is spoken in Brazil")
     return _("Hearing"), _("Turns what you say into text")
 
 
 def voices(language: str) -> list[VoiceOption]:
-    """The ones that speak it: from the highest to the deepest, or, of one person, from the liveliest to the calmest."""
-    able = voices_of(language)
-    if _one_person(language):
-        moods = _moods()
-        return [
-            VoiceOption(value=voice, name=name, depth=at / (len(moods) - 1))
-            for at, (voice, name) in enumerate(moods.items())
-        ]
-    heights = {voice: math.log(VOICES[voice].pitch) for voice in able}
+    """The ones that speak it, from the highest to the deepest."""
+    heights = {voice: math.log(VOICES[voice].pitch) for voice in voices_of(language)}
     high, low = max(heights.values()), min(heights.values())
     return [
         VoiceOption(value=voice, name=_("Voice {number}").format(number=voice), depth=(high - height) / (high - low))
@@ -139,20 +130,7 @@ def voices(language: str) -> list[VoiceOption]:
 
 def voice_ends(language: str) -> list[str]:
     """What the list of voices goes from and to."""
-    return [_("Livelier"), _("Calmer")] if _one_person(language) else [_("Higher"), _("Deeper")]
-
-
-def _one_person(language: str) -> bool:
-    return set(voices_of(language)) == set(_moods())
-
-
-def _moods() -> dict[LiveVoice, str]:
-    """The same voice from Brazil in each of its manners, the liveliest first."""
-    return {
-        "beatriz-lively": _("Beatriz, lively"),
-        "beatriz": _("Beatriz"),
-        "beatriz-calm": _("Beatriz, calm"),
-    }
+    return [_("Higher"), _("Deeper")]
 
 
 def size(count: int) -> str:

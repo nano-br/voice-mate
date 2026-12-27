@@ -3333,10 +3333,6 @@ msgstr ""
 msgid "Speaks, in ten voices"
 msgstr ""
 
-#: app/companion/ui/live/choices.py:114
-msgid "Speaks Portuguese, the way it is spoken in Brazil"
-msgstr ""
-
 #: app/companion/ui/live/choices.py:115
 msgid "Hearing"
 msgstr ""
@@ -3351,31 +3347,11 @@ msgid "Voice {number}"
 msgstr ""
 
 #: app/companion/ui/live/choices.py:137
-msgid "Livelier"
-msgstr ""
-
-#: app/companion/ui/live/choices.py:137
-msgid "Calmer"
-msgstr ""
-
-#: app/companion/ui/live/choices.py:137
 msgid "Higher"
 msgstr ""
 
 #: app/companion/ui/live/choices.py:137
 msgid "Deeper"
-msgstr ""
-
-#: app/companion/ui/live/choices.py:147
-msgid "Beatriz, lively"
-msgstr ""
-
-#: app/companion/ui/live/choices.py:148
-msgid "Beatriz"
-msgstr ""
-
-#: app/companion/ui/live/choices.py:149
-msgid "Beatriz, calm"
 msgstr ""
 
 #: app/companion/ui/live/choices.py:158

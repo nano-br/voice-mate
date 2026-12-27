@@ -62,21 +62,12 @@ def test_the_voices_of_a_language_go_from_one_end_to_the_other(language: str) ->
     assert (depths[0], depths[-1]) == (0.0, 1.0)
 
 
-def test_a_voice_has_a_name_or_a_number() -> None:
-    names = {str(voice["value"]): voice["name"] for language in ("pt", "en") for voice in choices.voices(language)}
-    assert [names[voice] for voice in voices_of("pt")] == ["Beatriz", "Beatriz, calm", "Beatriz, lively"]
+def test_a_voice_has_a_number_and_the_list_goes_from_high_to_deep() -> None:
+    listed = choices.voices("pt")
+    names = {str(voice["value"]): voice["name"] for voice in listed}
     assert (names["1"], names["10"]) == ("Voice 1", "Voice 10")
-    assert len(set(names.values())) == len(names)
-
-
-def test_the_ends_of_the_list_say_what_changes_along_it() -> None:
-    lively = [voice["value"] for voice in choices.voices("pt")]
-    assert (lively[0], lively[-1], choices.voice_ends("pt")) == (
-        "beatriz-lively",
-        "beatriz-calm",
-        ["Livelier", "Calmer"],
-    )
-    assert choices.voice_ends("en") == ["Higher", "Deeper"]
+    assert (listed[0]["depth"], listed[-1]["depth"]) == (0.0, 1.0)
+    assert choices.voice_ends("pt") == ["Higher", "Deeper"]
 
 
 @pytest.mark.parametrize(

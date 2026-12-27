@@ -12,7 +12,6 @@ from app.light.hearing.recognizer import Recognizer
 from app.light.hearing.smart_turn import SmartTurn
 from app.light.hearing.voice import VoiceDetector
 from app.light.runtime import worker_threads
-from app.light.speaking.kitten import KittenVoice
 from app.light.speaking.lipsync import LipSync
 from app.light.speaking.synthesizer import SupertonicVoice, Synthesizer
 from app.light.wake.embedder import Embedder
@@ -67,11 +66,7 @@ class InstalledModels:
     def voice(self) -> Synthesizer:
         config = self._config
         folder = pack_dir(self._root, cast("PackId", config.voice_pack))
-        voice: Synthesizer
-        if config.voice_pack == "voice-pt":
-            voice = KittenVoice(folder, self._threads)
-        else:
-            voice = SupertonicVoice(folder, self._threads, LipSync())
+        voice: Synthesizer = SupertonicVoice(folder, self._threads, LipSync())
         voice.tune(config.voice, config.voice_speed, config.voice_size, config.names)
         return voice
 

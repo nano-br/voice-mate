@@ -19,7 +19,7 @@ from app.companion.live.conversation import Conversation
 from app.companion.live.models import Machine
 from app.companion.live.openers import openers
 from app.companion.live.service import IDLE_TICK_S, KEEP_S, TICK_S, LiveServiceImpl
-from app.companion.live.voices import VOICES, voice_of
+from app.companion.live.voices import VOICES
 from app.companion.live.wakewords import TAKES, PhraseBook
 from app.modelstore.catalog import PackId
 from app.modelstore.downloader import DownloadError, Progress
@@ -74,7 +74,7 @@ class HandDriven:
 
 class ServiceBench:
     def __init__(self, folder: Path, live: LiveSettings) -> None:
-        self.installed: set[PackId] = {"stt-quality", "voice", "voice-pt", "core"}
+        self.installed: set[PackId] = {"stt-quality", "voice", "core"}
         self.settings = CompanionSettings(engine_mode="wsl2", language="pt-BR", live=live)
         self.now = 100.0
         self.queue = HandDriven()
@@ -220,8 +220,8 @@ def test_the_engine_gets_what_the_settings_say(bench: ServiceBench) -> None:
     bench.does(bench.service.apply_settings)
     brazilian = bench.told(Configure)[-1]  # in the language of the application
     assert isinstance(brazilian, Configure)
-    usual = VOICES[voice_of("auto", "pt")]
-    assert (brazilian.voice_pack, brazilian.voice, brazilian.language) == ("voice-pt", usual.speaker, "pt")
+    usual = VOICES["6"]  # what they chose speaks Portuguese too
+    assert (brazilian.voice_pack, brazilian.voice, brazilian.language) == ("voice", usual.speaker, "pt")
     assert bench.snapshot.name == "Pipoca"
 
 
@@ -239,11 +239,11 @@ def test_the_talker_begins_with_words_whose_sound_is_ready(bench: ServiceBench) 
 
 
 def test_a_voice_has_its_own_pace_and_the_person_changes_it_and_the_size(bench: ServiceBench) -> None:
-    bench.settings = replace(bench.settings, live=LiveSettings(voice="beatriz-lively", voice_speed=1.2, voice_size=0.8))
+    bench.settings = replace(bench.settings, live=LiveSettings(voice="1", voice_speed=1.2, voice_size=0.8))
     bench.does(bench.service.talk)
     small = bench.engine.told[0]
     assert isinstance(small, Configure)
-    assert (small.voice_speed, small.voice_size) == pytest.approx((1.2, 0.8))
+    assert (small.voice_speed, small.voice_size) == pytest.approx((1.296, 0.8))
 
     bench.settings = replace(bench.settings, live=LiveSettings(voice="3", language="en", voice_speed=1.2))
     bench.does(bench.service.apply_settings)
@@ -258,11 +258,11 @@ def test_without_the_models_it_only_appears_to_say_so(bench: ServiceBench) -> No
 
     assert bench.engines == []
     assert bench.snapshot.calls == 1
-    assert bench.snapshot.models.missing == ("core", "voice-pt", "stt-quality")
+    assert bench.snapshot.models.missing == ("core", "voice", "stt-quality")
     assert bench.snapshot.models.download_bytes > 100_000_000
 
     bench.does(bench.service.install_models)
-    assert bench.wanted == [("core", "voice-pt", "stt-quality")]
+    assert bench.wanted == [("core", "voice", "stt-quality")]
     assert (bench.snapshot.models.missing, bench.snapshot.models.progress) == ((), None)
 
     bench.does(bench.service.talk)
@@ -424,9 +424,9 @@ def test_it_speaks_while_its_hearing_is_still_on_its_way(bench: ServiceBench) ->
 
 
 def test_words_that_could_not_be_said_are_not_said_much_later(bench: ServiceBench) -> None:
-    bench.installed.discard("voice-pt")
+    bench.installed.discard("voice")
     bench.does(lambda: bench.service.say("Oi!"))
-    bench.tells(Stage("missing", packs=("voice-pt",), can=("hear",)), Stage("ready"))
+    bench.tells(Stage("missing", packs=("voice",), can=("hear",)), Stage("ready"))
 
     assert not bench.told(Say)
 
@@ -560,7 +560,7 @@ def test_the_light_engine_waits_for_the_keys_with_only_its_ears(light: ServiceBe
     light.tells(DictationOpened(number), DictationEnded(number, "", 1.0))
 
     light.does(light.service.talk)
-    assert loaded(light) == ("stt-quality", "voice-pt")
+    assert loaded(light) == ("stt-quality", "voice")
     light.does(light.service.talk)
 
     light.passes(1)

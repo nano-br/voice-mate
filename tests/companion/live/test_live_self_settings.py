@@ -49,7 +49,7 @@ def test_a_tag_that_does_not_exist_is_not_a_change() -> None:
     [
         ("live.name", "Kira", "x" * 500),
         ("live.language", "es", "klingon"),
-        ("live.voice", "beatriz-calm", "99"),
+        ("live.voice", "3", "99"),
         ("live.voice_speed", "85%", "400"),
         ("live.volume", "70", "150"),
         ("live.voice_size", "110", "10"),

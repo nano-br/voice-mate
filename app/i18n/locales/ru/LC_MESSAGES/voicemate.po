@@ -3537,10 +3537,6 @@ msgstr "Замечает, когда вы говорите, когда зака�
 msgid "Speaks, in ten voices"
 msgstr "Говорит, десять голосов на выбор"
 
-#: app/companion/ui/live/choices.py:114
-msgid "Speaks Portuguese, the way it is spoken in Brazil"
-msgstr "Говорит по-португальски так, как говорят в Бразилии"
-
 #: app/companion/ui/live/choices.py:115
 msgid "Hearing"
 msgstr "Слух"
@@ -3555,32 +3551,12 @@ msgid "Voice {number}"
 msgstr "Голос {number}"
 
 #: app/companion/ui/live/choices.py:137
-msgid "Livelier"
-msgstr "Живее"
-
-#: app/companion/ui/live/choices.py:137
-msgid "Calmer"
-msgstr "Спокойнее"
-
-#: app/companion/ui/live/choices.py:137
 msgid "Higher"
 msgstr "Выше"
 
 #: app/companion/ui/live/choices.py:137
 msgid "Deeper"
 msgstr "Ниже"
-
-#: app/companion/ui/live/choices.py:147
-msgid "Beatriz, lively"
-msgstr "Беатрис, бодрая"
-
-#: app/companion/ui/live/choices.py:148
-msgid "Beatriz"
-msgstr "Беатрис"
-
-#: app/companion/ui/live/choices.py:149
-msgid "Beatriz, calm"
-msgstr "Беатрис, спокойная"
 
 #: app/companion/ui/live/choices.py:158
 #, python-brace-format

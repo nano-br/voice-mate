@@ -3370,10 +3370,6 @@ msgstr "留意你什么时候开口、什么时候说完、什么时候叫我"
 msgid "Speaks, in ten voices"
 msgstr "开口说话，有十种声音"
 
-#: app/companion/ui/live/choices.py:114
-msgid "Speaks Portuguese, the way it is spoken in Brazil"
-msgstr "说葡萄牙语，用巴西的说法"
-
 #: app/companion/ui/live/choices.py:115
 msgid "Hearing"
 msgstr "听力"
@@ -3388,32 +3384,12 @@ msgid "Voice {number}"
 msgstr "声音 {number}"
 
 #: app/companion/ui/live/choices.py:137
-msgid "Livelier"
-msgstr "更活泼"
-
-#: app/companion/ui/live/choices.py:137
-msgid "Calmer"
-msgstr "更平静"
-
-#: app/companion/ui/live/choices.py:137
 msgid "Higher"
 msgstr "更高"
 
 #: app/companion/ui/live/choices.py:137
 msgid "Deeper"
 msgstr "更低沉"
-
-#: app/companion/ui/live/choices.py:147
-msgid "Beatriz, lively"
-msgstr "Beatriz，活泼"
-
-#: app/companion/ui/live/choices.py:148
-msgid "Beatriz"
-msgstr "Beatriz"
-
-#: app/companion/ui/live/choices.py:149
-msgid "Beatriz, calm"
-msgstr "Beatriz，平静"
 
 #: app/companion/ui/live/choices.py:158
 #, python-brace-format

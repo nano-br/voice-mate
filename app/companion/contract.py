@@ -139,7 +139,7 @@ LiveSpeech = Literal["auto", "stt-quality", "stt-eu-light", "stt-pt-light", "stt
 # Who speaks (app.companion.live.voices): the ones with a name are Brazilian, the others go from the highest to the
 # deepest and speak every language. "auto" = the usual one of the language.
 LiveVoice = Literal[
-    "auto", "beatriz", "beatriz-calm", "beatriz-lively",
+    "auto",
     "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
 ]  # fmt: skip
 LiveLook = Literal["floating", "window", "full"]

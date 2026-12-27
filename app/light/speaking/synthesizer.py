@@ -25,8 +25,8 @@ if TYPE_CHECKING:
     import sherpa_onnx
 
 VOICE_RATE: Final = 44100
-FEWEST_STEPS: Final = 3
-MOST_STEPS: Final = 8
+FEWEST_STEPS: Final = 5  # under it the beginning of a reply sounded rough
+MOST_STEPS: Final = 10
 FIRST_PIECE_S: Final = 0.24  # worth spending on the first words of a reply
 _MOMENT: Final = VOICE_RATE // 100
 _HEARD: Final = 10 ** (-44 / 20)  # of the loudest moment: the "s" that begins a sentence is that soft at first
@@ -34,6 +34,7 @@ _FAINTEST: Final = 0.0005  # under it there is nothing to hear
 _EDGE: Final = int(0.012 * VOICE_RATE)  # silence kept around the voice
 _FADE: Final = int(0.006 * VOICE_RATE)
 _TIMBRES: Final = (*[accent.HIGH] * 5, accent.MIDDLE, *[accent.DEEP] * 4)  # of its ten voices
+_AS_IT_IS: Final = 1  # the usual voice is heard exactly as the model makes it
 # This model has no other way of showing what it feels.
 _PACES: Final[Mapping[Mood, float]] = {
     "": 1.0, "happy": 1.04, "curious": 1.0, "surprised": 1.03, "sorry": 0.93, "proud": 0.98, "calm": 0.95,
@@ -110,7 +111,7 @@ class SupertonicVoice:
         config.extra = {"lang": language if language in _LANGUAGES else "na"}
         made = self._tts.generate(text, config)
         audio = np.asarray(made.samples, np.float32)
-        if language == "pt":
+        if language == "pt" and self._voice != _AS_IT_IS:
             audio = accent.mend(audio, made.sample_rate, text, self._lips, _TIMBRES[self._voice])
         played_as = round(made.sample_rate * self._size / 100) * 100
         return trim(resample(audio, played_as, VOICE_RATE))

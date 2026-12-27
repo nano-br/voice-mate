@@ -21,14 +21,14 @@ def test_every_voice_that_can_be_chosen_exists() -> None:
 def test_a_language_has_the_voices_of_one_pack_and_the_first_is_the_usual(language: str) -> None:
     able = voices_of(language)
     (pack,) = {VOICES[name].pack for name in able}
-    assert (pack == "voice-pt") is (language == "pt")
+    assert able[0] == "1"
     if language != "zh":  # nobody speaks it yet: what is in English in the answer is still said
         assert language in PACKS[pack].languages
     assert voice_of("auto", language) == able[0]
 
 
-def test_the_chosen_voice_speaks_when_it_knows_the_language() -> None:
-    assert voice_of("beatriz-calm", "pt") == "beatriz-calm"
-    assert voice_of("beatriz-calm", "en") == voice_of("auto", "en")
-    assert voice_of("7", "en") == "7"
-    assert voice_of("7", "pt") == voice_of("auto", "pt")
+def test_the_chosen_voice_speaks_in_every_language_and_the_usual_one_is_hers() -> None:
+    for language in ("pt", "en", "es"):
+        assert voice_of("7", language) == "7"
+        assert voice_of("auto", language) == "1"
+    assert (VOICES["1"].speaker, VOICES["1"].speed) == (1, 1.08)

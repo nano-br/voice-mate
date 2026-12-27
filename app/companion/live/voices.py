@@ -1,8 +1,4 @@
-"""The voices the companion can have, and the pack of models each one comes in.
-
-One pack speaks thirty-one languages, and its Portuguese is the one of Portugal. The other learned with people from
-Brazil, and speaks only that: in Portuguese it is the one that is used.
-"""
+"""The voices the companion can have, all of one pack of models that speaks thirty-one languages."""
 
 from __future__ import annotations
 
@@ -23,10 +19,7 @@ class Voice:
 
 
 VOICES: Final[Mapping[LiveVoice, Voice]] = {
-    "beatriz": Voice("voice-pt", 0, 208),
-    "beatriz-calm": Voice("voice-pt", 1, 202),
-    "beatriz-lively": Voice("voice-pt", 2, 207),
-    "1": Voice("voice", 1, 218, speed=1.05),
+    "1": Voice("voice", 1, 218, speed=1.08),  # hers: the usual one
     "2": Voice("voice", 3, 218, speed=1.05),
     "3": Voice("voice", 0, 207, speed=1.05),
     "4": Voice("voice", 2, 183, speed=1.05),
@@ -37,13 +30,11 @@ VOICES: Final[Mapping[LiveVoice, Voice]] = {
     "9": Voice("voice", 6, 105, speed=1.05),
     "10": Voice("voice", 9, 98, speed=1.05),
 }
-_PACKS: Final[Mapping[str, PackId]] = {"pt": "voice-pt"}
 
 
 def voices_of(language: str) -> tuple[LiveVoice, ...]:
     """The ones that speak it, the usual one first."""
-    pack = _PACKS.get(language, "voice")
-    return tuple(name for name, voice in VOICES.items() if voice.pack == pack)
+    return tuple(VOICES)
 
 
 def voice_of(choice: LiveVoice, language: str) -> LiveVoice:

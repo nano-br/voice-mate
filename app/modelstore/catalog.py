@@ -12,10 +12,10 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Final, Literal
 
-PackId = Literal["core", "stt-pt-light", "stt-eu-light", "stt-quality", "stt-zh", "voice", "voice-pt"]
+PackId = Literal["core", "stt-pt-light", "stt-eu-light", "stt-quality", "stt-zh", "voice"]
 
 MARKER_NAME: Final = "installed.json"
-VOICE_PACKS: Final[frozenset[PackId]] = frozenset({"voice", "voice-pt"})
+VOICE_PACKS: Final[frozenset[PackId]] = frozenset({"voice"})
 
 
 @dataclass(frozen=True)
@@ -84,7 +84,6 @@ _PT_REPO: Final = "csukuangfj/sherpa-onnx-nemo-transducer-stt_pt_fastconformer_h
 _PARAKEET_REPO: Final = "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"
 _SENSE_REPO: Final = "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09"
 _VOICE_REPO: Final = "csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11"
-_KITTEN_REPO: Final = "KittenML/kitten-tts-2-mini"
 _EU_NAME: Final = "sherpa-onnx-nemo-fast-conformer-transducer-be-de-en-es-fr-hr-it-pl-ru-uk-20k-int8"
 _WAKE: Final = "https://github.com/dscripka/openWakeWord/releases/download/v0.5.1"
 
@@ -259,29 +258,6 @@ _ALL: Final[tuple[ModelPack, ...]] = (
         source_url=f"{_HF}/{_VOICE_REPO}",
         memory_mb=420,
         languages=_VOICE_LANGUAGES,
-    ),
-    ModelPack(
-        id="voice-pt",
-        files=_hf_files(
-            _KITTEN_REPO,
-            "8e89ae2a718ee4bb893c67d67657e520e6112faf",
-            (
-                (
-                    "kitten_tts_2_mini.onnx",
-                    82711386,
-                    "fa821c1cdd8f7fbfdbd5d1cae0a767673871d62696b85af7db059a9bd26b42d2",
-                ),
-                ("voices_pt.npz", 6792306, "83dc34bca3e2c454548d8d63cda7830aa22748cc1a0643fa5bdac445fe8f4f57"),
-                ("voices_ja.npz", 2612432, "17293773d30660c39120541586451aa66c0a8e8b58590e38381e22dc1bf6d271"),
-                ("vocab.json", 1324, "b007200ac2a7973ac25c509f8346815076b9d9f33758cb0bfe4de99e2f58f851"),
-            ),
-        ),
-        archive=None,
-        license="Apache-2.0",
-        license_url="https://www.apache.org/licenses/LICENSE-2.0",
-        source_url=f"{_HF}/{_KITTEN_REPO}",
-        memory_mb=230,
-        languages=("pt",),
     ),
 )
 

@@ -30,7 +30,7 @@ def test_everything_is_kept() -> None:
         wait_for_phrase=True,
         wake_sensitivity=0.7,
         speech="stt-eu-light",
-        voice="beatriz-lively",
+        voice="3",
         voice_speed=1.2,
         voice_size=1.1,
         volume=0.6,
@@ -71,12 +71,23 @@ def test_what_is_wrong_goes_back_to_the_default_and_is_told() -> None:
         assert name in told
 
 
-@pytest.mark.parametrize("gone", ["beatriz-tender", "beatriz-soft", "beatriz-little", "beatriz-breathy"])
+@pytest.mark.parametrize(
+    "gone",
+    [
+        "beatriz",
+        "beatriz-calm",
+        "beatriz-lively",
+        "beatriz-tender",
+        "beatriz-soft",
+        "beatriz-little",
+        "beatriz-breathy",
+    ],
+)
 def test_who_had_chosen_a_voice_that_is_gone_gets_the_usual_one(gone: str) -> None:
     result = parse_settings(f'[live]\nvoice = "{gone}"')
 
     assert result.settings.live.voice == "auto"
-    assert voice_of(result.settings.live.voice, "pt") == "beatriz"
+    assert voice_of(result.settings.live.voice, "pt") == "1"
     assert "voice" in result.problems[0]
 
 
